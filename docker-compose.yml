@@ -1,0 +1,13 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: sga
+      POSTGRES_USER: sga
+      POSTGRES_PASSWORD: change-me
+    ports:
+      - "5432:5432"
+    volumes:
+      - sga_pgdata:/var/lib/postgresql/data
+volumes:
+  sga_pgdata:

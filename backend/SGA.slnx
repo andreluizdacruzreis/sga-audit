@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="src/SGA.Domain/SGA.Domain.csproj" />
+  <Project Path="src/SGA.Application/SGA.Application.csproj" />
+  <Project Path="src/SGA.Infrastructure/SGA.Infrastructure.csproj" />
+  <Project Path="src/SGA.Api/SGA.Api.csproj" />
+</Solution>

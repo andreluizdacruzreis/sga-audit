@@ -1,0 +1,20 @@
+{
+  "name": "sga-ui5",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "start": "ui5 serve --open index.html",
+    "build": "ui5 build --all --clean-dest"
+  },
+  "devDependencies": {
+    "@ui5/cli": "^4.0.71",
+    "ui5-middleware-simpleproxy": "^3.9.0",
+    "ui5-tooling-modules": "^3.39.0"
+  },
+  "dependencies": {
+    "keycloak-js": "^26.2.4"
+  },
+  "allowScripts": {
+    "ui5-tooling-modules@3.39.0": true
+  }
+}

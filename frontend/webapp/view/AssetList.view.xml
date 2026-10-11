@@ -1,0 +1,176 @@
+<mvc:View
+    controllerName="brgaap.sga.controller.AssetList"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m">
+
+    <Page
+        title="Sistemas / Recursos"
+        class="sgaPage">
+
+        <content>
+
+            <VBox class="sapUiMediumMargin">
+
+                <Title
+                    text="Sistemas / Recursos"
+                    level="H1"
+                />
+
+                <Text
+                    text="Gerencie os sistemas, recursos, perfis de acesso e permissões corporativas."
+                    class="sapUiTinyMarginBottom"
+                />
+
+                <OverflowToolbar>
+
+                    <SearchField
+                        id="assetSearch"
+                        width="24rem"
+                        placeholder="Pesquisar sistema ou recurso"
+                        search=".onSearch"
+                        liveChange=".onSearch"
+                    />
+
+                    <ToolbarSpacer />
+
+                    <Button
+                        text="Novo Sistema / Recurso"
+                        icon="sap-icon://add"
+                        type="Emphasized"
+                        press=".onCreateAsset"
+                    />
+
+                </OverflowToolbar>
+
+                <Table
+                    id="assetsTable"
+                    items="{/items}"
+                    growing="true"
+                    growingThreshold="50"
+                    noDataText="Nenhum sistema ou recurso cadastrado."
+                    class="sapUiSmallMarginTop">
+
+                    <columns>
+
+                        <Column>
+                            <Text text="Nome" />
+                        </Column>
+
+                        <Column width="10rem">
+                            <Text text="Tipo" />
+                        </Column>
+
+                        <Column width="10rem">
+                            <Text text="Origem" />
+                        </Column>
+
+                        <Column width="10rem">
+                            <Text text="Criticidade" />
+                        </Column>
+
+                        <Column width="9rem">
+                            <Text text="Ambiente" />
+                        </Column>
+
+                        <Column width="10rem">
+                            <Text text="Status" />
+                        </Column>
+
+                        <Column
+                            width="16rem"
+                            hAlign="End">
+
+                            <Text text="Ações" />
+
+                        </Column>
+
+                    </columns>
+
+                    <ColumnListItem>
+
+                        <cells>
+
+                            <ObjectIdentifier
+                                title="{name}"
+                                text="{description}"
+                            />
+
+                            <ObjectStatus
+                                text="{kindText}"
+                                state="{kindState}"
+                            />
+
+                            <Text
+                                text="{originText}"
+                            />
+
+                            <ObjectStatus
+                                text="{criticalityText}"
+                                state="{criticalityState}"
+                            />
+
+                            <Text
+                                text="{environment}"
+                            />
+
+                            <ObjectStatus
+                                text="{statusText}"
+                                state="{statusState}"
+                            />
+
+                            <HBox
+                                justifyContent="End"
+                                alignItems="Center">
+
+                                <Button
+                                    icon="sap-icon://group"
+                                    type="Transparent"
+                                    tooltip="Gerenciar perfis de acesso"
+                                    press=".onManageAccessProfiles"
+                                />
+
+                                <Button
+                                    icon="sap-icon://key"
+                                    type="Transparent"
+                                    tooltip="Gerenciar permissões"
+                                    press=".onManagePermissions"
+                                />
+
+                                <Button
+                                    icon="sap-icon://edit"
+                                    type="Transparent"
+                                    tooltip="Editar sistema ou recurso"
+                                    press=".onEditAsset"
+                                />
+
+                                <Button
+                                    icon="sap-icon://accept"
+                                    type="Transparent"
+                                    tooltip="Ativar"
+                                    visible="{canActivate}"
+                                    press=".onActivateAsset"
+                                />
+
+                                <Button
+                                    icon="sap-icon://decline"
+                                    type="Transparent"
+                                    tooltip="Inativar"
+                                    visible="{canDeactivate}"
+                                    press=".onDeactivateAsset"
+                                />
+
+                            </HBox>
+
+                        </cells>
+
+                    </ColumnListItem>
+
+                </Table>
+
+            </VBox>
+
+        </content>
+
+    </Page>
+
+</mvc:View>

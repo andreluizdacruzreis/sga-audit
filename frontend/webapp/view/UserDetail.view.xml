@@ -1,0 +1,157 @@
+<mvc:View
+    controllerName="brgaap.sga.controller.UserDetail"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m">
+
+    <Page
+        title="Detalhes do usuário"
+        showNavButton="true"
+        navButtonPress=".onBack">
+
+        <content>
+
+            <VBox class="sapUiMediumMargin">
+
+                <ObjectHeader
+                    title="{/fullName}"
+                    intro="{/corporateEmail}"
+                    number="{/employeeNumber}"
+                    numberUnit="Matrícula">
+
+                    <statuses>
+                        <ObjectStatus
+                            text="{/status}"
+                            state="Success"
+                        />
+                    </statuses>
+
+                </ObjectHeader>
+
+                <Title
+                    text="Sistemas, recursos e permissões efetivas"
+                    level="H2"
+                    class="sapUiMediumMarginTop"
+                />
+
+                <List items="{/accesses}">
+
+                    <CustomListItem>
+
+                        <VBox
+                            width="100%"
+                            class="sgaAccessCard sapUiTinyMargin">
+
+                            <HBox
+                                justifyContent="SpaceBetween"
+                                alignItems="Center">
+
+                                <Title
+                                    text="{asset}"
+                                    level="H4"
+                                />
+
+                                <HBox
+                                    alignItems="Center">
+
+                                    <ObjectStatus
+                                        text="{environment}"
+                                        state="Information"
+                                        class="sapUiTinyMarginEnd"
+                                    />
+
+                                    <Button
+                                        text="Revogar acesso"
+                                        icon="sap-icon://delete"
+                                        type="Reject"
+                                        tooltip="Revogar este acesso do usuário"
+                                        press=".onRevokeAccess"
+                                    />
+
+                                </HBox>
+
+                            </HBox>
+
+                            <HBox alignItems="Center">
+                                <Label
+                                    text="Perfil:"
+                                    class="sapUiTinyMarginEnd"
+                                />
+                                <Text
+                                    text="{profile}"
+                                />
+                            </HBox>
+
+                            <HBox alignItems="Center">
+                                <Label
+                                    text="Escopo:"
+                                    class="sapUiTinyMarginEnd"
+                                />
+                                <Text
+                                    text="{scope}"
+                                />
+                            </HBox>
+
+                            <Table
+                                items="{permissions}"
+                                class="sapUiTinyMarginTop">
+
+                                <columns>
+
+                                    <Column>
+                                        <Text text="Permissão" />
+                                    </Column>
+
+                                    <Column>
+                                        <Text text="Perfil base" />
+                                    </Column>
+
+                                    <Column>
+                                        <Text text="Exceção" />
+                                    </Column>
+
+                                    <Column>
+                                        <Text text="Efetiva" />
+                                    </Column>
+
+                                </columns>
+
+                                <ColumnListItem>
+
+                                    <cells>
+
+                                        <Text
+                                            text="{name}"
+                                        />
+
+                                        <Text
+                                            text="{allowedByProfile}"
+                                        />
+
+                                        <Text
+                                            text="{exception}"
+                                        />
+
+                                        <ObjectStatus
+                                            text="{= ${isAllowed} ? 'Permitido' : 'Negado'}"
+                                            state="{= ${isAllowed} ? 'Success' : 'Error'}"
+                                        />
+
+                                    </cells>
+
+                                </ColumnListItem>
+
+                            </Table>
+
+                        </VBox>
+
+                    </CustomListItem>
+
+                </List>
+
+            </VBox>
+
+        </content>
+
+    </Page>
+
+</mvc:View>

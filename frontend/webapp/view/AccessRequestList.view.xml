@@ -1,0 +1,172 @@
+<mvc:View
+    controllerName="brgaap.sga.controller.AccessRequestList"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m">
+
+    <Page
+        title="Solicitações de Acesso"
+        class="sgaPage">
+
+        <content>
+
+            <VBox class="sapUiMediumMargin">
+
+                <Title
+                    text="Solicitações de Acesso"
+                    level="H1"
+                />
+
+                <Text
+                    text="Gerencie as solicitações de concessão, alteração e revogação de acessos."
+                    class="sapUiTinyMarginBottom"
+                />
+
+                <OverflowToolbar
+                    class="sapUiSmallMarginTop">
+
+                    <ToolbarSpacer />
+
+                    <Button
+                        text="Nova Solicitação"
+                        icon="sap-icon://add"
+                        type="Emphasized"
+                        press=".onCreateAccessRequest"
+                    />
+
+                </OverflowToolbar>
+
+                <Table
+                    id="accessRequestsTable"
+                    items="{/items}"
+                    growing="true"
+                    growingThreshold="50"
+                    noDataText="Nenhuma solicitação de acesso encontrada."
+                    class="sapUiSmallMarginTop">
+
+                    <columns>
+
+                        <Column>
+                            <Text text="Usuário" />
+                        </Column>
+
+                        <Column>
+                            <Text text="Solicitante" />
+                        </Column>
+
+                        <Column>
+                            <Text text="Sistema / Recurso" />
+                        </Column>
+
+                        <Column>
+                            <Text text="Perfil" />
+                        </Column>
+
+                        <Column width="8rem">
+                            <Text text="Ambiente" />
+                        </Column>
+
+                        <Column width="9rem">
+                            <Text text="Início" />
+                        </Column>
+
+                        <Column width="10rem">
+                            <Text text="Término" />
+                        </Column>
+
+                        <Column width="13rem">
+                            <Text text="Status" />
+                        </Column>
+
+                        <Column
+                            width="13rem"
+                            hAlign="End">
+
+                            <Text text="Ações" />
+
+                        </Column>
+
+                    </columns>
+
+                    <ColumnListItem>
+
+                        <cells>
+
+                            <ObjectIdentifier
+                                title="{targetUserName}"
+                                text="{targetUserEmail}"
+                            />
+
+                            <ObjectIdentifier
+                                title="{requesterName}"
+                                text="{requesterEmail}"
+                            />
+
+                            <Text
+                                text="{asset}"
+                            />
+
+                            <Text
+                                text="{profile}"
+                            />
+
+                            <Text
+                                text="{environment}"
+                            />
+
+                            <Text
+                                text="{startDateText}"
+                            />
+
+                            <Text
+                                text="{endDateText}"
+                            />
+
+                            <ObjectStatus
+                                text="{statusText}"
+                                state="{statusState}"
+                            />
+
+                            <HBox
+                                justifyContent="End"
+                                alignItems="Center">
+
+                                <Button
+                                    icon="sap-icon://accept"
+                                    type="Transparent"
+                                    tooltip="Aprovar solicitação"
+                                    visible="{canApprove}"
+                                    press=".onApproveAccessRequest"
+                                />
+
+                                <Button
+                                    icon="sap-icon://decline"
+                                    type="Transparent"
+                                    tooltip="Rejeitar solicitação"
+                                    visible="{canReject}"
+                                    press=".onRejectAccessRequest"
+                                />
+
+                                <Button
+                                    text="Provisionar"
+                                    icon="sap-icon://key"
+                                    type="Emphasized"
+                                    tooltip="Provisionar acesso aprovado"
+                                    visible="{canProvision}"
+                                    press=".onProvisionAccessRequest"
+                                />
+
+                            </HBox>
+
+                        </cells>
+
+                    </ColumnListItem>
+
+                </Table>
+
+            </VBox>
+
+        </content>
+
+    </Page>
+
+</mvc:View>

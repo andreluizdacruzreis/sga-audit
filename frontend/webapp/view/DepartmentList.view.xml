@@ -1,0 +1,126 @@
+<mvc:View
+    controllerName="brgaap.sga.controller.DepartmentList"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m">
+
+    <Page
+        title="Departamentos e Cargos"
+        class="sgaPage">
+
+        <content>
+
+            <VBox class="sapUiMediumMargin">
+
+                <!-- ================================================== -->
+                <!-- CABEÇALHO -->
+                <!-- ================================================== -->
+
+                <Title
+                    text="Departamentos e Cargos"
+                    level="H1"/>
+
+                <Text
+                    text="Gerencie a estrutura organizacional utilizada no controle de acessos."
+                    class="sapUiTinyMarginBottom"/>
+
+                <!-- ================================================== -->
+                <!-- BARRA DE FERRAMENTAS -->
+                <!-- ================================================== -->
+
+                <OverflowToolbar>
+
+                    <SearchField
+                        id="departmentSearch"
+                        width="24rem"
+                        placeholder="Pesquisar departamento ou sigla"
+                        search=".onSearch"/>
+
+                    <ToolbarSpacer/>
+
+                    <Button
+                        text="Novo Departamento"
+                        icon="sap-icon://add"
+                        type="Emphasized"
+                        press=".onCreateDepartment"/>
+
+                </OverflowToolbar>
+
+                <!-- ================================================== -->
+                <!-- TABELA DE DEPARTAMENTOS -->
+                <!-- ================================================== -->
+
+                <Table
+                    id="departmentsTable"
+                    items="{/departments}"
+                    growing="true"
+                    growingThreshold="50"
+                    noDataText="Nenhum departamento cadastrado."
+                    class="sapUiSmallMarginTop">
+
+                    <columns>
+
+                        <Column>
+                            <Text text="Departamento"/>
+                        </Column>
+
+                        <Column width="12rem">
+                            <Text text="Sigla"/>
+                        </Column>
+
+                        <Column
+                            width="12rem"
+                            hAlign="End">
+
+                            <Text text="Ações"/>
+
+                        </Column>
+
+                    </columns>
+
+                    <ColumnListItem>
+
+                        <cells>
+
+                            <!-- Nome -->
+
+                            <ObjectIdentifier
+                                title="{name}"/>
+
+                            <!-- Sigla -->
+
+                            <Text
+                                text="{acronym}"/>
+
+                            <!-- Ações -->
+
+                            <HBox
+                                justifyContent="End"
+                                alignItems="Center">
+
+                                <Button
+                                    icon="sap-icon://edit"
+                                    type="Transparent"
+                                    tooltip="Editar departamento"
+                                    press=".onEditDepartment"/>
+
+                                <Button
+                                    icon="sap-icon://employee"
+                                    type="Transparent"
+                                    tooltip="Gerenciar cargos"
+                                    press=".onManageJobTitles"/>
+
+                            </HBox>
+
+                        </cells>
+
+                    </ColumnListItem>
+
+                </Table>
+
+            </VBox>
+
+        </content>
+
+    </Page>
+
+</mvc:View>

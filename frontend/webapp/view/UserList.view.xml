@@ -1,0 +1,216 @@
+<mvc:View
+    controllerName="brgaap.sga.controller.UserList"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:f="sap.f">
+
+    <Page
+        title="Usuários"
+        class="sgaPage">
+
+        <content>
+
+            <VBox class="sapUiMediumMargin">
+
+                <!-- ================================================== -->
+                <!-- CABEÇALHO -->
+                <!-- ================================================== -->
+
+                <Title
+                    text="Usuários"
+                    level="H1"/>
+
+                <Text
+                    text="Gerencie usuários, vínculo organizacional e acessos corporativos."
+                    class="sapUiTinyMarginBottom"/>
+
+                <!-- ================================================== -->
+                <!-- BARRA DE FERRAMENTAS -->
+                <!-- ================================================== -->
+
+                <OverflowToolbar>
+
+                    <SearchField
+                        id="search"
+                        width="24rem"
+                        placeholder="Nome, e-mail ou matrícula"
+                        search=".onSearch"/>
+
+                    <ToolbarSpacer/>
+
+                    <Button
+                        text="Novo Usuário"
+                        icon="sap-icon://add"
+                        type="Emphasized"
+                        press=".onCreateUser"/>
+
+                </OverflowToolbar>
+
+                <!-- ================================================== -->
+                <!-- TABELA DE USUÁRIOS -->
+                <!-- ================================================== -->
+
+                <Table
+                    id="usersTable"
+                    items="{/items}"
+                    growing="true"
+                    growingThreshold="50"
+                    noDataText="Nenhum usuário encontrado."
+                    class="sapUiSmallMarginTop">
+
+                    <!-- ================================================== -->
+                    <!-- COLUNAS -->
+                    <!-- ================================================== -->
+
+                    <columns>
+
+                        <Column width="3rem">
+                            <Text text=""/>
+                        </Column>
+
+                        <Column>
+                            <Text text="Nome"/>
+                        </Column>
+
+                        <Column>
+                            <Text text="E-mail"/>
+                        </Column>
+
+                        <Column>
+                            <Text text="Matrícula"/>
+                        </Column>
+
+                        <Column>
+                            <Text text="Departamento"/>
+                        </Column>
+
+                        <Column>
+                            <Text text="Cargo"/>
+                        </Column>
+
+                        <Column width="12rem">
+                            <Text text="Status"/>
+                        </Column>
+
+                        <Column
+                            width="10rem"
+                            hAlign="End">
+
+                            <Text text="Ações"/>
+
+                        </Column>
+
+                    </columns>
+
+                    <!-- ================================================== -->
+                    <!-- LINHA DO USUÁRIO -->
+                    <!-- ================================================== -->
+
+                    <ColumnListItem
+                        type="Navigation"
+                        press=".onOpenUser">
+
+                        <cells>
+
+                            <!-- ================================================== -->
+                            <!-- VISUALIZAR ACESSOS -->
+                            <!-- ================================================== -->
+
+                            <Button
+                                icon="sap-icon://slim-arrow-right"
+                                type="Transparent"
+                                tooltip="Visualizar acessos"
+                                press=".onToggleAccesses"/>
+
+                            <!-- ================================================== -->
+                            <!-- NOME -->
+                            <!-- ================================================== -->
+
+                            <ObjectIdentifier
+                                title="{fullName}"/>
+
+                            <!-- ================================================== -->
+                            <!-- E-MAIL -->
+                            <!-- ================================================== -->
+
+                            <Text
+                                text="{corporateEmail}"/>
+
+                            <!-- ================================================== -->
+                            <!-- MATRÍCULA -->
+                            <!-- ================================================== -->
+
+                            <Text
+                                text="{employeeNumber}"/>
+
+                            <!-- ================================================== -->
+                            <!-- DEPARTAMENTO -->
+                            <!-- ================================================== -->
+
+                            <Text
+                                text="{department}"/>
+
+                            <!-- ================================================== -->
+                            <!-- CARGO -->
+                            <!-- ================================================== -->
+
+                            <Text
+                                text="{jobTitle}"/>
+
+                            <!-- ================================================== -->
+                            <!-- STATUS -->
+                            <!-- ================================================== -->
+
+                            <ObjectStatus
+                                text="{statusText}"
+                                state="{statusState}"/>
+
+                            <!-- ================================================== -->
+                            <!-- AÇÕES -->
+                            <!-- ================================================== -->
+
+                            <HBox
+                                justifyContent="End"
+                                alignItems="Center">
+
+                                <!-- EDITAR -->
+
+                                <Button
+                                    icon="sap-icon://edit"
+                                    type="Transparent"
+                                    tooltip="Editar usuário"
+                                    press=".onEditUser"/>
+
+                                <!-- ATIVAR -->
+
+                                <Button
+                                    icon="sap-icon://accept"
+                                    type="Transparent"
+                                    tooltip="Ativar usuário"
+                                    visible="{canActivate}"
+                                    press=".onActivateUser"/>
+
+                                <!-- INATIVAR -->
+
+                                <Button
+                                    icon="sap-icon://decline"
+                                    type="Transparent"
+                                    tooltip="Inativar usuário"
+                                    visible="{canDeactivate}"
+                                    press=".onDeactivateUser"/>
+
+                            </HBox>
+
+                        </cells>
+
+                    </ColumnListItem>
+
+                </Table>
+
+            </VBox>
+
+        </content>
+
+    </Page>
+
+</mvc:View>

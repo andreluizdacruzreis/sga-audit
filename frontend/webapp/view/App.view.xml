@@ -1,0 +1,86 @@
+<mvc:View
+    controllerName="brgaap.sga.controller.App"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:tnt="sap.tnt"
+    displayBlock="true">
+
+    <HBox
+        width="100%"
+        height="100%"
+        fitContainer="true">
+
+        <!-- ==================================================
+             MENU LATERAL
+             ================================================== -->
+
+        <tnt:SideNavigation
+            id="sideNavigation"
+            expanded="true"
+            height="100%"
+            itemSelect=".onMenuItemSelect">
+
+            <tnt:item>
+
+                <tnt:NavigationList>
+
+                    <tnt:NavigationListItem
+                        text="Gestão de Acessos"
+                        icon="sap-icon://locked">
+
+                        <tnt:NavigationListItem
+                            key="users"
+                            text="Usuários"
+                            icon="sap-icon://employee"
+                        />
+
+                        <tnt:NavigationListItem
+                            key="departments"
+                            text="Departamentos e Cargos"
+                            icon="sap-icon://org-chart"
+                        />
+
+                        <tnt:NavigationListItem
+                            key="assets"
+                            text="Sistemas / Recursos"
+                            icon="sap-icon://it-system"
+                        />
+
+                        <tnt:NavigationListItem
+                            key="accessRequests"
+                            text="Solicitações de Acesso"
+                            icon="sap-icon://request"
+                        />
+
+                    </tnt:NavigationListItem>
+
+                </tnt:NavigationList>
+
+            </tnt:item>
+
+        </tnt:SideNavigation>
+
+
+        <!-- ==================================================
+             ÁREA PRINCIPAL DA APLICAÇÃO
+             ================================================== -->
+
+        <App
+            id="pages"
+            width="100%"
+            height="100%">
+
+            <layoutData>
+
+                <FlexItemData
+                    growFactor="1"
+                    baseSize="0%"
+                />
+
+            </layoutData>
+
+        </App>
+
+    </HBox>
+
+</mvc:View>

@@ -1,11 +1,15 @@
+using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using SGA.Application.Abstractions;
 using SGA.Application.Contracts;
 using SGA.Application.Services;
+using SGA.Api.Authentication;
 using SGA.Domain.Entities;
 using SGA.Infrastructure;
+using SGA.Infrastructure.Identity;
 using SGA.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -28,37 +32,74 @@ builder.Services
 
 //
 // ======================================================
-// AUTENTICAÇÃO - KEYCLOAK
+// AUTENTICAÇÃO - JWT LOCAL
 // ======================================================
 //
 
-var authority =
-    builder.Configuration["Authentication:Authority"];
+var jwtIssuer =
+    builder.Configuration["Jwt:Issuer"]
+    ?? throw new InvalidOperationException(
+        "Jwt:Issuer não configurado."
+    );
 
-var audience =
-    builder.Configuration["Authentication:Audience"];
+var jwtAudience =
+    builder.Configuration["Jwt:Audience"]
+    ?? throw new InvalidOperationException(
+        "Jwt:Audience não configurado."
+    );
+
+var jwtKeyValue =
+    builder.Configuration["Jwt:Key"]
+    ?? throw new InvalidOperationException(
+        "Jwt:Key não configurado."
+    );
+
+byte[] jwtKeyBytes;
+
+try
+{
+    jwtKeyBytes =
+        Convert.FromBase64String(
+            jwtKeyValue
+        );
+}
+catch (FormatException)
+{
+    throw new InvalidOperationException(
+        "Jwt:Key deve estar em Base64."
+    );
+}
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        options.Authority = authority;
-        options.Audience = audience;
-
-        options.RequireHttpsMetadata = false;
-
         options.MapInboundClaims = false;
 
         options.TokenValidationParameters =
             new TokenValidationParameters
             {
                 ValidateIssuer = true,
+                ValidIssuer = jwtIssuer,
+
                 ValidateAudience = true,
+                ValidAudience = jwtAudience,
+
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKey =
+                    new SymmetricSecurityKey(
+                        jwtKeyBytes
+                    ),
+
+                ValidateLifetime = true,
+                ClockSkew = TimeSpan.FromSeconds(30),
 
                 NameClaimType = "preferred_username",
                 RoleClaimType = "roles"
             };
     });
+
+builder.Services.AddScoped<JwtTokenService>();
 
 //
 // ======================================================
@@ -161,6 +202,201 @@ app.MapHealthChecks("/health");
 
 //
 // ======================================================
+// AUTENTICAÇÃO - LOGIN
+// ======================================================
+//
+
+var auth =
+    app.MapGroup("/api/v1/auth");
+
+auth.MapPost(
+    "/login",
+    async (
+        LoginRequest input,
+        UserManager<SgaIdentityUser> userManager,
+        SignInManager<SgaIdentityUser> signInManager,
+        ISgaDbContext db,
+        JwtTokenService tokenService,
+        CancellationToken ct
+    ) =>
+    {
+        if (
+            string.IsNullOrWhiteSpace(input.Email) ||
+            string.IsNullOrWhiteSpace(input.Password)
+        )
+        {
+            return Results.BadRequest(
+                new
+                {
+                    message =
+                        "E-mail e senha são obrigatórios."
+                }
+            );
+        }
+
+        var email =
+            input.Email
+                .Trim()
+                .ToLowerInvariant();
+
+        var identityUser =
+            await userManager.FindByEmailAsync(email);
+
+        if (identityUser is null)
+        {
+            return Results.Unauthorized();
+        }
+
+        var signInResult =
+            await signInManager.CheckPasswordSignInAsync(
+                identityUser,
+                input.Password,
+                lockoutOnFailure: true
+            );
+
+        if (signInResult.IsLockedOut)
+        {
+            return Results.Json(
+                new
+                {
+                    message =
+                        "Usuário temporariamente bloqueado por tentativas inválidas de login."
+                },
+                statusCode: StatusCodes.Status423Locked
+            );
+        }
+
+        if (!signInResult.Succeeded)
+        {
+            return Results.Unauthorized();
+        }
+
+        var userAccount =
+            await db.UserAccounts
+                .AsNoTracking()
+                .SingleOrDefaultAsync(
+                    x =>
+                        x.Id ==
+                        identityUser.UserAccountId,
+                    ct
+                );
+
+        if (userAccount is null)
+        {
+            return Results.Unauthorized();
+        }
+
+        if (
+            userAccount.Status !=
+            SGA.Domain.Enums.UserStatus.Active
+        )
+        {
+            return Results.Json(
+                new
+                {
+                    message =
+                        "Usuário corporativo não está ativo."
+                },
+                statusCode: StatusCodes.Status403Forbidden
+            );
+        }
+
+        var roles =
+            await userManager.GetRolesAsync(
+                identityUser
+            );
+
+        var issuedToken =
+            tokenService.CreateAccessToken(
+                identityUser,
+                userAccount,
+                roles.ToArray()
+            );
+
+        return Results.Ok(
+            new LoginResponse(
+                issuedToken.AccessToken,
+                issuedToken.ExpiresAt,
+                new AuthenticatedUser(
+                    userAccount.Id,
+                    userAccount.FullName,
+                    userAccount.CorporateEmail,
+                    roles.ToArray()
+                )
+            )
+        );
+    }
+)
+.AllowAnonymous();
+
+//
+// ======================================================
+// AUTENTICAÇÃO - USUÁRIO ATUAL
+// ======================================================
+//
+
+auth.MapGet(
+    "/me",
+    async (
+        HttpContext http,
+        ISgaDbContext db,
+        CancellationToken ct
+    ) =>
+    {
+        var userAccountIdValue =
+            http.User.FindFirst(
+                "user_account_id"
+            )?.Value;
+
+        if (
+            !Guid.TryParse(
+                userAccountIdValue,
+                out var userAccountId
+            )
+        )
+        {
+            return Results.Unauthorized();
+        }
+
+        var userAccount =
+            await db.UserAccounts
+                .AsNoTracking()
+                .SingleOrDefaultAsync(
+                    x =>
+                        x.Id ==
+                        userAccountId,
+                    ct
+                );
+
+        if (userAccount is null)
+        {
+            return Results.Unauthorized();
+        }
+
+        var roles =
+            http.User
+                .FindAll("roles")
+                .Select(x => x.Value)
+                .Distinct(
+                    StringComparer.OrdinalIgnoreCase
+                )
+                .OrderBy(x => x)
+                .ToArray();
+
+        return Results.Ok(
+            new AuthenticatedUser(
+                userAccount.Id,
+                userAccount.FullName,
+                userAccount.CorporateEmail,
+                roles
+            )
+        );
+    }
+)
+.RequireAuthorization();
+
+//
+// ======================================================
 // API V1
 // ======================================================
 //
@@ -184,7 +420,7 @@ api.MapGet(
     {
         var users =
             await (
-                from user in db.Users.AsNoTracking()
+                from user in db.UserAccounts.AsNoTracking()
 
                 join department
                     in db.Departments.AsNoTracking()
@@ -297,7 +533,7 @@ api.MapPost(
         }
 
         var emailExists =
-            await db.Users.AnyAsync(
+            await db.UserAccounts.AnyAsync(
                 x =>
                     x.CorporateEmail ==
                     input.CorporateEmail,
@@ -325,7 +561,7 @@ api.MapPost(
                 input.EmploymentType
             );
 
-        db.Users.Add(user);
+        db.UserAccounts.Add(user);
 
         db.AuditEvents.Add(
             new AuditEvent(
@@ -384,7 +620,7 @@ api.MapPut(
     ) =>
     {
         var user =
-            await db.Users.SingleOrDefaultAsync(
+            await db.UserAccounts.SingleOrDefaultAsync(
                 x => x.Id == id,
                 ct
             );
@@ -417,7 +653,7 @@ api.MapPut(
         }
 
         var emailExists =
-            await db.Users.AnyAsync(
+            await db.UserAccounts.AnyAsync(
                 x =>
                     x.Id != id &&
                     x.CorporateEmail ==
@@ -567,7 +803,7 @@ api.MapPatch(
     ) =>
     {
         var user =
-            await db.Users.SingleOrDefaultAsync(
+            await db.UserAccounts.SingleOrDefaultAsync(
                 x => x.Id == id,
                 ct
             );
@@ -648,7 +884,7 @@ api.MapPatch(
     ) =>
     {
         var user =
-            await db.Users.SingleOrDefaultAsync(
+            await db.UserAccounts.SingleOrDefaultAsync(
                 x => x.Id == id,
                 ct
             );
@@ -1337,7 +1573,7 @@ api.MapPut(
         )
         {
             var hasUsers =
-                await db.Users.AnyAsync(
+                await db.UserAccounts.AnyAsync(
                     x =>
                         x.JobTitleId == id,
                     ct
@@ -1824,7 +2060,7 @@ api.MapPut(
         )
         {
             var ownerExists =
-                await db.Users.AnyAsync(
+                await db.UserAccounts.AnyAsync(
                     x =>
                         x.Id ==
                         input.OwnerUserId.Value,
@@ -4019,7 +4255,7 @@ api.MapGet(
                 .ToArray();
 
         var users =
-            await db.Users
+            await db.UserAccounts
                 .AsNoTracking()
                 .Where(
                     x =>
@@ -4306,7 +4542,7 @@ api.MapPost(
             actor;
 
         var approver =
-            await db.Users
+            await db.UserAccounts
                 .SingleOrDefaultAsync(
                     x =>
                         x.CorporateEmail ==
@@ -4505,7 +4741,7 @@ api.MapPost(
             actor;
 
         var approver =
-            await db.Users
+            await db.UserAccounts
                 .SingleOrDefaultAsync(
                     x =>
                         x.CorporateEmail ==
@@ -4678,7 +4914,7 @@ api.MapPost(
         }
 
         var targetUser =
-            await db.Users
+            await db.UserAccounts
                 .AsNoTracking()
                 .SingleOrDefaultAsync(
                     x =>

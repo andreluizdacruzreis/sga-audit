@@ -1,12 +1,22 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using SGA.Application.Abstractions;
 using SGA.Domain.Entities;
+using SGA.Infrastructure.Identity;
 
 namespace SGA.Infrastructure.Persistence;
 
-public sealed class SgaDbContext(DbContextOptions<SgaDbContext> options) : DbContext(options), ISgaDbContext
+public sealed class SgaDbContext(
+    DbContextOptions<SgaDbContext> options
+) : IdentityDbContext<
+        SgaIdentityUser,
+        IdentityRole<Guid>,
+        Guid
+    >(options),
+    ISgaDbContext
 {
-    public DbSet<UserAccount> Users => Set<UserAccount>();
+    public DbSet<UserAccount> UserAccounts => Set<UserAccount>();
     public DbSet<Department> Departments => Set<Department>();
     public DbSet<JobTitle> JobTitles => Set<JobTitle>();
     public DbSet<ManagedAsset> Assets => Set<ManagedAsset>();
@@ -22,7 +32,12 @@ public sealed class SgaDbContext(DbContextOptions<SgaDbContext> options) : DbCon
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        base.OnModelCreating(modelBuilder);
+
         modelBuilder.HasDefaultSchema("sga");
-        modelBuilder.ApplyConfigurationsFromAssembly(typeof(SgaDbContext).Assembly);
+
+        modelBuilder.ApplyConfigurationsFromAssembly(
+            typeof(SgaDbContext).Assembly
+        );
     }
 }

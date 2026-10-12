@@ -1,19 +1,70 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using SGA.Application.Abstractions;
+using SGA.Infrastructure.Identity;
 using SGA.Infrastructure.Persistence;
 
 namespace SGA.Infrastructure;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddInfrastructure(
+        this IServiceCollection services,
+        IConfiguration configuration
+    )
     {
-        var connectionString = configuration.GetConnectionString("SgaDb")
-            ?? throw new InvalidOperationException("ConnectionStrings:SgaDb não configurada.");
-        services.AddDbContext<SgaDbContext>(o => o.UseNpgsql(connectionString));
-        services.AddScoped<ISgaDbContext>(sp => sp.GetRequiredService<SgaDbContext>());
+        var connectionString =
+            configuration.GetConnectionString("SgaDb")
+            ?? throw new InvalidOperationException(
+                "ConnectionStrings:SgaDb não configurada."
+            );
+
+        services.AddDbContext<SgaDbContext>(
+            options =>
+                options.UseNpgsql(
+                    connectionString,
+                    npgsqlOptions =>
+                        npgsqlOptions.MigrationsHistoryTable(
+                            "__EFMigrationsHistory",
+                            "public"
+                        )
+                )
+        );
+
+        services
+            .AddIdentityCore<SgaIdentityUser>(
+                options =>
+                {
+                    options.User.RequireUniqueEmail = true;
+
+                    options.Password.RequiredLength = 12;
+                    options.Password.RequireDigit = true;
+                    options.Password.RequireLowercase = true;
+                    options.Password.RequireUppercase = true;
+                    options.Password.RequireNonAlphanumeric = true;
+
+                    options.Lockout.AllowedForNewUsers = true;
+                    options.Lockout.MaxFailedAccessAttempts = 5;
+                    options.Lockout.DefaultLockoutTimeSpan =
+                        TimeSpan.FromMinutes(15);
+                }
+            )
+            .AddRoles<IdentityRole<Guid>>()
+            .AddSignInManager()
+            .AddEntityFrameworkStores<SgaDbContext>()
+            .AddDefaultTokenProviders();
+
+        services.AddScoped<ISgaDbContext>(
+            sp =>
+                sp.GetRequiredService<SgaDbContext>()
+        );
+
+        services.AddHostedService<
+            BootstrapIdentityHostedService
+        >();
+
         return services;
     }
 }

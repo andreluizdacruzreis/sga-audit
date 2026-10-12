@@ -5,7 +5,7 @@ namespace SGA.Application.Abstractions;
 
 public interface ISgaDbContext
 {
-    DbSet<UserAccount> Users { get; }
+    DbSet<UserAccount> UserAccounts { get; }
     DbSet<Department> Departments { get; }
     DbSet<JobTitle> JobTitles { get; }
     DbSet<ManagedAsset> Assets { get; }

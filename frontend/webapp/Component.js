@@ -131,9 +131,23 @@ sap.ui.define([
       return this._accessToken;
     },
 
-    logout: function () {
-      this._clearSession();
-      this.getRouter().navTo("login", {}, true);
+    logout: async function () {
+      try {
+        await fetch(
+          this._apiBase + "/auth/logout",
+          {
+            method: "POST"
+          }
+        );
+      } catch (error) {
+        console.error(
+          "Erro ao encerrar sessão no servidor:",
+          error
+        );
+      } finally {
+        this._clearSession();
+        this.getRouter().navTo("login", {}, true);
+      }
     },
 
     _setAuthenticatedUser: function (user) {

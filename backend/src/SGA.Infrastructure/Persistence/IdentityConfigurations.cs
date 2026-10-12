@@ -97,3 +97,44 @@ internal sealed class SgaIdentityUserTokenConfiguration
         b.ToTable("auth_user_tokens");
     }
 }
+
+internal sealed class AuthRefreshTokenConfiguration
+    : IEntityTypeConfiguration<AuthRefreshToken>
+{
+    public void Configure(
+        EntityTypeBuilder<AuthRefreshToken> b
+    )
+    {
+        b.ToTable("auth_refresh_tokens");
+
+        b.HasKey(
+            x => x.Id
+        );
+
+        b.Property(
+            x => x.TokenHash
+        )
+        .HasMaxLength(128)
+        .IsRequired();
+
+        b.HasIndex(
+            x => x.TokenHash
+        )
+        .IsUnique();
+
+        b.HasIndex(
+            x => x.UserId
+        );
+
+        b.HasOne(
+            x => x.User
+        )
+        .WithMany()
+        .HasForeignKey(
+            x => x.UserId
+        )
+        .OnDelete(
+            DeleteBehavior.Cascade
+        );
+    }
+}

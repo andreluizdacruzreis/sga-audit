@@ -781,6 +781,39 @@ namespace SGA.Infrastructure.Persistence.Migrations
                     b.ToTable("user_permission_exceptions", "sga");
                 });
 
+            modelBuilder.Entity("SGA.Infrastructure.Identity.AuthRefreshToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("auth_refresh_tokens", "sga");
+                });
+
             modelBuilder.Entity("SGA.Infrastructure.Identity.SgaIdentityUser", b =>
                 {
                     b.Property<Guid>("Id")
@@ -901,6 +934,17 @@ namespace SGA.Infrastructure.Persistence.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("SGA.Infrastructure.Identity.AuthRefreshToken", b =>
+                {
+                    b.HasOne("SGA.Infrastructure.Identity.SgaIdentityUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("SGA.Infrastructure.Identity.SgaIdentityUser", b =>

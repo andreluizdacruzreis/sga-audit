@@ -51,6 +51,19 @@
                 </tnt:NavigationList>
             </tnt:item>
 
+            <tnt:fixedItem>
+                <tnt:NavigationList
+                    itemSelect=".onLogout">
+
+                    <tnt:NavigationListItem
+                        key="logout"
+                        text="Sair"
+                        icon="sap-icon://log"
+                    />
+
+                </tnt:NavigationList>
+            </tnt:fixedItem>
+
         </tnt:SideNavigation>
 
         <App

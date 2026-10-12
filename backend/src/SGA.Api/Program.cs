@@ -100,6 +100,7 @@ builder.Services
     });
 
 builder.Services.AddScoped<JwtTokenService>();
+builder.Services.AddScoped<RefreshTokenService>();
 
 //
 // ======================================================
@@ -215,8 +216,10 @@ auth.MapPost(
         LoginRequest input,
         UserManager<SgaIdentityUser> userManager,
         SignInManager<SgaIdentityUser> signInManager,
-        ISgaDbContext db,
+        SgaDbContext db,
         JwtTokenService tokenService,
+        RefreshTokenService refreshTokenService,
+        HttpContext http,
         CancellationToken ct
     ) =>
     {
@@ -313,6 +316,26 @@ auth.MapPost(
                 roles.ToArray()
             );
 
+        var issuedRefreshToken =
+            await refreshTokenService.CreateAsync(
+                identityUser.Id,
+                db,
+                ct
+            );
+
+        http.Response.Cookies.Append(
+            "sga.refreshToken",
+            issuedRefreshToken.RefreshToken,
+            new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = !app.Environment.IsDevelopment(),
+                SameSite = SameSiteMode.Strict,
+                Expires = issuedRefreshToken.ExpiresAt,
+                Path = "/api/v1/auth"
+            }
+        );
+
         return Results.Ok(
             new LoginResponse(
                 issuedToken.AccessToken,
@@ -325,6 +348,216 @@ auth.MapPost(
                 )
             )
         );
+    }
+)
+.AllowAnonymous();
+
+//
+// ======================================================
+// AUTENTICAÇÃO - REFRESH TOKEN
+// ======================================================
+//
+
+auth.MapPost(
+    "/refresh",
+    async (
+        HttpContext http,
+        UserManager<SgaIdentityUser> userManager,
+        SgaDbContext db,
+        JwtTokenService tokenService,
+        RefreshTokenService refreshTokenService,
+        CancellationToken ct
+    ) =>
+    {
+        if (
+            !http.Request.Cookies.TryGetValue(
+                "sga.refreshToken",
+                out var refreshToken
+            )
+            ||
+            string.IsNullOrWhiteSpace(refreshToken)
+        )
+        {
+            return Results.Unauthorized();
+        }
+
+        var storedRefreshToken =
+            await refreshTokenService.FindAsync(
+                refreshToken,
+                db,
+                ct
+            );
+
+        if (
+            storedRefreshToken is null ||
+            !storedRefreshToken.IsActive
+        )
+        {
+            http.Response.Cookies.Delete(
+                "sga.refreshToken",
+                new CookieOptions
+                {
+                    Path = "/api/v1/auth"
+                }
+            );
+
+            return Results.Unauthorized();
+        }
+
+        var identityUser =
+            await userManager.FindByIdAsync(
+                storedRefreshToken.UserId.ToString()
+            );
+
+        if (identityUser is null)
+        {
+            storedRefreshToken.Revoke();
+
+            await db.SaveChangesAsync(ct);
+
+            http.Response.Cookies.Delete(
+                "sga.refreshToken",
+                new CookieOptions
+                {
+                    Path = "/api/v1/auth"
+                }
+            );
+
+            return Results.Unauthorized();
+        }
+
+        var userAccount =
+            await db.UserAccounts
+                .AsNoTracking()
+                .SingleOrDefaultAsync(
+                    x =>
+                        x.Id ==
+                        identityUser.UserAccountId,
+                    ct
+                );
+
+        if (
+            userAccount is null ||
+            userAccount.Status !=
+            SGA.Domain.Enums.UserStatus.Active
+        )
+        {
+            storedRefreshToken.Revoke();
+
+            await db.SaveChangesAsync(ct);
+
+            http.Response.Cookies.Delete(
+                "sga.refreshToken",
+                new CookieOptions
+                {
+                    Path = "/api/v1/auth"
+                }
+            );
+
+            return Results.Unauthorized();
+        }
+
+        var roles =
+            await userManager.GetRolesAsync(
+                identityUser
+            );
+
+        var issuedAccessToken =
+            tokenService.CreateAccessToken(
+                identityUser,
+                userAccount,
+                roles.ToArray()
+            );
+
+        storedRefreshToken.Revoke();
+
+        var issuedRefreshToken =
+            await refreshTokenService.CreateAsync(
+                identityUser.Id,
+                db,
+                ct
+            );
+
+        http.Response.Cookies.Append(
+            "sga.refreshToken",
+            issuedRefreshToken.RefreshToken,
+            new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = !app.Environment.IsDevelopment(),
+                SameSite = SameSiteMode.Strict,
+                Expires = issuedRefreshToken.ExpiresAt,
+                Path = "/api/v1/auth"
+            }
+        );
+
+        return Results.Ok(
+            new LoginResponse(
+                issuedAccessToken.AccessToken,
+                issuedAccessToken.ExpiresAt,
+                new AuthenticatedUser(
+                    userAccount.Id,
+                    userAccount.FullName,
+                    userAccount.CorporateEmail,
+                    roles.ToArray()
+                )
+            )
+        );
+    }
+)
+.AllowAnonymous();
+
+//
+// ======================================================
+// AUTENTICAÇÃO - LOGOUT
+// ======================================================
+//
+
+auth.MapPost(
+    "/logout",
+    async (
+        HttpContext http,
+        SgaDbContext db,
+        RefreshTokenService refreshTokenService,
+        CancellationToken ct
+    ) =>
+    {
+        if (
+            http.Request.Cookies.TryGetValue(
+                "sga.refreshToken",
+                out var refreshToken
+            )
+            &&
+            !string.IsNullOrWhiteSpace(refreshToken)
+        )
+        {
+            var storedRefreshToken =
+                await refreshTokenService.FindAsync(
+                    refreshToken,
+                    db,
+                    ct
+                );
+
+            if (
+                storedRefreshToken is not null &&
+                storedRefreshToken.IsActive
+            )
+            {
+                storedRefreshToken.Revoke();
+
+                await db.SaveChangesAsync(ct);
+            }
+        }
+
+        http.Response.Cookies.Delete(
+            "sga.refreshToken",
+            new CookieOptions
+            {
+                Path = "/api/v1/auth"
+            }
+        );
+
+        return Results.NoContent();
     }
 )
 .AllowAnonymous();

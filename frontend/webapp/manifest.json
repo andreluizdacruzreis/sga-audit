@@ -1,35 +1,28 @@
 {
   "_version": "1.65.0",
-
   "sap.app": {
     "id": "brgaap.sga",
     "type": "application",
     "title": "SGA",
     "description": "Sistema Corporativo de Gestão de Acessos"
   },
-
   "sap.ui": {
     "technology": "UI5",
-
     "deviceTypes": {
       "desktop": true,
       "tablet": true,
       "phone": true
     }
   },
-
   "sap.ui5": {
-
     "rootView": {
       "viewName": "brgaap.sga.view.App",
       "type": "XML",
       "async": true,
       "id": "app"
     },
-
     "dependencies": {
       "minUI5Version": "1.120.0",
-
       "libs": {
         "sap.m": {},
         "sap.f": {},
@@ -38,29 +31,22 @@
         "sap.tnt": {}
       }
     },
-
     "models": {
-
       "i18n": {
         "type": "sap.ui.model.resource.ResourceModel",
-
         "settings": {
           "bundleName": "brgaap.sga.i18n.i18n"
         }
       }
     },
-
     "resources": {
-
       "css": [
         {
           "uri": "css/style.css"
         }
       ]
     },
-
     "routing": {
-
       "config": {
         "routerClass": "sap.m.routing.Router",
         "viewType": "XML",
@@ -69,64 +55,59 @@
         "controlAggregation": "pages",
         "async": true
       },
-
       "routes": [
-
+        {
+          "pattern": "login",
+          "name": "login",
+          "target": "login"
+        },
         {
           "pattern": "",
           "name": "home",
           "target": "users"
         },
-
         {
           "pattern": "users",
           "name": "users",
           "target": "users"
         },
-
         {
           "pattern": "users/{userId}",
           "name": "userDetail",
           "target": "userDetail"
         },
-
         {
           "pattern": "departments",
           "name": "departments",
           "target": "departments"
         },
-
         {
           "pattern": "assets",
           "name": "assets",
           "target": "assets"
         },
-
         {
           "pattern": "access-requests",
           "name": "accessRequests",
           "target": "accessRequests"
         }
       ],
-
       "targets": {
-
+        "login": {
+          "viewName": "Login"
+        },
         "users": {
           "viewName": "UserList"
         },
-
         "userDetail": {
           "viewName": "UserDetail"
         },
-
         "departments": {
           "viewName": "DepartmentList"
         },
-
         "assets": {
           "viewName": "AssetList"
         },
-
         "accessRequests": {
           "viewName": "AccessRequestList"
         }

@@ -1,0 +1,77 @@
+<mvc:View
+    controllerName="brgaap.sga.controller.Login"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    displayBlock="true">
+
+    <Page
+        showHeader="false"
+        enableScrolling="false">
+
+        <content>
+
+            <FlexBox
+                width="100%"
+                height="100%"
+                alignItems="Center"
+                justifyContent="Center">
+
+                <VBox
+                    width="28rem"
+                    class="sapUiContentPadding">
+
+                    <Title
+                        text="SGA"
+                        level="H1"
+                        class="sapUiSmallMarginBottom"
+                    />
+
+                    <Text
+                        text="Sistema Corporativo de Gestão de Acessos"
+                        class="sapUiMediumMarginBottom"
+                    />
+
+                    <Label
+                        text="E-mail corporativo"
+                        labelFor="emailInput"
+                    />
+
+                    <Input
+                        id="emailInput"
+                        value="andre.reis@brgaap.com"
+                        type="Email"
+                        placeholder="nome@brgaap.com"
+                        submit=".onLogin"
+                        class="sapUiSmallMarginBottom"
+                    />
+
+                    <Label
+                        text="Senha"
+                        labelFor="passwordInput"
+                    />
+
+                    <Input
+                        id="passwordInput"
+                        type="Password"
+                        placeholder="Digite sua senha"
+                        submit=".onLogin"
+                        class="sapUiMediumMarginBottom"
+                    />
+
+                    <Button
+                        id="loginButton"
+                        text="Entrar"
+                        type="Emphasized"
+                        width="100%"
+                        press=".onLogin"
+                    />
+
+                </VBox>
+
+            </FlexBox>
+
+        </content>
+
+    </Page>
+
+</mvc:View>

@@ -8,3 +8,5 @@
 .vscode/
 .idea/
 .DS_Store
+
+**/.ui5-tooling-modules/

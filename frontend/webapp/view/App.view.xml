@@ -10,20 +10,15 @@
         height="100%"
         fitContainer="true">
 
-        <!-- ==================================================
-             MENU LATERAL
-             ================================================== -->
-
         <tnt:SideNavigation
             id="sideNavigation"
             expanded="true"
             height="100%"
+            visible="{session>/authenticated}"
             itemSelect=".onMenuItemSelect">
 
             <tnt:item>
-
                 <tnt:NavigationList>
-
                     <tnt:NavigationListItem
                         text="Gestão de Acessos"
                         icon="sap-icon://locked">
@@ -53,17 +48,10 @@
                         />
 
                     </tnt:NavigationListItem>
-
                 </tnt:NavigationList>
-
             </tnt:item>
 
         </tnt:SideNavigation>
-
-
-        <!-- ==================================================
-             ÁREA PRINCIPAL DA APLICAÇÃO
-             ================================================== -->
 
         <App
             id="pages"
@@ -71,12 +59,10 @@
             height="100%">
 
             <layoutData>
-
                 <FlexItemData
                     growFactor="1"
                     baseSize="0%"
                 />
-
             </layoutData>
 
         </App>

@@ -9,10 +9,6 @@ sap.ui.define([
     "brgaap.sga.controller.App",
     {
 
-      // ======================================================
-      // NAVEGAÇÃO PELO MENU LATERAL
-      // ======================================================
-
       onMenuItemSelect: function (event) {
 
         const item =
@@ -60,12 +56,7 @@ sap.ui.define([
         }
       },
 
-      // ======================================================
-      // NAVEGAÇÕES DIRETAS
-      // ======================================================
-
       onNavigateUsers: function () {
-
         this
           .getOwnerComponent()
           .getRouter()
@@ -73,7 +64,6 @@ sap.ui.define([
       },
 
       onNavigateDepartments: function () {
-
         this
           .getOwnerComponent()
           .getRouter()
@@ -81,7 +71,6 @@ sap.ui.define([
       },
 
       onNavigateAssets: function () {
-
         this
           .getOwnerComponent()
           .getRouter()
@@ -89,11 +78,16 @@ sap.ui.define([
       },
 
       onNavigateAccessRequests: function () {
-
         this
           .getOwnerComponent()
           .getRouter()
           .navTo("accessRequests");
+      },
+
+      onLogout: function () {
+        this
+          .getOwnerComponent()
+          .logout();
       }
 
     }

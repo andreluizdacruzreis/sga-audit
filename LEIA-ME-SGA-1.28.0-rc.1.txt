@@ -1,0 +1,31 @@
+SGA — Sistema de Gestão e Auditoria | 1.28.0-rc.1
+NÃO CONFORMIDADES E PLANOS DE AÇÃO
+
+Requer código completo 1.27.0-rc.1. Copie todas as pastas sobre:
+C:\projetos\SGA_Corporativo
+Substitua os arquivos. Este ZIP contém fontes e não deve ser enviado diretamente ao Azure.
+
+NOVA MIGRATION JÁ INCLUÍDA:
+20261025111733_AddControlFindings
+Não execute migrations add.
+
+1. Faça backup do banco de homologação.
+2. Banco na 1.27: execute INTEGRALMENTE docs\SGA-1.28.0-rc.1-Migration.sql.
+   Banco com versões anteriores pendentes: use o SQL Atualizacao-Acumulada desta versão.
+   Escolha um caminho. Ambos estão em UTF-8 sem BOM.
+3. Confirme a migration no __EFMigrationsHistory.
+4. Na raiz do projeto:
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Publish-Azure.ps1 -Slot homolog
+5. Execute o comando de deploy exibido pelo script, com o ZIP de publicação gerado.
+6. Renove o login, pressione Ctrl+F5 e confirme 1.28.0-rc.1.
+
+Na Matriz, abra uma avaliação confirmada Parcialmente atendido ou Não atendido:
+Não conformidades e tratativas > Registrar não conformidade desta avaliação.
+O registro exige Auditoria + Problemas, pessoas independentes e confirmação de compartilhamento.
+A investigação e as ações acontecem em Problemas, com filtro de origem de controles.
+Encerrar o problema não altera a avaliação original: exige nova avaliação revisada.
+
+Guia e roteiro de homologação:
+docs\SGA-1.28.0-rc.1-Nao-Conformidades.md
+A validação visual e o teste ponta a ponta permanecem para homologação Azure.
+Após aprovação, promova o mesmo pacote de publicação validado ao outro ambiente.

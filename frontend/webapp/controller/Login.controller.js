@@ -39,7 +39,7 @@ sap.ui.define([
             .getOwnerComponent()
             .getRouter()
             .navTo(
-              "users",
+              sessionModel.getProperty("/mustChangePassword") ? "changePassword" : "workCenter",
               {},
               true
             );
@@ -91,7 +91,7 @@ sap.ui.define([
             .getOwnerComponent()
             .getRouter()
             .navTo(
-              "users",
+              this.getOwnerComponent().getModel("session").getProperty("/mustChangePassword") ? "changePassword" : "workCenter",
               {},
               true
             );

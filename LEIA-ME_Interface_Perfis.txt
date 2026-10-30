@@ -1,0 +1,22 @@
+SGA — Menus e ações conforme o perfil de login
+
+Extraia na raiz C:\projetos\SGA_Corporativo e substitua os arquivos completos. Inclui um novo arquivo frontend/webapp/model/RolePermissions.js. Requer as etapas anteriores de gestão dos perfis, auditoria e ciclo de senhas já aplicadas. Não precisa compilar backend nem gerar migração. Mantenha API e frontend em execução e atualize com Ctrl+F5. Se o frontend estiver parado, rode npm start na pasta frontend.
+
+Regras da interface alinhadas às políticas atuais da API:
+- Administrador: cadastros/edições/ativação de usuários, departamentos/cargos, sistemas/recursos, permissões e perfis; fluxo de acessos; auditoria.
+- Gestor de Acessos: consulta dos catálogos, menu Solicitações de Acesso, criação/aprovação/rejeição/provisionamento de solicitações e revogação em detalhes do usuário; sem botões de manutenção de cadastros.
+- Auditor: consulta dos catálogos, todas as campanhas de revisão e trilha de auditoria; sem menu Solicitações de Acesso nem botões administrativos ou de revogação.
+- Usuário: consulta dos catálogos já autorizada pela API e campanhas atribuídas; sem menu Solicitações de Acesso, auditoria ou botões administrativos.
+- Combinações de perfis recebem a união das permissões. SGA.Manager, isoladamente, não concede poderes das políticas SgaAdmin, AccessManager ou Auditor.
+
+Os menus Usuários, Departamentos e Sistemas continuam disponíveis para consulta porque os endpoints GET atuais permitem isso a qualquer usuário autenticado. Esta etapa não altera essa política de consulta. Ações Gerenciar perfis/permissões/cargos ficam ocultas para quem não administra esses cadastros.
+
+Botões Aprovar/Rejeitar/Provisionar preservam as regras de situação da solicitação. Botões Ativar/Inativar preservam a situação do cadastro. Somente usuários com permissão veem esses botões. Ações geradas por diálogos também têm verificação no controller. A API continua aplicando suas políticas; a interface não substitui a autorização do backend.
+
+O menu Solicitações de Acesso usa a mesma permissão da rota. Acesso por hash à tela de solicitações por usuário sem permissão é redirecionado para dashboard, sem consultar a lista restrita. Auditoria continua restrita por perfil. Quem tem troca obrigatória de senha pendente permanece sem navegação até concluir o fluxo.
+
+Validação realizada: sintaxe de todos os arquivos JavaScript, parsing XML e testes simulados de perfis isolados/combinados, troca obrigatória, rotas e bloqueio de ações de manutenção sem permissão. Renderização e comportamento real precisam ser conferidos no navegador.
+
+Teste como administrador: botões Novo Usuário, editar/ativar/inativar e manutenção de departamentos/sistemas disponíveis. Teste como Ana Liz com SGA.User: consultar cadastros, sem ações administrativas, sem solicitações e sem auditoria; campanhas atribuídas continuam acessíveis. Com SGA.User+SGA.Auditor, auditoria deve aparecer, mas solicitações e edição devem continuar ocultas. Com SGA.User+SGA.AccessManager, solicitações e revogação devem aparecer, sem editar cadastros. Após mudar perfis, entre novamente com a conta de teste.
+
+O pacote contém 13 arquivos completos. Não muda contas, roles, senhas nem dados do banco. Nenhuma operação Git foi executada.

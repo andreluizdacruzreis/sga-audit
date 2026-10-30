@@ -1,0 +1,12 @@
+SGA — Sistema de Gestão e Auditoria — 1.5.0-rc.4
+Aplicar sobre 1.5.0-rc.3, na base local.
+
+1. Pare a API e o frontend.
+2. Extraia este ZIP na raiz C:\projetos\SGA_Corporativo, substituindo os arquivos.
+3. No backend, execute: dotnet build src/SGA.Api/SGA.Api.csproj
+4. Reinicie a API e o frontend e atualize o navegador com Ctrl+F5.
+5. Abra Sistemas / Recursos e confira Nome e descrição em janela larga e estreita, com menu aberto e fechado.
+
+Nome/descrição recebem espaço maior. Campos de menor prioridade passam para baixo da linha quando faltar espaço. Todos os campos continuam acessíveis. Os botões de perfis, permissões, edição e ativação/inativação permanecem iguais, inclusive as condições de visibilidade por permissão.
+
+Validação: XML válido; sete colunas para sete células; conteúdo completo das linhas e botões comparado ao original e preservado. Aparência final ainda requer conferência no navegador local. Pacote não contém mudanças de backend funcional nem migrations; não precisa gerar ou aplicar migration. Mantém a correção anterior de Usuários. Erro pendente em Minhas ciências não é corrigido por este pacote. Não executa deploy.

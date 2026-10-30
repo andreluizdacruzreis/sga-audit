@@ -15,5 +15,6 @@ public sealed record AuthenticatedUser(
     Guid Id,
     string FullName,
     string Email,
-    string[] Roles
+    string[] Roles,
+    bool MustChangePassword = false
 );

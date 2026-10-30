@@ -1,0 +1,26 @@
+SGA — Sistema de Gestão e Auditoria — 1.8.0-rc.2
+
+Atualização da versão 1.8.0-rc.1 já instalada.
+Pare API/frontend e extraia na raiz C:\projetos\SGA_Corporativo.
+
+No backend:
+dotnet build src/SGA.Api/SGA.Api.csproj
+dotnet ef database update --project src/SGA.Infrastructure --startup-project src/SGA.Api
+Use a conexão LOCAL do SGA. Migration já incluída; não execute migrations add.
+
+Na raiz do projeto, configure a chave local uma vez:
+powershell -ExecutionPolicy Bypass -File .\scripts\Initialize-BackupCredentialKey.ps1
+O script guarda a chave fora do projeto, em User Secrets, sem exibir o valor. Preserva chave válida existente.
+Configure AllowedHosts conforme o guia e reinicie a API em Development para carregar User Secrets.
+
+Guia atual: docs/releases/SGA-1.8.0-rc.2-Cadastro-Conexoes.md
+
+Reinicie API/frontend, Ctrl+F5. Edite o banco já cadastrado e preencha servidor, porta, banco, usuário e senha.
+Não cole a string completa em nenhum campo. Cadastros antigos por referência precisam desses dados uma vez para conversão.
+Senha não volta à tela. Após a conversão, campo vazio mantém; preenchido substitui.
+A configuração é exclusiva de SGA.Admin; operadores mantêm permissões individuais por banco.
+
+Builds .NET/UI5 e 62 verificações de backend, além dos testes do formulário, passaram.
+Os testes HTTP usam autenticação simulada e EF em memória; o gerador usa pg_dump simulado.
+Teste real de PostgreSQL, restauração isolada, execução do script no Windows e validação Azure ainda são necessários.
+Nenhum recurso Azure foi alterado por esta entrega.

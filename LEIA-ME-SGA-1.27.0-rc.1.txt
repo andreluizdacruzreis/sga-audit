@@ -1,0 +1,30 @@
+SGA — Sistema de Gestão e Auditoria | 1.27.0-rc.1
+MATRIZ DE CONTROLES E EVIDÊNCIAS
+
+Requer o código completo 1.26.0-rc.1. Copie todas as pastas sobre:
+C:\projetos\SGA_Corporativo
+Substitua os arquivos. O ZIP é de fontes, não deve ser enviado diretamente ao Azure.
+
+ESTA VERSÃO POSSUI NOVA MIGRATION, JÁ INCLUÍDA:
+20261025010354_AddComplianceControlMatrix
+Não execute migrations add.
+
+1. Faça backup do banco de homologação.
+2. Banco já na 1.25/1.26: execute INTEGRALMENTE docs\SGA-1.27.0-rc.1-Migration.sql.
+   Banco com versões anteriores pendentes: utilize o SQL Atualizacao-Acumulada desta versão.
+   Escolha um caminho. Os dois arquivos estão em UTF-8 sem BOM.
+3. Confirme a migration no __EFMigrationsHistory.
+4. Na raiz do projeto:
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Publish-Azure.ps1 -Slot homolog
+5. Execute o comando de deploy mostrado ao final, com o ZIP de publicação gerado.
+6. Renove o login, pressione Ctrl+F5 e confira 1.27.0-rc.1.
+7. Abra Governança e Segurança > Matriz de Controles.
+
+A matriz utiliza o módulo Auditoria. Para as evidências, responsável e revisor precisam
+ter as permissões do módulo de origem. Use duas pessoas distintas do mesmo departamento.
+Nenhum controle é cadastrado ou classificado automaticamente.
+
+Guia completo e roteiro Azure:
+docs\SGA-1.27.0-rc.1-Matriz-Controles.md
+
+Após homologação, promova o mesmo pacote de publicação validado ao outro ambiente.

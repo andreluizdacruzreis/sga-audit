@@ -3,8 +3,11 @@
   "sap.app": {
     "id": "brgaap.sga",
     "type": "application",
-    "title": "SGA",
-    "description": "Sistema Corporativo de Gestão de Acessos"
+    "title": "SGA — Sistema de Gestão e Auditoria",
+    "description": "Sistema de Gestão e Auditoria",
+    "applicationVersion": {
+      "version": "1.31.0"
+    }
   },
   "sap.ui": {
     "technology": "UI5",
@@ -28,14 +31,19 @@
         "sap.f": {},
         "sap.ui.core": {},
         "sap.ui.layout": {},
-        "sap.tnt": {}
+        "sap.tnt": {},
+        "sap.ui.unified": {}
       }
     },
     "models": {
       "i18n": {
         "type": "sap.ui.model.resource.ResourceModel",
         "settings": {
-          "bundleName": "brgaap.sga.i18n.i18n"
+          "bundleName": "brgaap.sga.i18n.i18n",
+          "supportedLocales": [
+            ""
+          ],
+          "fallbackLocale": ""
         }
       }
     },
@@ -64,7 +72,12 @@
         {
           "pattern": "",
           "name": "home",
-          "target": "users"
+          "target": "dashboard"
+        },
+        {
+          "pattern": "dashboard",
+          "name": "dashboard",
+          "target": "dashboard"
         },
         {
           "pattern": "users",
@@ -90,11 +103,174 @@
           "pattern": "access-requests",
           "name": "accessRequests",
           "target": "accessRequests"
+        },
+        {
+          "pattern": "access-reviews",
+          "name": "accessReviews",
+          "target": "accessReviews"
+        },
+        {
+          "pattern": "audit-trail",
+          "name": "auditTrail",
+          "target": "auditTrail"
+        },
+        {
+          "pattern": "change-password",
+          "name": "changePassword",
+          "target": "changePassword"
+        },
+        {
+          "pattern": "pending-alerts",
+          "name": "pendingAlerts",
+          "target": "pendingAlerts"
+        },
+        {
+          "pattern": "access-reviews/{campaignId}",
+          "name": "accessReviewDetail",
+          "target": "accessReviews"
+        },
+        {
+          "pattern": "temporary-accesses",
+          "name": "temporaryAccesses",
+          "target": "temporaryAccesses"
+        },
+        {
+          "pattern": "notebooks:?query:",
+          "name": "notebooks",
+          "target": "notebooks"
+        },
+        {
+          "pattern": "notebooks/user/{userId}",
+          "name": "userNotebooks",
+          "target": "notebooks"
+        },
+        {
+          "pattern": "module-permissions",
+          "name": "modulePermissions",
+          "target": "modulePermissions"
+        },
+        {
+          "pattern": "module-permissions/{userId}",
+          "name": "userModulePermissions",
+          "target": "modulePermissions"
+        },
+        {
+          "pattern": "backups",
+          "name": "backups",
+          "target": "backups"
+        },
+        {
+          "pattern": "documents:?query:",
+          "name": "documents",
+          "target": "documents"
+        },
+        {
+          "pattern": "incidents:?query:",
+          "name": "incidents",
+          "target": "incidents"
+        },
+        {
+          "pattern": "my-acknowledgements:?query:",
+          "name": "myAcknowledgements",
+          "target": "myAcknowledgements"
+        },
+        {
+          "pattern": "science-dashboard",
+          "name": "scienceDashboard",
+          "target": "scienceDashboard"
+        },
+        {
+          "pattern": "software-catalog",
+          "name": "softwareCatalog",
+          "target": "softwareCatalog"
+        },
+        {
+          "pattern": "my-tickets:?query:",
+          "name": "myTickets",
+          "target": "myTickets"
+        },
+        {
+          "pattern": "tickets:?query:",
+          "name": "tickets",
+          "target": "tickets"
+        },
+        {
+          "pattern": "backups/databases",
+          "name": "databaseBackups",
+          "target": "databaseBackups"
+        },
+        {
+          "pattern": "applications",
+          "name": "applications",
+          "target": "applications"
+        },
+        {
+          "pattern": "deploymentPreview",
+          "name": "deploymentPreview",
+          "target": "deploymentPreview"
+        },
+        {
+          "name": "ticketCategories",
+          "pattern": "ticket-categories",
+          "target": "ticketCategories"
+        },
+        {
+          "name": "ticketSlas",
+          "pattern": "ticket-slas",
+          "target": "ticketSlas"
+        },
+        {
+          "name": "ticketCalendars",
+          "pattern": "ticket-calendars",
+          "target": "ticketCalendars"
+        },
+        {
+          "name": "ticketSlaAlerts",
+          "pattern": "ticket-sla-alerts",
+          "target": "ticketSlaAlerts"
+        },
+        {
+          "name": "ticketSlaContacts",
+          "pattern": "ticket-sla-contacts",
+          "target": "ticketSlaContacts"
+        },
+        {
+          "name": "knowledge",
+          "pattern": "knowledge:?query:",
+          "target": "knowledge"
+        },
+        {
+          "pattern": "changes:?query:",
+          "name": "changes",
+          "target": "changes"
+        },
+        {
+          "pattern": "problems:?query:",
+          "name": "problems",
+          "target": "problems"
+        },
+        {
+          "pattern": "work-center:?query:",
+          "name": "workCenter",
+          "target": "workCenter"
+        },
+        {
+          "pattern": "compliance",
+          "name": "compliance",
+          "target": "compliance"
+        },
+        {
+          "pattern": "control-matrix:?query:",
+          "name": "controlMatrix",
+          "target": "controlMatrix"
         }
       ],
       "targets": {
         "login": {
           "viewName": "Login"
+        },
+        "dashboard": {
+          "viewName": "Dashboard"
         },
         "users": {
           "viewName": "UserList"
@@ -110,6 +286,93 @@
         },
         "accessRequests": {
           "viewName": "AccessRequestList"
+        },
+        "accessReviews": {
+          "viewName": "AccessReviewList"
+        },
+        "auditTrail": {
+          "viewName": "AuditTrail"
+        },
+        "changePassword": {
+          "viewName": "ChangePassword"
+        },
+        "pendingAlerts": {
+          "viewName": "PendingAlerts"
+        },
+        "temporaryAccesses": {
+          "viewName": "TemporaryAccessList"
+        },
+        "notebooks": {
+          "viewName": "NotebookList"
+        },
+        "modulePermissions": {
+          "viewName": "ModulePermissions"
+        },
+        "backups": {
+          "viewName": "BackupList"
+        },
+        "documents": {
+          "viewName": "DocumentList"
+        },
+        "incidents": {
+          "viewName": "IncidentList"
+        },
+        "myAcknowledgements": {
+          "viewName": "MyAcknowledgements"
+        },
+        "scienceDashboard": {
+          "viewName": "ScienceDashboard"
+        },
+        "softwareCatalog": {
+          "viewName": "SoftwareCatalog"
+        },
+        "myTickets": {
+          "viewName": "TicketList"
+        },
+        "tickets": {
+          "viewName": "TicketList"
+        },
+        "databaseBackups": {
+          "viewName": "DatabaseBackupList"
+        },
+        "applications": {
+          "viewName": "CompanyApplications"
+        },
+        "deploymentPreview": {
+          "viewName": "DeploymentPreview"
+        },
+        "ticketCategories": {
+          "viewName": "TicketCategories"
+        },
+        "ticketSlas": {
+          "viewName": "TicketSlas"
+        },
+        "ticketCalendars": {
+          "viewName": "TicketCalendars"
+        },
+        "ticketSlaAlerts": {
+          "viewName": "TicketSlaAlerts"
+        },
+        "ticketSlaContacts": {
+          "viewName": "TicketSlaContacts"
+        },
+        "knowledge": {
+          "viewName": "Knowledge"
+        },
+        "changes": {
+          "viewName": "Changes"
+        },
+        "problems": {
+          "viewName": "Problems"
+        },
+        "workCenter": {
+          "viewName": "WorkCenter"
+        },
+        "compliance": {
+          "viewName": "Compliance"
+        },
+        "controlMatrix": {
+          "viewName": "ControlMatrix"
         }
       }
     }

@@ -1,0 +1,51 @@
+SGA — Sistema de Gestão e Auditoria
+1.6.0-rc.1 — Catálogo de Softwares Homologados
+Pacote incremental de arquivos completos, para aplicar sobre 1.5.0-rc.4.
+Esta etapa é local. Não faz deploy nem altera o banco automaticamente.
+
+INSTALAÇÃO
+1. Pare a API e o frontend nas respectivas janelas com Ctrl+C.
+2. Extraia o ZIP na raiz C:\projetos\SGA_Corporativo, substituindo os arquivos.
+3. No PowerShell:
+   cd C:\projetos\SGA_Corporativo\backend
+   dotnet build src/SGA.Api/SGA.Api.csproj
+4. Após build com êxito, gere a migration a partir da pasta backend:
+   dotnet ef migrations add AddSoftwareCatalog --project src/SGA.Infrastructure --startup-project src/SGA.Api --output-dir Persistence/Migrations
+5. Envie o arquivo gerado *_AddSoftwareCatalog.cs para revisão antes de aplicar ao banco.
+   Esperado: tabelas sga.software_catalog e sga.software_catalog_history, índices e FKs Restrict para os usuários e catálogo. Nenhum DropTable/DropColumn de estruturas existentes deve ser necessário.
+   Este ZIP não contém nem substitui migrations/snapshot existentes.
+6. Depois da revisão e atualização do banco, reinicie API e frontend pelos comandos habituais. Uma única instância da API. Ctrl+F5 no navegador. A versão será 1.6.0-rc.1.
+
+ACESSO
+- Menu Softwares Homologados: consulta para todos os usuários autenticados que já concluíram a troca obrigatória de senha, inclusive sem módulos administrativos.
+- Administrador ou usuário com Notebooks: cadastro, edição, avaliação, link interno de evidência e histórico gerencial.
+- Consultores não recebem o link interno de evidência nem o histórico, e não têm acesso de gestão à API de Notebooks.
+- Não foi criada nova flag de permissão: a gestão utiliza a permissão Notebooks já existente.
+
+FLUXO
+- Novo software começa Em análise (amarelo). Não autoriza instalação.
+- Cadastro: nome/fabricante, versões/plataformas abrangidas, finalidade, licença, responsável ativo, próxima revisão, site oficial opcional, condições de uso e link HTTPS para evidência de avaliação.
+- Registrar avaliação: Homologado (verde), Em análise (amarelo), Proibido (vermelho). Sempre exige justificativa, e registra avaliador/data pelo servidor.
+- Homologar exige próxima revisão futura e link HTTPS para evidência. O sistema registra o link; não faz upload, não valida conteúdo remoto nem concede acesso no repositório externo. Use um link real de avaliação.
+- Editar os dados de qualquer software sempre o devolve para Em análise. As avaliações anteriores permanecem no histórico. Para manter uma homologação, reavalie depois da edição.
+- Revisão vencida tem alerta próprio; o status não muda automaticamente. A tela orienta solicitar reavaliação antes de nova instalação.
+- Não há exclusão de cadastros nem decisões sem histórico. Nome/fabricante duplicados são bloqueados, ignorando caixa/espaços externos. Use o escopo de versões do mesmo cadastro para definir a autorização.
+- Cada alteração registra histórico com antes/depois e evento de auditoria na mesma operação. Revisão de concorrência impede sobrescrever decisão de outro operador.
+
+TESTES LOCAIS APÓS A MIGRATION
+1. Crie um software com próxima revisão futura. Confira o amarelo e o card Em análise.
+2. Informe link de evidência e registre homologação justificada. Confira o verde, versões e condições.
+3. Registre proibição para outro software. Confira o vermelho, destaque e justificativa no detalhe.
+4. Edite o escopo de versões de um homologado: deve voltar à análise, preservando a decisão anterior.
+5. Tente homologar sem evidência e com revisão hoje/passada: deve ser bloqueado.
+6. Teste nome/fabricante duplicados com variação de caixa. Deve ser bloqueado.
+7. Abra o mesmo registro em duas sessões; altere em uma e tente decidir com a outra desatualizada: deve solicitar atualizar.
+8. Filtre por nome/fabricante e status. Cards consideram todo o filtro; lista tem 50 itens por página.
+9. Entre com usuário sem Notebooks e confira consulta sem botões gerenciais; não deve receber evidência interna/histórico nem conseguir alterar pela API.
+10. Confira histórico do software e eventos CREATE_SOFTWARE_CATALOG, UPDATE_SOFTWARE_CATALOG e DECIDE_SOFTWARE_CATALOG na Auditoria.
+
+VALIDAÇÃO DO PACOTE
+Build .NET sem erros/avisos; 26 verificações de domínio, concorrência mapeada, unicidade, FKs, tradução SQL e metadados de autorização; 256 combinações de permissões na interface; sintaxe JavaScript e XML válidos. Não houve execução integrada no PostgreSQL nem conferência visual no navegador local do usuário nesta preparação.
+
+LIMITES DESTA ENTREGA
+Catálogo de regras de instalação; não descobre software instalado nem instala/desinstala/bloqueia aplicativos nos notebooks. Evidências por link; sem anexos próprios nesta etapa. O módulo de chamados será a próxima entrega, após validar o catálogo. Ciências foram validadas pelo usuário; o erro 500 anterior não se reproduziu, sem causa determinada.

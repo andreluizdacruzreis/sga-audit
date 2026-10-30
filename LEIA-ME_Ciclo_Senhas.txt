@@ -1,0 +1,31 @@
+SGA — Redefinição e troca obrigatória de senha
+
+Extraia na raiz C:\projetos\SGA_Corporativo, substituindo os arquivos completos. Este pacote pressupõe a trilha de auditoria já aplicada. Pare a API e execute na pasta backend:
+
+dotnet build SGA.slnx
+
+Se compilar, gere a migração:
+
+dotnet ef migrations add AddMustChangePassword --project src/SGA.Infrastructure --startup-project src/SGA.Api --output-dir Persistence/Migrations
+
+Revise o arquivo gerado: a alteração esperada é somente a coluna booleana MustChangePassword em sga.auth_users, não nula e com valor padrão false. Não deve remover dados nem objetos. Aplicar no ambiente de desenvolvimento após revisão:
+
+dotnet ef database update --project src/SGA.Infrastructure --startup-project src/SGA.Api
+
+dotnet run --project src/SGA.Api --urls "http://localhost:5080"
+
+Atualize o navegador com Ctrl+F5. A geração/aplicação da migração e a compilação .NET precisam ser realizadas no ambiente do projeto, pois o SDK não está disponível no ambiente de preparação.
+
+Teste como administrador: Usuários > Ana Liz > Detalhes > Redefinir senha. Defina e confirme uma senha temporária diferente da atual. Requisitos existentes: no mínimo 12 caracteres, maiúscula, minúscula, número e símbolo; máximo de entrada 128. A redefinição remove o bloqueio por tentativas de login e invalida as sessões anteriores da conta, sem mudar suas roles.
+
+Depois use uma janela anônima para entrar como Ana Liz com a senha temporária. Ela deve ser direcionada à tela Troca de senha. Informe a senha temporária como senha atual e defina uma senha diferente. Após salvar, entre novamente com a nova senha e confirme acesso às campanhas atribuídas.
+
+Novas contas criadas pela ação Criar conta de login também exigem troca inicial. Contas pré-existentes recebem false pela migração, preservando o acesso até uma redefinição. O administrador inicial não recebe troca obrigatória retroativamente.
+
+A API usa MustChangePassword no banco para limitar as rotas: com troca pendente, só consulta de sessão (/auth/me), troca de senha (/auth/change-password) e logout são permitidos em uma chamada autenticada. A navegação da interface é ocultada, mas o controle também é aplicado na API. Os tokens passam a conter security_stamp; chamadas com tokens de sessão anterior à redefinição/troca recebem 401. Refresh tokens anteriores são revogados na mesma transação da troca/redefinição. Tokens emitidos antes desta versão poderão exigir renovação/login novamente.
+
+A troca exige senha atual e validação do ASP.NET Identity; redefinição exige SgaAdmin e cadastro ativo. Não há envio de senha por e-mail nem recuperação pública de senha nesta etapa. Senhas, hashes e token de redefinição não são incluídos nos eventos de auditoria ou respostas da API. Eventos: RESET_LOGIN_PASSWORD e CHANGE_LOGIN_PASSWORD.
+
+Validação realizada: sintaxe dos arquivos JS, parsing XML, coerência das rotas e teste simulado da sessão com troca pendente e da reabilitação da navegação. Valide no ambiente real: senha atual incorreta, senha fraca, reutilização da senha atual, fluxo de primeiro acesso, bloqueio de consulta de campanha antes da troca, invalidação de sessão anterior e os dois eventos de auditoria. Não compartilhe senhas em prints ou diagnósticos.
+
+Nenhuma operação Git foi executada. Para reverter, considere as restrições de senha e sessões já invalidadas antes de restaurar a versão anterior; mantenha a coluna nova e não faça rollback do banco sem avaliar as evidências.

@@ -1,0 +1,44 @@
+SGA — Sistema de Gestão e Auditoria
+1.12.0-rc.1 — Prioridades e SLA, etapa 1
+
+Pacote incremental para a base 1.11.0-rc.1 já aprovada.
+Extraia na raiz C:\projetos\SGA_Corporativo, substituindo os arquivos completos.
+Não extraia dentro de backend. Nenhuma credencial é incluída.
+
+FLUXO: preparação do pacote > Azure homolog > aprovação > MESMO ZIP no outro ambiente Azure.
+Não é solicitado teste funcional local. Nenhum banco ou arquivo de testes existente será excluído.
+Backups continuam pausados.
+
+1. BANCO DE HOMOLOGAÇÃO
+No pgAdmin, conectado ao banco usado pelo slot homolog, execute o conteúdo completo:
+C:\projetos\SGA_Corporativo\docs\SGA-1.12.0-rc.1-Migration.sql
+Pré-requisito: AddTicketIncidentCategories já aplicada nesse banco.
+Migration incluída: 20261023144002_AddTicketSlaPolicies.
+Não execute migrations add nem insira manualmente só a linha do histórico.
+Se ocorrer erro, interrompa, execute ROLLBACK e envie a mensagem antes de continuar.
+
+2. GERAÇÃO DO PACOTE (PowerShell, raiz do projeto)
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Publish-Azure.ps1 -Slot homolog
+Esse comando compila e gera o ZIP. Não faz deploy automaticamente.
+Execute o comando az webapp deploy exibido pelo script, com --slot homolog.
+Use o novo ZIP versionado, não um SGA-Azure-Completo.zip antigo.
+Guarde o caminho exato e o ZIP gerado para a promoção após aprovação.
+
+3. VALIDAÇÃO NA AZURE
+Abra https://sga-audit-homolog.azurewebsites.net em janela anônima.
+Confira versão 1.12.0-rc.1.
+Administração > Prioridades e SLA: quatro regras gerais e matriz de prioridade.
+Crie um chamado novo; confira as metas de resposta e resolução.
+Abra seus detalhes > Triagem / impacto / urgência / SLA.
+Alto + Alta deve calcular Crítica. Aplique com justificativa.
+Atribuir responsável não registra primeira resposta; iniciar atendimento registra.
+Confira o roteiro completo em docs/SGA-1.12.0-rc.1-Prioridades-SLA.md.
+
+4. OUTRO AMBIENTE, SOMENTE APÓS APROVAÇÃO
+Se o outro ambiente usa banco separado, aplique nele o mesmo SQL.
+Se ambos compartilham banco, a alteração do schema já afeta ambos; o script é idempotente.
+Publique o MESMO ZIP aprovado no sga-audit sem --slot homolog.
+Não reconstrua outro ZIP durante a promoção, para manter a mesma compilação.
+
+Esta etapa usa minutos corridos desde a abertura. Não há pausa em Pendente,
+calendário de expediente, feriados, e-mails automáticos ou escalonamento automático.

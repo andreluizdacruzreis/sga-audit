@@ -1,0 +1,7 @@
+Extraia na raiz C:\projetos\SGA_Corporativo e substitua os dois arquivos completos. Atualize o navegador com Ctrl+F5. Se o frontend estiver parado, execute npm start na pasta frontend. Não há alterações no backend ou no banco.
+
+Busca por nome da campanha ou responsável, sem diferenciar maiúsculas e acentos. Filtros: todas, em andamento, vencidas, concluídas e com revogação pendente. Busca e situação são combinadas. A seleção é limpa quando a campanha sai do resultado. Limpar filtros mostra novamente todas as campanhas autorizadas.
+
+Datas e horários de decisão e execução aparecem no fuso America/Sao_Paulo com indicação Brasília. O CSV continua usando UTC nos campos de data/hora. Exportar evidências exporta todos os itens da campanha selecionada, independentemente dos filtros da lista.
+
+Validação: sintaxe JS, XML e testes simulados de filtros combinados, busca sem acentos, limpeza de seleção, conversão de horário e exportação. Valide a renderização e interação no navegador.

@@ -1,0 +1,25 @@
+<mvc:View controllerName="brgaap.sga.controller.CompanyApplications" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+ <Page title="Central de Aplicações" busy="{apps>/loading}"><content><VBox class="sgaWorkspace">
+  <VBox class="sgaHero"><ObjectStatus text="SEU PONTO DE PARTIDA" state="Information"/><Title text="As ferramentas da empresa, em um só lugar." level="H1" wrapping="true"/><Text text="Encontre os sistemas utilizados no dia a dia e acesse os endereços oficiais cadastrados pela empresa." wrapping="true"/></VBox>
+  <MessageStrip text="Os links abrem em uma nova aba. O acesso a cada aplicação depende das permissões concedidas no próprio sistema." type="Information" showIcon="true" class="sapUiSmallMarginBottom"/>
+  <MessageStrip text="{apps>/error}" visible="{= !!${apps>/error} }" type="Error" showIcon="true" class="sapUiSmallMarginBottom"/>
+  <MessageStrip text="A listagem está limitada a 1.000 aplicações. Consulte o administrador para organizar o catálogo." visible="{apps>/truncated}" type="Warning" showIcon="true"/>
+  <FlexBox wrap="Wrap" alignItems="Center" class="sgaFilterBar">
+   <SearchField width="20rem" placeholder="Buscar aplicação, categoria ou responsável" liveChange=".onSearch" search=".onSearch"/>
+   <Select width="14rem" selectedKey="{apps>/category}" change=".onFilter" items="{apps>/categories}"><core:Item key="{apps>key}" text="{apps>text}"/></Select>
+   <CheckBox text="Gerenciar e ver inativas" visible="{permissions>/canAdmin}" selected="{apps>/manage}" select=".onManage"/>
+   <Button text="Cadastrar aplicação" icon="sap-icon://add" type="Emphasized" visible="{permissions>/canAdmin}" press=".onNew"/>
+   <Button icon="sap-icon://refresh" tooltip="Atualizar aplicações" press=".onRefresh"/>
+  </FlexBox>
+  <ObjectStatus text="{= ${apps>/total} + ' aplicações encontradas' }" class="sapUiSmallMarginBottom"/>
+  <IllustratedMessage visible="{= ${apps>/total} === 0 &amp;&amp; !${apps>/loading} &amp;&amp; !${apps>/error} }" illustrationType="NoSearchResults" title="Nenhuma aplicação encontrada" description="Ajuste a busca ou solicite ao administrador o cadastro dos links oficiais."/>
+  <FlexBox wrap="Wrap" items="{apps>/visible}" class="sgaAppGrid"><items><VBox class="sgaApplicationCard">
+   <HBox justifyContent="SpaceBetween" alignItems="Center"><Avatar src="sap-icon://it-system" displayShape="Square" displaySize="S"/><ObjectStatus text="Destaque" state="Information" visible="{apps>featured}"/></HBox>
+   <Title text="{apps>name}" level="H3" wrapping="true" class="sapUiSmallMarginTop"/><ObjectStatus text="{apps>category}" state="Information"/>
+   <Text text="{apps>description}" wrapping="true" class="sapUiSmallMarginTop"/><Text text="{apps>responsible}" wrapping="true" class="sgaMutedText sapUiSmallMarginTop"/>
+   <Text text="{apps>url}" wrapping="true" class="sgaApplicationUrl sapUiTinyMarginTop"/>
+   <ObjectStatus text="Inativa · visível somente na administração" state="Warning" visible="{= !${apps>active} }"/>
+   <HBox wrap="Wrap" class="sapUiSmallMarginTop"><Button text="Acessar aplicação" icon="sap-icon://action" type="Emphasized" press=".onOpen" enabled="{apps>active}"/><Button text="Editar" visible="{permissions>/canAdmin}" press=".onEdit" class="sapUiTinyMarginBegin"/></HBox>
+  </VBox></items></FlexBox>
+ </VBox></content></Page>
+</mvc:View>

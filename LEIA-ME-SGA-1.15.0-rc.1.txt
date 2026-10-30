@@ -1,0 +1,32 @@
+SGA — Sistema de Gestão e Auditoria
+Versão 1.15.0-rc.1 — Cards e gráficos dos chamados
+
+PACOTE INCREMENTAL SOBRE A VERSÃO 1.14.0-rc.1
+Contém os arquivos alterados completos. Extraia na raiz C:\projetos\SGA_Corporativo, preservando a estrutura de pastas e substituindo os arquivos correspondentes.
+Se ainda estiver na 1.13.0-rc.1, aplique primeiro o pacote 1.14.0-rc.1 e seu SQL no banco de homologação. Este pacote NÃO substitui os arquivos nem a migration daquela entrega.
+
+BANCO DE DADOS
+Esta atualização NÃO possui nova migration ou novo SQL. Ela utiliza os dados e as permissões já existentes. A migration AddTicketSlaAlerts continua necessária para quem ainda não aplicou a versão 1.14.0-rc.1.
+
+HOMOLOGAÇÃO NA AZURE
+No PowerShell:
+cd C:\projetos\SGA_Corporativo
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Publish-Azure.ps1 -Slot homolog
+
+O script gera o ZIP de publicação e exibe o comando exato de deploy. Execute esse comando, com --slot homolog. Não envie este ZIP de código-fonte diretamente ao App Service.
+Após aprovação, utilize o MESMO ZIP de publicação no outro ambiente da Azure, retirando o argumento --slot homolog do comando de deploy.
+
+O QUE MUDOU
+- Retirada da lista com barras horizontais por estado.
+- Cinco cards de estado; clique filtra, segundo clique no mesmo card remove o filtro.
+- Cards de SLA compactos, mantendo as métricas e regras anteriores.
+- Gráfico de rosca por estado, com totais e percentuais.
+- Gráfico circular de cumprimento do SLA de resolução.
+- Filtros antes dos indicadores e botão Limpar filtros.
+- Cards e gráficos consideram todos os registros autorizados nos filtros, não apenas a página atual.
+- Sem dados: gráfico neutro e mensagem explícita; ausência de base de SLA não vira 0%.
+
+VALIDAÇÃO
+Conferidos: sintaxe JavaScript, XML, bindings, geração de SVG, filtros e cenários de dados vazios/inválidos. Não foi executado um build completo da aplicação nesta entrega; execute o script de publicação e realize a validação visual/funcional em homologação, conforme o guia em docs.
+
+Backups e notificações por e-mail permanecem pausados.

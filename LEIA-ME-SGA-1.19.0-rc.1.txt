@@ -1,0 +1,57 @@
+SGA — Sistema de Gestão e Auditoria
+Versão 1.19.0-rc.1 — Admissão, aprovação do coordenador e licenças
+
+REQUISITO: projeto já atualizado até 1.18.0-rc.1, incluindo sua migration.
+Este ZIP é incremental e contém ARQUIVOS COMPLETOS, não apenas trechos.
+Não substitui configurações, variáveis de ambiente ou credenciais.
+
+1. Extraia na raiz C:\projetos\SGA_Corporativo, substituindo os arquivos.
+2. No pgAdmin, conectado ao BANCO DE HOMOLOGAÇÃO, execute integralmente:
+   docs\SGA-1.19.0-rc.1-Migration.sql
+   Não crie outra migration com o mesmo nome; ela já está incluída.
+3. No PowerShell:
+   cd C:\projetos\SGA_Corporativo
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Publish-Azure.ps1 -Slot homolog
+4. Execute o comando az webapp deploy impresso pelo script, mantendo --slot homolog.
+5. Acesse https://sga-audit-homolog.azurewebsites.net e confira a versão.
+
+CONFIGURAÇÃO INICIAL (administrador)
+- Departamentos e Cargos > Coordenadores: selecione o coordenador ativo de cada departamento.
+  Usa o mesmo ManagerUserId que já existia para o gestor dos alertas de SLA.
+- Sistemas / Recursos > Licenças dos produtos: cadastre quantidade contratada ou sem limite.
+- Categorias e automações: crie “Admissão · Liberação de acessos”, selecione Infraestrutura
+  como departamento executor e marque a opção de admissão/liberação de acessos.
+  Não combine esta categoria com incidentes, desligamento ou férias.
+- Cadastre funcionário, departamento/cargo e os perfis/permissões dos sistemas normalmente.
+  O funcionário novo permanece Pendente de ativação até o provisionamento aprovado.
+
+USO
+- Chamados / Meus chamados > Liberação de acessos.
+- Selecione o funcionário, os produtos/perfis, escopos, ambientes e datas.
+- O departamento de destino vem do cadastro do funcionário, evitando aprovação por área errada.
+- O coordenador do destino aprova em Meus chamados, filtro “Liberações aguardando minha aprovação”.
+- Se o próprio coordenador abrir, a aprovação é automática (exige saldo disponível).
+- Infraestrutura atribui responsável e inicia o atendimento; então confere/provisiona o plano.
+- O provisionamento é atômico: todos os acessos aprovados ou nenhum; ativa o funcionário pendente.
+- Só então resolver/fechar. Reprovação/cancelamento permitem encerrar sem conceder acessos.
+
+ATENÇÃO AOS CONTROLES
+- A ativação inicial manual passa a ser bloqueada: use o novo chamado.
+- Solicitações vinculadas ao chamado só podem ser decididas/provisionadas por ele.
+- Aprovações avulsas da Gestão de Acessos também passam a exigir o coordenador do destino,
+  além da permissão que já era exigida, e respeitam o saldo de licenças.
+- Administrador não substitui coordenador na aprovação; só aprova se for o coordenador cadastrado.
+- Mudança de escopo exige cancelar e abrir outra solicitação. Histórico antigo é preservado.
+- Mudança de coordenador após aprovação exige cancelar/refazer antes de provisionar.
+- Um funcionário/produto ocupa uma licença, independentemente dos perfis e escopos.
+- Férias preservam licença. A última revogação do produto libera a licença do funcionário.
+- Reservas aprovadas antigas também entram no saldo; não existe expiração automática de reserva.
+- Vínculos marcados ativos/suspensos seguem contando até revogação explícita, inclusive vencidos.
+- Tudo ocorre SOMENTE no SGA; não há integração, instalação ou ativação externa de ferramentas.
+- Nenhuma configuração de banco/JWT/criptografia precisa ser alterada para esta versão.
+
+TESTES E PROMOÇÃO
+Consulte docs\SGA-1.19.0-rc.1-Admissao-Licencas.md.
+Após aprovação em homologação, promova o MESMO ZIP de publicação gerado para o ambiente
+principal e aplique o SQL nele também, se utilizar banco distinto. O ZIP desta entrega é fonte,
+não é o ZIP de publicação para enviar diretamente ao Azure.

@@ -1,0 +1,13 @@
+<mvc:View controllerName="brgaap.sga.controller.TemporaryAccessList" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page title="Acessos Temporários" busy="{temporary>/busy}">
+    <headerContent><Button text="Solicitações de Acesso" visible="{permissions>/canReadRequests}" press=".onRequests"/><Button text="Atualizar" icon="sap-icon://refresh" press=".onRefresh"/></headerContent>
+    <content><VBox class="sapUiSmallMargin">
+      <MessageStrip text="Vínculos com data de término. A validade inclui o dia final, no horário de Brasília. A renovação exige aprovação e provisionamento. Vínculos expirados não concedem permissões efetivas no SGA." type="Information" showIcon="true"/>
+      <OverflowToolbar class="sapUiSmallMarginTop"><SearchField width="22rem" value="{temporary>/search}" placeholder="Buscar usuário, sistema ou perfil" liveChange=".onSearch" search=".onSearch"/><Label text="Situação" labelFor="temporaryStatus"/><Select id="temporaryStatus" selectedKey="{temporary>/status}" change=".onFilter"><core:Item key="all" text="Todos"/><core:Item key="Expira em breve" text="Expiram em até 7 dias"/><core:Item key="Expirado" text="Expirados"/><core:Item key="Vigente" text="Vigentes"/><core:Item key="Agendado" text="Agendados"/><core:Item key="Revogado" text="Revogados"/></Select><ToolbarSpacer/><Text text="{temporary>/countText}"/></OverflowToolbar>
+      <Table items="{temporary>/items}" growing="true" growingThreshold="30" noDataText="Nenhum vínculo temporário encontrado para seu usuário e filtros.">
+        <columns><Column><Text text="Usuário"/></Column><Column><Text text="Sistema / perfil"/></Column><Column minScreenWidth="Tablet" demandPopin="true"><Text text="Início"/></Column><Column><Text text="Término"/></Column><Column><Text text="Situação"/></Column><Column><Text text="Ações"/></Column></columns>
+        <items><ColumnListItem><cells><Text text="{temporary>userName}"/><VBox><Text text="{temporary>assetName}"/><Text text="{temporary>profileName}"/><Text text="{temporary>scopeText}"/></VBox><Text text="{temporary>startText}"/><Text text="{temporary>endText}"/><VBox><ObjectStatus text="{temporary>status}" state="{temporary>state}"/><Text text="{temporary>renewalText}"/></VBox><VBox><Button text="Solicitar renovação" visible="{temporary>canRenew}" press=".onRenew"/><Button text="Encerrar vínculo" type="Reject" visible="{temporary>canClose}" press=".onClose"/></VBox></cells></ColumnListItem></items>
+      </Table>
+    </VBox></content>
+  </Page>
+</mvc:View>

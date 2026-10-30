@@ -1,0 +1,6 @@
+SGA 1.3.0-rc.2 — Correção do menu lateral
+
+Requer 1.3.0-rc.1 instalada. Pare a API e o frontend. Extraia o ZIP em C:\projetos\SGA_Corporativo substituindo os arquivos.
+Na pasta backend execute dotnet build e reinicie a API com sua configuração local. Na pasta frontend execute npm start. Atualize o navegador com Ctrl+F5.
+Teste abrir Políticas e Procedimentos pelo menu lateral.
+Não é necessária nova migration. Não há alteração no banco ou nas permissões.

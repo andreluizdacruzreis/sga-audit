@@ -1,0 +1,39 @@
+SGA — Sistema de Gestão e Auditoria
+Versão 1.13.0-rc.1 — Calendários e pausas justificadas de SLA
+
+Pacote incremental sobre a versão 1.12.0-rc.1 já validada.
+Extraia na raiz C:\projetos\SGA_Corporativo, substituindo os arquivos completos.
+Sem novos testes funcionais locais. Backups continuam pausados.
+
+1. BANCO DA HOMOLOGAÇÃO AZURE
+Execute no pgAdmin, no banco utilizado pelo slot homolog, o arquivo completo:
+C:\projetos\SGA_Corporativo\docs\SGA-1.13.0-rc.1-Migration.sql
+Pré-requisito: 20261023144002_AddTicketSlaPolicies aplicada.
+Nova migration incluída: 20261023152830_AddTicketBusinessCalendars.
+Não execute migrations add. Se houver erro, interrompa, execute ROLLBACK e envie a mensagem.
+
+2. GERE O PACOTE E PUBLIQUE EM HOMOLOG
+cd C:\projetos\SGA_Corporativo
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Publish-Azure.ps1 -Slot homolog
+Execute o comando az webapp deploy exibido pelo script, mantendo --slot homolog
+Use o novo ZIP versionado. Guarde esse ZIP para promoção após aprovação.
+
+3. CONFIGURE E VALIDE EM HOMOLOGAÇÃO
+Abra https://sga-audit-homolog.azurewebsites.net em janela anônima.
+Confira a versão 1.13.0-rc.1.
+Administração > Calendários de atendimento: cadastre dias, expediente e fechamentos.
+Administração > Prioridades e SLA: vincule o calendário à regra e autorize pausa se desejado.
+As regras antigas NÃO são alteradas pela migration: permanecem 24x7 sem pausa.
+Use uma categoria e uma regra específica de teste para não modificar a regra geral.
+
+Chamado novo > iniciar atendimento > Pausar SLA de resolução > motivo + justificativa.
+Para retomar: Alterar estado > Em atendimento > justificativa.
+Apenas Pendente NÃO pausa. A pausa exige primeira resposta, SLA permitindo e prazo não vencido.
+Primeira resposta não é pausada. Pausa afeta somente a resolução.
+
+4. APÓS APROVAÇÃO
+Aplique o SQL no banco do outro ambiente, se ele for separado.
+Publique o MESMO ZIP aprovado no sga-audit, sem --slot homolog.
+Se os ambientes compartilham banco, os dados e schema não são isolados pelos slots.
+
+Leia docs/SGA-1.13.0-rc.1-Calendarios-Pausas.md para roteiro, limites e regras.

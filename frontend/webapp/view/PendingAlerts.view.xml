@@ -1,0 +1,15 @@
+<mvc:View controllerName="brgaap.sga.controller.PendingAlerts" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page title="Pendências" busy="{alerts>/busy}">
+    <headerContent><Button text="Atualizar" icon="sap-icon://refresh" press=".onRefresh"/></headerContent>
+    <content><VBox class="sapUiSmallMargin">
+      <MessageStrip text="Alertas de revisão e revogação das campanhas que você pode consultar. Uma campanha pode ter mais de um alerta. Os prazos consideram o horário de Brasília." showIcon="true" type="Information"/>
+      <HBox wrap="Wrap" class="sapUiSmallMarginTop"><ObjectStatus text="{alerts>/overdueText}" state="Error" class="sapUiMediumMarginEnd"/><ObjectStatus text="{alerts>/dueSoonText}" state="Warning" class="sapUiMediumMarginEnd"/><ObjectStatus text="{alerts>/revocationText}" state="Error"/></HBox>
+      <OverflowToolbar class="sapUiSmallMarginTop"><Label text="Tipo" labelFor="alertKind"/><Select id="alertKind" selectedKey="{alerts>/kind}" change=".onFilter"><core:Item key="all" text="Todos"/><core:Item key="overdue" text="Campanhas vencidas"/><core:Item key="dueSoon" text="Próximas do prazo"/><core:Item key="revocations" text="Revogações pendentes"/></Select><ToolbarSpacer/><Text text="{alerts>/countText}"/></OverflowToolbar>
+      <Text text="{alerts>/updatedText}" class="sapUiSmallMarginBottom"/>
+      <Table items="{alerts>/items}" growing="true" growingThreshold="30" noDataText="Nenhuma pendência encontrada para seu usuário e filtro.">
+        <columns><Column><Text text="Alerta"/></Column><Column><Text text="Campanha"/></Column><Column minScreenWidth="Tablet" demandPopin="true"><Text text="Responsável pela campanha"/></Column><Column><Text text="Prazo"/></Column><Column><Text text="Pendências"/></Column><Column><Text text="Ação"/></Column></columns>
+        <items><ColumnListItem><cells><VBox><ObjectStatus text="{alerts>title}" state="{alerts>state}"/><Text text="{alerts>description}"/></VBox><Text text="{alerts>campaignName}"/><Text text="{alerts>reviewer}"/><Text text="{alerts>dueDateText}"/><Text text="{alerts>pendingText}"/><Button text="Abrir campanha" icon="sap-icon://inspect" press=".onOpenCampaign"/></cells></ColumnListItem></items>
+      </Table>
+    </VBox></content>
+  </Page>
+</mvc:View>

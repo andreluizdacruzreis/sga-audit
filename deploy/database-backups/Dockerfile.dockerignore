@@ -1,0 +1,15 @@
+**/bin
+**/obj
+**/node_modules
+**/artifacts
+**/dist
+.git
+**/.git
+**/appsettings*.json
+**/.env*
+**/*secrets*.json
+**/*.backup
+**/*.dump
+**/*.sql
+**/*.zip
+**/*.pgpass

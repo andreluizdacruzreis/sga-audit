@@ -1,0 +1,33 @@
+SGA — Sistema de Gestão e Auditoria
+Versão 1.5.0-rc.2 — Painel de acompanhamento das ciências
+
+REQUISITO: projeto local já atualizado para 1.5.0-rc.1 e migration AddDocumentAcknowledgements aplicada. Pacote incremental com arquivos completos; não contém migrations nem altera o banco.
+
+INSTALAÇÃO LOCAL
+1. Pare a API e o servidor do frontend nas respectivas janelas com Ctrl+C.
+2. Extraia este ZIP na raiz C:\projetos\SGA_Corporativo, substituindo os arquivos.
+3. No PowerShell:
+   cd C:\projetos\SGA_Corporativo\backend
+   dotnet build src/SGA.Api/SGA.Api.csproj
+4. Inicie API e frontend pelos comandos habituais, uma única instância da API.
+5. Atualize o navegador com Ctrl+F5 e confirme a versão 1.5.0-rc.2.
+6. Acesse Políticas e Procedimentos > Acompanhar ciências, ou o menu Acompanhamento das ciências.
+
+TESTES LOCAIS
+- Usuário com módulo Documentos: painel disponível nos dois caminhos.
+- Usuário sem módulo Documentos: menu ausente e API/exportação negam o acesso.
+- Compare um documento com suas atribuições já cadastradas: confirmadas, pendentes e atrasadas (prazo anterior ao dia atual em Brasília).
+- Combine documento, versão, departamento atual, usuário e estado. Aplique os filtros; cards e gráfico devem refletir todos os registros filtrados, não somente a página.
+- Alterar qualquer filtro oculta os resultados anteriores e desabilita a exportação até aplicar novamente.
+- Em Versões publicadas, somente versões com estado Published. Para versões antigas selecione Todo o histórico. Nova versão deve gerar atribuições conforme rotina existente.
+- Conclusão = confirmadas / (confirmadas + pendentes). Atrasadas são parte das pendentes. Canceladas/substituídas não compõem o denominador. Sem denominador aparece traço.
+- Cada atribuição conta por versão/usuário; uma pessoa pode gerar vários registros. Departamento reflete o cadastro ATUAL, não prova a lotação histórica. Nome/email refletem a atribuição.
+- Verifique lista com até 50 linhas por página, botões Anterior/Próxima e filtros preservados.
+- Exporte CSV. Exporta todos os filtros aplicados (não só a página), até 50000 linhas. Acima do limite a API solicita restringir filtros, sem truncar silenciosamente. UTF-8, separador ponto e vírgula, proteção de fórmulas e data da exportação UTC.
+- Com filtros sem registros: lista vazia, cards zerados e conclusão sem percentual.
+
+VALIDAÇÃO REALIZADA NESTE PACOTE
+Build da API sem erros/avisos; tradução das consultas pelo provedor PostgreSQL, proteção CSV, metadados de autorização e verificações JavaScript/XML. Testes automatizados não substituem o teste integrado no banco local e no navegador do usuário.
+
+PENDÊNCIA CONHECIDA
+O erro HTTP 500 local de Minhas ciências permanece sem diagnóstico. Este pacote não corrige esse erro. Validar esta etapa localmente e retomar a coleta do log antes do deploy da funcionalidade na Azure. Não executar deploy agora.

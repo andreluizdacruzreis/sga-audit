@@ -38,7 +38,7 @@ sap.ui.define([
     // ======================================================
 
     onInit: function () {
-      this._loadUsers();
+      this.getOwnerComponent().getRouter().getRoute("users").attachPatternMatched(this._loadUsers, this);
     },
 
     // ======================================================
@@ -88,6 +88,11 @@ sap.ui.define([
               statusState = "Warning";
               break;
 
+            case "Suspended":
+              statusText = "Suspenso";
+              statusState = "Warning";
+              break;
+
             case "OnLeave":
               statusText = "Afastado";
               statusState = "Information";
@@ -106,7 +111,9 @@ sap.ui.define([
             statusState: statusState,
 
             canActivate:
-              user.status !== "Active",
+              user.status !== "Active" && user.status !== "Suspended" && user.status !== "PendingActivation",
+            canRequestAdmission: user.status === "PendingActivation",
+            canResumeHr: user.status === "Suspended",
 
             canDeactivate:
               user.status === "Active"
@@ -221,7 +228,14 @@ sap.ui.define([
     // ATIVAR USUÁRIO
     // ======================================================
 
+    onRequestAdmission: function () { this.getOwnerComponent().getRouter().navTo("myTickets", {"?query": {onboarding:"true"}}); },
+    onResumeHr: function (event) {
+      if (!this.getOwnerComponent().getModel("permissions").getProperty("/canManageCatalogs")) return;
+      event.cancelBubble();const u=event.getSource().getBindingContext().getObject(),box=new VBox({width:"100%"}).addStyleClass("sapUiSmallMargin"),email=new Input({width:"100%",maxLength:254,placeholder:u.corporateEmail}),reason=new Input({width:"100%",maxLength:1000,placeholder:"Justificativa da retomada autorizada"});box.addItem(new Label({text:"Confirme o e-mail: "+u.corporateEmail,labelFor:email}));box.addItem(email);box.addItem(new Label({text:"Justificativa",labelFor:reason}));box.addItem(reason);const d=new Dialog({title:"Retomar após afastamento · "+u.fullName,contentWidth:"40rem",content:[box],endButton:new Button({text:"Cancelar",press:()=>{if(!d.getBusy())d.close();}})});this.getView().addDependent(d);d.attachAfterClose(()=>d.destroy());d.setBeginButton(new Button({text:"Retomar cadastro e vínculos elegíveis",type:"Emphasized",press:async()=>{if(d.getBusy())return;if(!reason.getValue().trim()||email.getValue().trim().toLowerCase()!==u.corporateEmail.toLowerCase()){MessageBox.error("Confirme o e-mail e informe a justificativa.");return;}d.setBusy(true);try{const token=await this.getOwnerComponent().getAccessToken(),r=await fetch("/api/v1/users/"+u.id+"/resume-hr",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({reason:reason.getValue().trim(),confirmationEmail:email.getValue().trim()})}),result=await r.json().catch(()=>({}));if(!r.ok)throw Error(result.message||"Falha na retomada.");d.close();await this._loadUsers();MessageBox.success(result.message+" Retomados: "+result.resumed+"; permanecem suspensos: "+result.remaining+".");}catch(e){MessageBox.error(e.message);}finally{if(!d.isDestroyed())d.setBusy(false);}}}));d.open();
+    },
+
     onActivateUser: function (event) {
+        if (!this.getOwnerComponent().getModel("permissions").getProperty("/canManageCatalogs")) return;
 
       event.cancelBubble();
 
@@ -302,6 +316,7 @@ sap.ui.define([
     // ======================================================
 
     onDeactivateUser: function (event) {
+        if (!this.getOwnerComponent().getModel("permissions").getProperty("/canManageCatalogs")) return;
 
       event.cancelBubble();
 
@@ -382,6 +397,7 @@ sap.ui.define([
     // ======================================================
 
     onEditUser: async function (event) {
+        if (!this.getOwnerComponent().getModel("permissions").getProperty("/canManageCatalogs")) return;
 
       event.cancelBubble();
 
@@ -988,6 +1004,7 @@ sap.ui.define([
     // ======================================================
 
     onCreateUser: async function () {
+        if (!this.getOwnerComponent().getModel("permissions").getProperty("/canManageCatalogs")) return;
 
       try {
 

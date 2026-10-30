@@ -1,0 +1,13 @@
+SGA — Trilha de Auditoria
+
+Extraia na raiz C:\projetos\SGA_Corporativo, substituindo os oito arquivos completos. O pacote pressupõe as etapas anteriores, incluindo criação de conta de login. Pare a API. Na pasta backend execute dotnet build SGA.slnx. Se compilar, execute dotnet run --project src/SGA.Api --urls "http://localhost:5080". Atualize o navegador com Ctrl+F5. Não precisa de migração.
+
+Entre como administrador e abra Auditoria e Conformidade > Trilha de Auditoria. A tela permite filtrar o ator registrado (normalmente e-mail), ação, resultado e período. Sem datas, consulta todo o histórico disponível; a paginação traz 50 registros por página, ordenados do mais recente para o mais antigo. Datas inicial e final incluem os dias completos em Brasília. Clique Consultar para aplicar os filtros; Limpar filtros consulta novamente todo o histórico autorizado.
+
+Selecione um evento para consultar descrição, entidade e ID, resultado, IP e correlação quando registrados. Os campos anteriores/posteriores exibem o JSON que cada operação efetivamente gravou. Eventos que não capturaram esses dados exibem Sem conteúdo registrado. A tela não cria evidências retroativamente nem acrescenta detalhes ausentes.
+
+Novas rotas GET /api/v1/audit-trail/, /options e /{id} exigem a política Auditor (SGA.Admin ou SGA.Auditor). O menu é oculto para Ana Liz com SGA.User. A rota anterior /api/v1/audit-events foi preservada. Esta etapa é somente consulta, sem edição ou exclusão de eventos.
+
+Teste como administrador: busque CREATE_LOGIN_ACCOUNT e confira a criação da conta da Ana Liz; depois DECIDE_ACCESS_REVIEW e EXECUTE_REVIEW_REVOCATION; EXPORT_ACCESS_REVIEW_CAMPAIGN mostra as exportações. Filtre pelo seu e-mail e pelo dia 13/10/2026. Abra os detalhes. Teste com Ana Liz: o menu deve ficar oculto e o acesso direto a #/audit-trail não deve trazer registros. Um teste de chamada à API com token SGA.User deve retornar 403.
+
+Verificações realizadas: sintaxe JavaScript, XML, rotas e testes simulados dos filtros, paginação, conversão de horário e tratamento de dados ausentes. Compilação .NET, consultas PostgreSQL e renderização precisam ser validadas no ambiente do projeto. A tela usa os dados de auditoria existentes; não implementa retenção, armazenamento imutável ou exportação própria da auditoria nesta etapa.

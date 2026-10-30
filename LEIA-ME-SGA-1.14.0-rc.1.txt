@@ -1,0 +1,48 @@
+SGA — Sistema de Gestão e Auditoria
+1.14.0-rc.1 — Alertas internos e escalonamento de SLA
+Base: 1.13.0-rc.1 aprovada. Pacote incremental com arquivos completos alterados.
+Extraia em C:\projetos\SGA_Corporativo, substituindo os arquivos.
+Não é solicitado teste funcional local. Backups continuam pausados.
+
+1. ATUALIZAR O BANCO DA HOMOLOGAÇÃO
+No pgAdmin conectado ao banco utilizado pelo slot homolog, execute integralmente:
+C:\projetos\SGA_Corporativo\docs\SGA-1.14.0-rc.1-Migration.sql
+Pré-requisito: 20261023152830_AddTicketBusinessCalendars já aplicada.
+Nova migration incluída: 20261023171546_AddTicketSlaAlerts.
+Não execute migrations add nem registre apenas a linha do histórico.
+Se houver erro, interrompa, execute ROLLBACK e envie a mensagem.
+
+2. GERAR O PACOTE E PUBLICAR EM HOMOLOG
+cd C:\projetos\SGA_Corporativo
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Publish-Azure.ps1 -Slot homolog
+Execute o comando de deploy exibido pelo script, com o novo ZIP e --slot homolog.
+Guarde esse ZIP para publicar o mesmo pacote no outro ambiente após aprovação.
+
+3. CONFIGURAR E TESTAR NA AZURE
+Confira versão 1.14.0-rc.1 em https://sga-audit-homolog.azurewebsites.net.
+Administração > Gestores para escalonamento: selecione o gestor do departamento.
+Administração > Prioridades e SLA: edite uma regra específica de teste,
+habilite avisos internos e defina os intervalos. As regras existentes vêm com avisos desativados.
+A alteração vale para novos chamados ou aplicação explícita da regra na Triagem.
+
+Para um teste rápido em categoria própria, use tempo corrido 24x7:
+Primeira resposta 2 min; resolução 4 min; aviso com 2 min restantes;
+escalonamento após 1 min de atraso. Habilite alertas e mantenha a regra ativa.
+Abra um chamado nessa categoria e atribua um responsável autorizado.
+Na fila Alertas de SLA, use Processar agora (administrador) ou aguarde a varredura.
+Teste próximo do prazo, vencido, escalado e a leitura individual do aviso.
+Iniciar atendimento registra a primeira resposta e encerra os avisos dessa meta;
+para testar os níveis de primeira resposta, deixe esse chamado sem iniciar atendimento.
+Use outro chamado para testar resolução, pausa e retomada.
+
+Verifique o status da última varredura e o Always On do slot homolog.
+O processo está dentro da API: depende de a aplicação estar em execução.
+Não há envio de e-mails nesta entrega; os avisos são internos ao SGA.
+
+4. APÓS APROVAÇÃO
+Se o outro ambiente usa banco separado, aplique nele o mesmo SQL.
+Publique o MESMO ZIP aprovado no sga-audit, retirando --slot homolog do comando.
+Não reconstrua o ZIP durante a promoção. Se houver banco compartilhado,
+os cadastros, o schema e o processamento de avisos também serão compartilhados.
+
+Roteiro completo: docs/SGA-1.14.0-rc.1-Alertas-Escalonamento.md

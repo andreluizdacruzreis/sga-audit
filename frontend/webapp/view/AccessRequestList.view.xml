@@ -26,12 +26,12 @@
 
                     <ToolbarSpacer />
 
-                    <Button
+                    <HBox visible="{permissions>/canManageAccess}"><Button
                         text="Nova Solicitação"
                         icon="sap-icon://add"
                         type="Emphasized"
                         press=".onCreateAccessRequest"
-                    />
+                    /></HBox>
 
                 </OverflowToolbar>
 
@@ -101,9 +101,7 @@
                                 text="{requesterEmail}"
                             />
 
-                            <Text
-                                text="{asset}"
-                            />
+                            <ObjectIdentifier title="{asset}" text="{requestTypeText}" />
 
                             <Text
                                 text="{profile}"
@@ -130,30 +128,30 @@
                                 justifyContent="End"
                                 alignItems="Center">
 
-                                <Button
+                                <HBox visible="{permissions>/canManageAccess}"><Button
                                     icon="sap-icon://accept"
                                     type="Transparent"
                                     tooltip="Aprovar solicitação"
                                     visible="{canApprove}"
                                     press=".onApproveAccessRequest"
-                                />
+                                /></HBox>
 
-                                <Button
+                                <HBox visible="{permissions>/canManageAccess}"><Button
                                     icon="sap-icon://decline"
                                     type="Transparent"
                                     tooltip="Rejeitar solicitação"
                                     visible="{canReject}"
                                     press=".onRejectAccessRequest"
-                                />
+                                /></HBox>
 
-                                <Button
+                                <HBox visible="{permissions>/canManageAccess}"><Button
                                     text="Provisionar"
                                     icon="sap-icon://key"
                                     type="Emphasized"
                                     tooltip="Provisionar acesso aprovado"
                                     visible="{canProvision}"
                                     press=".onProvisionAccessRequest"
-                                />
+                                /></HBox>
 
                             </HBox>
 

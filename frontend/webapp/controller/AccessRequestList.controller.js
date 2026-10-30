@@ -47,7 +47,7 @@ sap.ui.define([
           })
         );
 
-        this._loadAccessRequests();
+        this.getOwnerComponent().getRouter().getRoute("accessRequests").attachPatternMatched(this._loadAccessRequests, this);
       },
 
       // ======================================================
@@ -62,6 +62,12 @@ sap.ui.define([
             await this
               .getOwnerComponent()
               .getAccessToken();
+          if (!this.getOwnerComponent().getModel("permissions").getProperty("/canReadRequests")) {
+            this.getView().getModel().setProperty("/items", []);
+            this.getOwnerComponent().getRouter().navTo("dashboard", {}, true);
+            return;
+          }
+
 
           const response =
             await fetch(
@@ -97,6 +103,7 @@ sap.ui.define([
 
                 return {
                   ...request,
+                  requestTypeText: request.ticketId ? "Liberação vinculada a chamado — tratar em Chamados" : request.renewalOfUserAccessId ? "Renovação de acesso temporário" : "Novo acesso",
 
                   statusText:
                     this._getStatusText(
@@ -122,13 +129,13 @@ sap.ui.define([
                       : "Sem expiração",
 
                   canApprove:
-                    isPending,
+                    isPending && request.canApprove === true && !request.ticketId,
 
                   canReject:
-                    isPending,
+                    isPending && !request.ticketId,
 
                   canProvision:
-                    request.status === 3
+                    request.status === 3 && !request.ticketId
                 };
 
               }.bind(this)
@@ -156,6 +163,7 @@ sap.ui.define([
       // ======================================================
 
       onApproveAccessRequest: function (event) {
+        if (!this.getOwnerComponent().getModel("permissions").getProperty("/canManageAccess")) return;
 
         const context =
           event
@@ -313,6 +321,7 @@ sap.ui.define([
       // ======================================================
 
       onRejectAccessRequest: function (event) {
+        if (!this.getOwnerComponent().getModel("permissions").getProperty("/canManageAccess")) return;
 
         const context =
           event
@@ -599,6 +608,7 @@ sap.ui.define([
       // ======================================================
 
       onProvisionAccessRequest: function (event) {
+        if (!this.getOwnerComponent().getModel("permissions").getProperty("/canManageAccess")) return;
 
         const context =
           event
@@ -747,6 +757,7 @@ sap.ui.define([
       // ======================================================
 
       onCreateAccessRequest: async function () {
+        if (!this.getOwnerComponent().getModel("permissions").getProperty("/canManageAccess")) return;
 
         try {
 

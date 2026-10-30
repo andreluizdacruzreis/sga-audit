@@ -1,0 +1,21 @@
+SGA — Sistema de Gestão e Auditoria | 1.23.0-rc.1
+PATRIMÔNIO INTEGRADO À ADMISSÃO
+
+Pacote incremental de fontes. Requer a base consolidada 1.22 (ou 1.22.1 de correção das dependências de Problemas). Extraia na raiz C:\projetos\SGA_Corporativo, substituindo os arquivos. Não é o ZIP de deploy.
+
+1. Se sua 1.22 apresenta erros em ProblemEndpoints/CorrectiveActions, aplique primeiro o pacote SGA_1.22.1-rc.1_Correcao_Dependencias.zip e confira o build.
+2. Aplique docs/SGA-1.23.0-rc.1-Migration.sql INTEGRALMENTE no banco de HOMOLOGAÇÃO pelo pgAdmin. É transacional e idempotente. Exige AddProblemManagement e todas as migrations anteriores. Não execute migrations add: a migration já está no pacote.
+3. Confira:
+   SELECT "MigrationId" FROM public."__EFMigrationsHistory" WHERE "MigrationId"='20261024215750_AddTicketEquipmentCustody';
+4. Na raiz, gere a publicação:
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Publish-Azure.ps1 -Slot homolog
+5. Execute o comando az webapp deploy que o script imprimir, com --slot homolog e o ZIP versionado gerado agora. Nunca envie este ZIP de fontes ao Azure.
+6. Confirme versão 1.23.0-rc.1, faça novo login e execute os testes de docs/SGA-1.23.0-rc.1-Patrimonio-Admissao.md.
+7. Após aprovação, aplique o mesmo SQL no banco do outro ambiente se for separado e promova o MESMO ZIP de publicação aprovado. Se ambos usam o mesmo banco, o SQL já estará aplicado; é idempotente.
+
+Onde testar: Patrimônio > Equipamentos e Custódia; Meu Espaço > Meus Chamados > admissão/liberação; Atendimento > Chamados > Patrimônio · reservas e entregas.
+As categorias existentes com automação Liberação de acessos são reutilizadas. Não automatize uma categoria comum/RH apenas mudando seu nome.
+No cadastro de admissão, mantenha os acessos necessários ou remova as linhas de acesso se desejar somente equipamento. Marque a reserva e selecione as unidades disponíveis.
+Confirmação de entrega exige Chamados + Patrimônio e atendimento na área executora, com responsável ativo. A aprovação do coordenador continua governando a ativação e os acessos do SGA, separadamente da entrega física.
+
+Inclui migration C#, Designer, snapshot e SQL. Históricos/termos existentes são preservados; notebooks existentes recebem tipo Notebook. Sem integração externa e sem mudanças no módulo de backups.

@@ -1,0 +1,50 @@
+SGA — Sistema de Gestão e Auditoria
+Versão 1.22.0-rc.1 — Minha Central de Trabalho e padronização visual
+
+APLIQUE DEPOIS DE VALIDAR A 1.21.0-rc.1.
+Pacote incremental com ARQUIVOS COMPLETOS. Não contém configurações ou credenciais.
+
+BANCO
+NÃO HÁ MIGRATION NOVA NESTA VERSÃO.
+Não execute migrations add ou gere uma migration vazia para esta entrega.
+O banco deve estar atualizado até 20261024202004_AddProblemManagement (1.21.0-rc.1).
+As tabelas e permissões das versões anteriores são pré-requisito; não pule suas migrations.
+
+PUBLICAÇÃO EM HOMOLOGAÇÃO
+1. Extraia o ZIP na raiz C:\projetos\SGA_Corporativo, substituindo os arquivos.
+2. Execute no PowerShell:
+   cd C:\projetos\SGA_Corporativo
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Publish-Azure.ps1 -Slot homolog
+3. Execute o comando az webapp deploy impresso pelo script, mantendo --slot homolog.
+4. Confira versão 1.22.0-rc.1 e faça novo login.
+
+NOVIDADES
+- Minha Central de Trabalho passa a ser a entrada após login; Visão Geral permanece disponível.
+- Cards: Preciso aprovar, Minhas tarefas, Preciso verificar, Prazos vencidos e Próximos 3 dias.
+- Busca por título, código ou responsável; filtros por área, etapa e prazo.
+- Fila priorizada, paginada e com acesso ao registro original pelo botão Conferir.
+- Programações futuras e janelas expiradas são diferenciadas na disponibilidade.
+- Coordenador cadastrado do departamento ou administrador pode alternar para Meu departamento.
+  A visão continua limitada aos módulos já liberados e ao departamento do usuário conectado.
+- Diálogos dos fluxos de chamados, RH, admissão, mudanças e problemas recebem estilo comum.
+
+ESCOPO
+A Central consulta pendências atuais do SGA. Não aprova, executa ou confirma tarefas automaticamente.
+As decisões, validações e auditorias continuam no módulo original.
+Inclui liberações de acesso por chamado, chamados atribuídos, avisos de RH, mudanças,
+problemas/ações corretivas, incidentes atribuídos, campanhas de revisão, ciências pessoais,
+revisões administrativas de conhecimento e ações de lições aprendidas, conforme a permissão.
+Solicitações avulsas de acesso, backups, tarefas de patrimônio e e-mails não entram nesta etapa.
+
+A fila de departamento não revela ciências pessoais de outros usuários nem concede módulos novos.
+O administrador recebe também filas de revisão que já dependem de seu papel; isso não transfere
+responsabilidade de execução ou permite substituir aprovadores/verificadores designados.
+
+TESTES
+Build e 53 verificações internas passaram; navegador verificou filtros, navegação, filas,
+falhas, perda de autorização, teclado e layout móvel. Banco, autenticação real e desempenho
+na Azure continuam sujeitos à homologação. Consulte o roteiro em:
+docs\SGA-1.22.0-rc.1-Central-Trabalho.md
+
+Depois de aprovar, promova o MESMO ZIP de publicação para o ambiente da equipe.
+O ZIP desta entrega contém fontes; não é o ZIP de publicação para enviar direto à Azure.

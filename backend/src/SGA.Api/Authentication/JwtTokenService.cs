@@ -118,6 +118,9 @@ public sealed class JwtTokenService
                     userAccount.CorporateEmail
                 ),
 
+                new("security_stamp", identityUser.SecurityStamp ?? string.Empty),
+                new("must_change_password", identityUser.MustChangePassword ? "true" : "false"),
+
                 new(
                     "user_account_id",
                     userAccount.Id.ToString()

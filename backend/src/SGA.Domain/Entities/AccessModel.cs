@@ -21,6 +21,8 @@ namespace SGA.Domain.Entities;
 public sealed class ManagedAsset : AuditableEntity
 
 {
+    public int? LicenseCapacity { get; private set; }
+    public void ConfigureLicenses(int? capacity,string actor) { if(capacity<0)throw new ArgumentException("Quantidade de licenças inválida."); LicenseCapacity=capacity;Touch(actor); }
 
     private ManagedAsset()
 
@@ -1484,6 +1486,10 @@ public sealed class UserAccess : AuditableEntity
 
 
 
+    public bool IsSuspended { get; private set; }
+    public void Suspend(string actor) { if (!IsActive) return; IsActive=false; IsSuspended=true; Touch(actor); }
+    public void Resume(string actor) { if (!IsSuspended) throw new InvalidOperationException("Vínculo não suspenso."); IsActive=true; IsSuspended=false; Touch(actor); }
+
     public void Revoke(
 
         string actor
@@ -1492,7 +1498,7 @@ public sealed class UserAccess : AuditableEntity
 
     {
 
-        if (!IsActive)
+        if (!IsActive && !IsSuspended)
 
         {
 
@@ -1507,6 +1513,7 @@ public sealed class UserAccess : AuditableEntity
 
 
         IsActive = false;
+        IsSuspended = false;
 
 
 
@@ -1515,6 +1522,19 @@ public sealed class UserAccess : AuditableEntity
     }
 
 
+
+    public void ExtendValidity(DateOnly endDate, string actor)
+    {
+        if (!IsActive || EndDate == null || endDate <= EndDate.Value)
+            throw new InvalidOperationException("A renovação exige vínculo não revogado e prazo maior que o atual.");
+        EndDate = endDate; Touch(actor);
+    }
+
+    public void MarkReviewed(string actor)
+    {
+        LastReviewedAt = DateOnly.FromDateTime(DateTime.UtcNow);
+        Touch(actor);
+    }
 
     public DateOnly? LastReviewedAt { get; private set; }
 

@@ -1,0 +1,25 @@
+SGA — Sistema de Gestão e Auditoria | 1.22.1-rc.1
+CORREÇÃO DAS DEPENDÊNCIAS DA CENTRAL DE TRABALHO
+
+O erro CS0103/CS1061 indica código incompleto/inconsistente: ProblemEndpoints.cs e os DbSets do módulo de Problemas não estão presentes na sua cópia.
+Este pacote reúne os fontes consolidados até 1.22 e corrige a composição do pacote. Não contém a integração de Patrimônio 1.23, ainda em preparação.
+
+1. Feche processos locais da API e faça uma cópia da pasta atual.
+2. Extraia TODO este ZIP em C:\projetos\SGA_Corporativo, substituindo os arquivos. Não extraia apenas WorkCenterEndpoints.cs. Configurações appsettings e segredos não são incluídos neste pacote.
+3. Confira os arquivos:
+   backend/src/SGA.Api/ProblemEndpoints.cs
+   backend/src/SGA.Domain/Entities/ProblemRecord.cs
+   backend/src/SGA.Infrastructure/Persistence/ProblemConfiguration.cs
+   backend/src/SGA.Infrastructure/Persistence/SgaDbContext.cs (ProblemRecords e CorrectiveActions)
+4. Em PowerShell na raiz:
+   dotnet build .\backend\src\SGA.Api\SGA.Api.csproj -c Release
+5. Banco: esta correção NÃO cria migration nova. Confira no banco de homologação:
+   SELECT "MigrationId" FROM public."__EFMigrationsHistory" WHERE "MigrationId" = '20261024202004_AddProblemManagement';
+   Se houver uma linha, não precisa atualizar o banco por esta correção.
+   Se não houver, aplique docs/SGA-1.21.0-rc.1-Migration.sql no pgAdmin do banco de HOMOLOGAÇÃO. O SQL exige as migrations anteriores, incluindo AddChangeManagement, e é transacional/idempotente.
+6. Gere a publicação:
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Publish-Azure.ps1 -Slot homolog
+7. Execute o comando az webapp deploy impresso pelo script com o ZIP versionado recém-gerado. Este ZIP de fontes NÃO é o ZIP de deploy.
+8. Valide versão 1.22.1-rc.1, Central de Trabalho, módulo de Problemas, menus e permissões em homolog. Somente depois promova o mesmo ZIP de publicação para o ambiente da equipe.
+
+Os avisos de depreciação, auditoria npm e fallback de idioma não causaram a falha C# reportada. Não execute npm audit fix --force para tentar corrigir estes erros de compilação.

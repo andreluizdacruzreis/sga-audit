@@ -1,0 +1,36 @@
+<mvc:View controllerName="brgaap.sga.controller.AuditTrail" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Page title="Trilha de Auditoria" busy="{audit>/busy}">
+    <content><VBox visible="{audit>/allowed}" class="sapUiSmallMargin">
+      <MessageStrip text="Horários e filtros de data usam o fuso de Brasília. Selecione um evento para consultar os dados registrados." showIcon="true" type="Information"/>
+      <form:SimpleForm editable="true" layout="ResponsiveGridLayout">
+        <Label text="Responsável pela ação (nome ou e-mail registrado)"/><Input value="{audit>/filter/actor}" placeholder="Ex.: andre.reis@brgaap.com"/>
+        <Label text="Ação"/><Select selectedKey="{audit>/filter/action}" items="{audit>/actions}"><core:Item key="{audit>key}" text="{audit>text}"/></Select>
+        <Label text="Resultado"/><Select selectedKey="{audit>/filter/result}"><core:Item key="" text="Todos"/><core:Item key="SUCCESS" text="Sucesso"/><core:Item key="FAILURE" text="Falha"/></Select>
+        <Label text="Data inicial"/><DatePicker value="{audit>/filter/from}" valueFormat="yyyy-MM-dd" displayFormat="dd/MM/yyyy"/>
+        <Label text="Data final"/><DatePicker value="{audit>/filter/to}" valueFormat="yyyy-MM-dd" displayFormat="dd/MM/yyyy"/>
+      </form:SimpleForm>
+      <OverflowToolbar><Button text="Consultar" type="Emphasized" press=".onSearch"/><Button text="Limpar filtros" press=".onClear"/><ToolbarSpacer/><Text text="{audit>/pageText}"/></OverflowToolbar>
+      <Table id="auditTable" items="{audit>/items}" mode="SingleSelectMaster" selectionChange=".onSelect" noDataText="Nenhum evento encontrado.">
+        <columns><Column><Text text="Data / hora"/></Column><Column><Text text="Responsável pela ação"/></Column><Column><Text text="Ação"/></Column><Column minScreenWidth="Tablet" demandPopin="true"><Text text="Entidade"/></Column><Column><Text text="Resultado"/></Column></columns>
+        <items><ColumnListItem><cells><Text text="{audit>createdText}"/><Text text="{audit>actor}"/><Text text="{audit>action}"/><Text text="{audit>entityType}"/><ObjectStatus text="{audit>result}" state="{audit>resultState}"/></cells></ColumnListItem></items>
+      </Table>
+      <Toolbar><ToolbarSpacer/><Button text="Anterior" enabled="{audit>/previous}" press=".onPrevious"/><Button text="Próxima" enabled="{audit>/next}" press=".onNext"/></Toolbar>
+      <Panel headerText="Detalhes do evento" visible="{audit>/hasDetail}" class="sapUiSmallMarginTop">
+        <form:SimpleForm layout="ResponsiveGridLayout">
+          <Label text="Evento ID"/><Text text="{audit>/detail/id}"/>
+          <Label text="Data / hora (Brasília)"/><Text text="{audit>/detail/createdText}"/>
+          <Label text="Responsável pela ação"/><Text text="{audit>/detail/actor}"/>
+          <Label text="Ação"/><Text text="{audit>/detail/action}"/>
+          <Label text="Descrição"/><Text text="{audit>/detail/description}"/>
+          <Label text="Entidade"/><Text text="{audit>/detail/entityType}"/>
+          <Label text="Entidade ID"/><Text text="{audit>/detail/entityId}"/>
+          <Label text="Resultado"/><Text text="{audit>/detail/result}"/>
+          <Label text="IP registrado"/><Text text="{audit>/detail/ipAddress}"/>
+          <Label text="Correlação"/><Text text="{audit>/detail/correlationId}"/>
+        </form:SimpleForm>
+        <Label text="Dados anteriores"/><TextArea value="{audit>/detail/beforeText}" editable="false" width="100%" rows="8"/>
+        <Label text="Dados posteriores / evento"/><TextArea value="{audit>/detail/afterText}" editable="false" width="100%" rows="12"/>
+      </Panel>
+    </VBox></content>
+  </Page>
+</mvc:View>

@@ -8,77 +8,168 @@
     <HBox
         width="100%"
         height="100%"
-        fitContainer="true">
+        fitContainer="true"
+        class="sgaShell">
 
-        <tnt:SideNavigation
-            id="sideNavigation"
-            expanded="true"
+        <!-- MENU LATERAL DA PLATAFORMA -->
+        <VBox
+            width="17rem"
             height="100%"
-            visible="{session>/authenticated}"
-            itemSelect=".onMenuItemSelect">
+            visible="{= ${session>/navigationEnabled} &amp;&amp; ${shell>/expanded} }"
+            class="sgaShellSidebar">
 
-            <tnt:item>
-                <tnt:NavigationList>
-                    <tnt:NavigationListItem
-                        text="Gestão de Acessos"
-                        icon="sap-icon://locked">
-
-                        <tnt:NavigationListItem
-                            key="users"
-                            text="Usuários"
-                            icon="sap-icon://employee"
+            <VBox class="sapUiMediumMargin">
+                <HBox alignItems="Center">
+                    <Avatar
+                        displayShape="Square"
+                        displaySize="S"
+                        src="sap-icon://shield"
+                        class="sapUiTinyMarginEnd"
+                    />
+                    <VBox>
+                        <Title
+                            text="SGA"
+                            level="H4"
+                            class="sgaShellBrand"
                         />
-
-                        <tnt:NavigationListItem
-                            key="departments"
-                            text="Departamentos e Cargos"
-                            icon="sap-icon://org-chart"
+                        <Text
+                            text="Sistema de Gestão e Auditoria"
+                            wrapping="true"
+                            class="sgaMutedText"
                         />
+                    </VBox>
+                </HBox>
+            </VBox>
 
+            <tnt:SideNavigation
+                id="sideNavigation"
+                expanded="true"
+                itemSelect=".onMenuItemSelect">
+
+                <tnt:layoutData><FlexItemData growFactor="1" baseSize="0%" minHeight="0"/></tnt:layoutData>
+                <tnt:item>
+                    <tnt:NavigationList>
+                        <tnt:NavigationListItem key="workCenter" text="Minha Central de Trabalho" icon="sap-icon://activities" visible="{permissions>/canWorkCenter}"/>
+                        <tnt:NavigationListItem key="compliance" text="Central de Conformidade" icon="sap-icon://shield" visible="{permissions>/canWorkCenter}"/>
+                        <tnt:NavigationListItem key="dashboard" text="Visão Geral" icon="sap-icon://home"/>
+                        <tnt:NavigationListItem key="group:personal" text="Meu Espaço" icon="sap-icon://person-placeholder" expanded="false" visible="{= ${permissions>/canApplications} || ${permissions>/canMyTickets} || ${permissions>/canAcknowledge} }">
+                            <tnt:NavigationListItem key="applications" text="Central de Aplicações" icon="sap-icon://world" visible="{permissions>/canApplications}"/>
+                            <tnt:NavigationListItem key="myTickets" text="Meus Chamados" icon="sap-icon://discussion" visible="{permissions>/canMyTickets}"/>
+                            <tnt:NavigationListItem key="myAcknowledgements" text="Minhas Ciências" icon="sap-icon://task" visible="{permissions>/canAcknowledge}"/>
+                            <tnt:NavigationListItem key="knowledge" text="Conhecimento e Lições" icon="sap-icon://knowledge-base" visible="{permissions>/canMyTickets}"/>
+                        </tnt:NavigationListItem>
+                        <tnt:NavigationListItem key="group:access" text="Controle de Acessos" icon="sap-icon://locked" expanded="false" visible="{permissions>/canAccess}">
+                            <tnt:NavigationListItem key="users" text="Usuários" icon="sap-icon://employee"/>
+                            <tnt:NavigationListItem key="departments" text="Departamentos e Cargos" icon="sap-icon://org-chart"/>
+                            <tnt:NavigationListItem key="assets" text="Sistemas e Perfis de Acesso" icon="sap-icon://it-system"/>
+                            <tnt:NavigationListItem key="accessRequests" text="Solicitações de Acesso" icon="sap-icon://request" visible="{permissions>/canReadRequests}"/>
+                            <tnt:NavigationListItem key="temporaryAccesses" text="Acessos Temporários" icon="sap-icon://date-time"/>
+                            <tnt:NavigationListItem key="accessReviews" text="Revisões de Acesso" icon="sap-icon://inspection"/>
+                            <tnt:NavigationListItem key="pendingAlerts" text="Pendências de Acesso" icon="sap-icon://bell"/>
+                        </tnt:NavigationListItem>
+                        <tnt:NavigationListItem key="group:assets" text="Patrimônio" icon="sap-icon://product" expanded="false" visible="{= ${permissions>/canNotebooks} || ${permissions>/canConsultSoftware} }">
+                            <tnt:NavigationListItem key="notebooks" text="Inventário de Ativos" icon="sap-icon://laptop" visible="{permissions>/canNotebooks}"/>
+                            <tnt:NavigationListItem key="softwareCatalog" text="Softwares Homologados" icon="sap-icon://desktop-mobile" visible="{permissions>/canConsultSoftware}"/>
+                        </tnt:NavigationListItem>
+                        <tnt:NavigationListItem key="group:operations" text="Atendimento e Operações" icon="sap-icon://customer-and-supplier" expanded="false" visible="{= ${permissions>/canTickets} || ${permissions>/canChanges} || ${permissions>/canProblems} || ${permissions>/canBackups} }">
+                            <tnt:NavigationListItem key="tickets" text="Gestão de Chamados" icon="sap-icon://discussion" visible="{permissions>/canTickets}"/>
+                            <tnt:NavigationListItem key="ticketSlaAlerts" text="Alertas de SLA" icon="sap-icon://bell" visible="{permissions>/canTickets}"/>
+                            <tnt:NavigationListItem key="changes" text="Gestão de Mudanças" icon="sap-icon://process" visible="{permissions>/canChanges}"/>
+                            <tnt:NavigationListItem key="problems" text="Problemas e Ações Corretivas" icon="sap-icon://cause" visible="{permissions>/canProblems}"/>
+                            <tnt:NavigationListItem key="backups" text="Gestão de Backups" icon="sap-icon://database" visible="{permissions>/canBackups}"/>
+                        </tnt:NavigationListItem>
+                        <tnt:NavigationListItem key="group:governance" text="Governança e Segurança" icon="sap-icon://shield" expanded="false" visible="{= ${permissions>/canIncidents} || ${permissions>/canDocuments} || ${permissions>/canAudit} }">
+                            <tnt:NavigationListItem key="incidents" text="Gestão de Incidentes" icon="sap-icon://alert" visible="{permissions>/canIncidents}"/>
+                            <tnt:NavigationListItem key="documents" text="Políticas e Procedimentos" icon="sap-icon://document-text" visible="{permissions>/canDocuments}"/>
+                            <tnt:NavigationListItem key="scienceDashboard" text="Acompanhamento das Ciências" icon="sap-icon://business-objects-experience" visible="{permissions>/canDocuments}"/>
+                            <tnt:NavigationListItem key="controlMatrix" text="Matriz de Controles" icon="sap-icon://checklist" visible="{permissions>/canAudit}"/>
+                            <tnt:NavigationListItem key="auditTrail" text="Trilha de Auditoria" icon="sap-icon://activity-items" visible="{permissions>/canAudit}"/>
+                        </tnt:NavigationListItem>
+                        <tnt:NavigationListItem key="group:administration" text="Administração" icon="sap-icon://action-settings" expanded="false" visible="{permissions>/canAdmin}">
+                            <tnt:NavigationListItem key="modulePermissions" text="Módulos por Usuário" icon="sap-icon://shield"/>
+                            <tnt:NavigationListItem key="ticketCategories" text="Categorias de Chamados" icon="sap-icon://tag"/>
+                            <tnt:NavigationListItem key="ticketSlas" text="Prioridades e SLA" icon="sap-icon://history"/>
+                            <tnt:NavigationListItem key="ticketCalendars" text="Calendários de Atendimento" icon="sap-icon://calendar"/>
+                            <tnt:NavigationListItem key="ticketSlaContacts" text="Gestores de Escalonamento" icon="sap-icon://employee"/>
+                            <tnt:NavigationListItem key="deploymentPreview" text="Deploys · Prévia" icon="sap-icon://upload-to-cloud"/>
+                        </tnt:NavigationListItem>
+                    </tnt:NavigationList>
+                </tnt:item>
+
+                <tnt:fixedItem>
+                    <tnt:NavigationList itemSelect=".onLogout">
                         <tnt:NavigationListItem
-                            key="assets"
-                            text="Sistemas / Recursos"
-                            icon="sap-icon://it-system"
+                            key="logout"
+                            text="Sair"
+                            icon="sap-icon://log"
                         />
+                    </tnt:NavigationList>
+                </tnt:fixedItem>
 
-                        <tnt:NavigationListItem
-                            key="accessRequests"
-                            text="Solicitações de Acesso"
-                            icon="sap-icon://request"
-                        />
+            </tnt:SideNavigation>
 
-                    </tnt:NavigationListItem>
-                </tnt:NavigationList>
-            </tnt:item>
+        </VBox>
 
-            <tnt:fixedItem>
-                <tnt:NavigationList
-                    itemSelect=".onLogout">
+        <!-- ÁREA PRINCIPAL -->
+        <VBox
+            width="100%"
+            height="100%"
+            class="sgaShellContent">
+            <layoutData><FlexItemData growFactor="1" baseSize="0%" minWidth="0"/></layoutData>
 
-                    <tnt:NavigationListItem
-                        key="logout"
-                        text="Sair"
-                        icon="sap-icon://log"
+            <Toolbar
+                visible="{session>/authenticated}"
+                class="sgaShellHeader sapUiSmallMarginBegin sapUiSmallMarginEnd">
+
+                <Button icon="sap-icon://menu2" type="Transparent" tooltip="Abrir ou recolher menu" visible="{session>/navigationEnabled}" press=".onToggleSidebar"/>
+                <VBox>
+                    <Title
+                        text="SGA — Sistema de Gestão e Auditoria"
+                        level="H4"
+                        class="sgaPrimaryText"
+                    />
+                    <Text
+                        text="{release>/versionText}"
+                        class="sgaMutedText"
+                    />
+                </VBox>
+
+                <ToolbarSpacer />
+                <Button visible="{permissions>/canTickets}" icon="sap-icon://bell" type="Transparent" text="{= ${ticketAlerts>/available} ? 'Alertas SLA (' + ${ticketAlerts>/unread} + ')' : 'Alertas SLA' }" tooltip="Avisos pessoais não lidos; abra a fila para conferir a situação do processamento" press=".onOpenSlaAlerts"/>
+
+                <HBox
+                    alignItems="Center"
+                    class="sgaUserChip">
+
+                    <Avatar
+                        displaySize="XS"
+                        src="sap-icon://person-placeholder"
+                        class="sapUiTinyMarginEnd"
                     />
 
-                </tnt:NavigationList>
-            </tnt:fixedItem>
+                    <VBox>
+                        <Text
+                            text="{session>/currentUser/name}"
+                            class="sgaPrimaryText"
+                        />
+                        <Text
+                            text="{session>/currentUser/email}"
+                            class="sgaMutedText"
+                        />
+                    </VBox>
 
-        </tnt:SideNavigation>
+                </HBox>
 
-        <App
-            id="pages"
-            width="100%"
-            height="100%">
+            </Toolbar>
 
-            <layoutData>
-                <FlexItemData
-                    growFactor="1"
-                    baseSize="0%"
-                />
-            </layoutData>
+            <App
+                id="pages"
+                width="100%"
+                height="100%">
+                <layoutData><FlexItemData growFactor="1" baseSize="0%" minHeight="0"/></layoutData>
+            </App>
 
-        </App>
+        </VBox>
 
     </HBox>
 

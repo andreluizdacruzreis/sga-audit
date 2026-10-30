@@ -1,0 +1,15 @@
+SGA 1.25.1-rc.1 — Correção visual dos pop-ups
+
+Requer o código completo 1.25.0-rc.1, enviado no pacote anterior.
+Copie o conteúdo sobre C:\projetos\SGA_Corporativo, substituindo os arquivos.
+Não há nova migration. Esta correção não altera o banco.
+Caso ainda esteja na 1.24, aplique primeiro o pacote 1.25 e seu SQL conforme o guia anterior.
+
+Gere a publicação a partir da raiz:
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Publish-Azure.ps1 -Slot homolog
+Execute o comando de deploy apresentado pelo script com o ZIP de publicação gerado.
+Após o deploy, atualize o navegador com Ctrl+F5 e confirme 1.25.1-rc.1.
+
+Confira Novo Perfil de Acesso, edição de perfil, listas e janelas operacionais em desktop e celular.
+O recuo é aplicado ao conteúdo da janela; tabelas largas continuam com sua rolagem necessária.
+Nenhuma permissão ou regra funcional foi alterada.

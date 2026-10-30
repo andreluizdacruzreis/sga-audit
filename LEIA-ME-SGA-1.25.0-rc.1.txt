@@ -1,0 +1,25 @@
+SGA — Sistema de Gestão e Auditoria | 1.25.0-rc.1
+DESLIGAMENTO SEGURO E DEVOLUÇÃO PATRIMONIAL
+
+Pacote incremental de FONTES. Requer o código completo da versão 1.24.0-rc.1.
+Copie todas as pastas para C:\projetos\SGA_Corporativo, substituindo os arquivos.
+Não envie este ZIP diretamente ao Azure.
+
+1. Faça uma cópia de segurança do banco de homologação.
+2. Banco com versões anteriores pendentes: execute o arquivo INTEIRO
+   docs\SGA-1.25.0-rc.1-Atualizacao-Acumulada.sql.
+   Banco já na 1.24: pode usar somente docs\SGA-1.25.0-rc.1-Migration.sql.
+   Escolha um caminho. Não execute migrations add e não insira histórico manualmente.
+3. Confirme no __EFMigrationsHistory: 20261024235729_AddOffboardingChecklists.
+4. Na raiz do projeto:
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Publish-Azure.ps1 -Slot homolog
+5. Execute o comando de deploy indicado pelo script, com o ZIP de publicação gerado.
+6. Confirme 1.25.0-rc.1 na interface, renove o login e faça os testes do guia.
+7. Após aprovação, publique o mesmo pacote validado no outro ambiente.
+
+Guia de uso e roteiro: docs\SGA-1.25.0-rc.1-Desligamento-Seguro.md
+Minuta para avaliação corporativa: docs\SGA-1.25.0-rc.1-Guia-Politicas-Protecao-Dados.md
+
+O bloqueio ocorre somente no SGA. O tratamento de dados do dispositivo é conferência
+humana; o sistema não apaga dados remotamente. Não há descarte automático.
+Políticas, bases legais e retenção precisam de aprovação corporativa.

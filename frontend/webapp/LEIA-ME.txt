@@ -1,0 +1,33 @@
+SGA 1.36.0 — Solicitações e Entregas de Backups — Interface SAP UI5
+
+ARQUIVOS COMPLETOS PARA SUBSTITUIÇÃO:
+- frontend/webapp/controller/DatabaseBackupList.controller.js
+- frontend/webapp/view/DatabaseBackupList.view.xml
+
+A interface utiliza o backend já preparado:
+GET  /api/v1/backups/databases/deliveries?page=1
+POST /api/v1/backups/databases/deliveries
+POST /api/v1/backups/databases/deliveries/{id}/actions
+
+INSTALAÇÃO:
+1. Guarde uma cópia dos dois arquivos de produção antes da substituição.
+2. Extraia o ZIP, respeitando a árvore de diretórios, sobre C:\projetos\SGA_Corporativo.
+3. Execute em PowerShell:
+   cd C:\projetos\SGA_Corporativo\frontend
+   npm run build
+4. Verifique compilação e navegação em homologação.
+5. Não publique antes de confirmar API, tabela sga.database_backup_deliveries e regras de autorização.
+
+TESTES:
+- Login autorizado com permissão de solicitação: cadastrar solicitação e conferir status Solicitada.
+- Login de administrador diferente do solicitante: aprovar ou rejeitar.
+- Após aprovação, registrar canal, referência e expiração, com dados de entrega efetivamente verificados.
+- Registrar confirmação de recebimento somente com evidência real; depois registrar revogação.
+- Conferir paginação e detalhes; verificar restrição de visibilidade para solicitantes.
+
+LIMITAÇÕES IMPORTANTES:
+- Esta tela NÃO substitui a execução técnica do backup nem realiza entrega de arquivo.
+- O endpoint de ações, na versão analisada, permite somente SGA.Admin; o próprio solicitante não pode aprovar sua solicitação.
+- Os downloads operacionais antigos ainda não estão condicionados à aprovação individual desta nova solicitação. Não use o fluxo como garantia de bloqueio de distribuição até concluir a integração na API.
+- As ações registram evidências declaradas; o sistema não verifica se o destinatário recebeu o arquivo ou se o acesso foi realmente revogado.
+- Nenhum PDF nem conteúdo de backup é salvo por estes dois arquivos.

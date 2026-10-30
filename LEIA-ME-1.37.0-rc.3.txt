@@ -1,0 +1,25 @@
+SGA 1.37.0-rc.3 — Indicadores independentes, associação histórica e trilha auditável
+
+ALTERAÇÕES:
+1) API coverage: neverTested contabiliza bancos sem qualquer teste aprovado mesmo sem política; failed identifica a última conclusão reprovada/inconclusiva, sem apagar aprovações anteriores.
+2) Interface coverage: mostra estado operacional e informações independentes: nunca aprovado, política indefinida, falha recente.
+3) Novo POST /api/v1/backups/databases/restore-tests/{id}/link-target: somente administradores, vínculo exclusivo para testes legados sem BackupTargetId, justificativa obrigatória, validação de recurso ativo Database, auditoria LINK_RESTORE_TEST_TARGET, Revision para concorrência.
+4) Novo GET /api/v1/backups/databases/restore-tests/{id}/timeline: eventos da trilha de auditoria existentes para este teste.
+5) Botões Vincular e Histórico na aba Testes de Restauração — Auditoria.
+
+SUBSTITUIR APENAS ESTES 3 ARQUIVOS (fazer backup antes):
+backend/src/SGA.Api/BackupRestoreTestEndpoints.cs
+frontend/webapp/controller/BackupList.controller.js
+frontend/webapp/view/BackupList.view.xml
+
+SEM MIGRATION: utiliza as tabelas já criadas e o BackupTargetId aplicado na versão rc.2.
+NÃO realizar deploy direto em produção. Compilar backend (dotnet build) e frontend (npm run build), executar testes no slot homolog.
+A versão no release.json pode ser atualizada para 1.37.0-rc.3 antes da próxima publicação.
+
+VALIDAÇÃO:
+- GLPI e SIPEF sem aprovação devem contar em 'Nunca testados' mesmo sem política, e 'Sem periodicidade' deve permanecer 2.
+- Vincular teste histórico: justificativa, recurso correto, impedir segundo vínculo, conferir trilha Histórico com ator e data.
+- Teste novo, encerrar e reteste devem continuar funcionando.
+- Nenhum arquivo de banco é restaurado, armazenado ou acessado por estas rotas.
+
+ATENÇÃO: Sem instalação local do SDK .NET nem dependências UI5 no ambiente de elaboração. JS passou node --check, XML passou parser. Compilação .NET/UI5 final deve ser validada na máquina do usuário. Os arquivos são baseados no pacote rc.2 compartilhado, não incluem mudanças locais posteriores do projeto.

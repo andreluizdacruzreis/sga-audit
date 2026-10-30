@@ -1,0 +1,18 @@
+SGA — Sistema de Gestão e Auditoria
+Versão estável 1.4.0
+
+Requer 1.4.0-rc.1 homologada. Este complemento contém somente identificação da versão, projeto da API e histórico da entrega. Não contém alterações funcionais, migrations nem scripts de atualização do banco.
+
+1. Pare a API e o frontend locais.
+2. Extraia o ZIP em C:\projetos\SGA_Corporativo, substituindo os arquivos completos.
+3. Na raiz do projeto, gere um novo pacote:
+
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Publish-Azure.ps1 -AppName sga-audit -ResourceGroup sga
+
+4. Confirme que a saída informa 1.4.0 e que o ZIP gerado tem esse número. O script gera o pacote e exibe um comando de deploy; não publica automaticamente.
+5. Para atualizar o ambiente homologado sga-audit, execute o comando az webapp deploy que o script exibiu, usando o ZIP recém-gerado.
+6. Confira https://sga-audit.azurewebsites.net/version e a versão na tela após Ctrl+F5 e novo login. Devem mostrar 1.4.0. Confira abertura dos módulos e login.
+
+Não reaplique migrations em um banco já atualizado até 20261016175440_AddIncidentManagement. Não basta renomear o ZIP antigo: o pacote precisa ser gerado novamente com estes metadados.
+
+Produção é uma publicação separada: use o App Service de destino e suas configurações próprias (banco, JWT e credenciais). A conexão do projeto é ConnectionStrings__SgaDb. Em banco novo, aplique o SQL de estrutura já revisado e cadastre os dados iniciais do administrador antes da inicialização. Mantenha a senha fora de scripts/pacotes.

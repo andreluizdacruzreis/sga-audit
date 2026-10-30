@@ -1,0 +1,25 @@
+SGA — Exportação de evidências por campanha (CSV)
+
+1. Extraia este ZIP na raiz C:\projetos\SGA_Corporativo e substitua os três arquivos.
+2. Pare a API com Ctrl+C. Na pasta backend, execute:
+   dotnet build SGA.slnx
+3. Se compilar, inicie usando a porta configurada no frontend:
+   dotnet run --project src/SGA.Api --urls "http://localhost:5080"
+4. Mantenha o frontend em execução e atualize o navegador com Ctrl+F5.
+5. Abra Revisão de Acessos, selecione uma campanha e clique Exportar evidências.
+
+Não precisa gerar migração nem atualizar o banco. As alterações usam o modelo já aplicado.
+
+O CSV contém uma linha por item e 27 colunas: identificação e situação da campanha, responsável, prazo, criação, conclusão, IDs de escopo, identificação da revisão e vínculo, nomes capturados de usuário/sistema/perfil, escopo e ambiente, decisão, justificativa, ator e data da decisão, situação e execução da revogação, ator e data de exportação.
+
+Pode exportar campanhas em andamento ou concluídas. Itens não decididos aparecem como Pendente. A conclusão da campanha é independente da execução da revogação e ambas as situações ficam explícitas no arquivo.
+
+Datas de prazo usam yyyy-MM-dd. Timestamps usam ISO 8601 em UTC, identificados nos cabeçalhos. Separador ponto e vírgula, encoding UTF-8 com BOM, campos entre aspas. Textos potencialmente interpretados como fórmula recebem apóstrofo de proteção no CSV; o conteúdo no banco não é alterado. Caso o Excel não separe as colunas automaticamente, importe com Dados > De Texto/CSV, UTF-8 e delimitador ponto e vírgula.
+
+Permissões: administrador, gestor de acessos e auditor podem exportar as campanhas que consultam. O responsável pode exportar sua campanha. A API aplica a autorização por campanha; o download usa o token de acesso e não coloca token na URL. A exportação cria o evento EXPORT_ACCESS_REVIEW_CAMPAIGN na auditoria existente.
+
+O CSV registra os vínculos e nomes capturados, não a lista de cada permissão efetiva. Revogação executada no SGA indica a alteração do vínculo no SGA; não confirma alteração automática em um sistema externo. O arquivo não possui assinatura digital.
+
+Validação realizada: sintaxe JavaScript, parsing XML e teste simulado do download autenticado, nome do arquivo, limpeza do recurso e resposta 403. Compilação .NET e validação real do conteúdo exportado precisam ser realizadas no ambiente do projeto.
+
+Teste recomendado: exporte uma campanha concluída com revogação executada e uma campanha em andamento; compare seus itens, justificativas e contadores com a tela. Confirme o evento de exportação na auditoria. Para voltar à versão anterior, restaure os três arquivos de código; não é necessário reverter o banco.

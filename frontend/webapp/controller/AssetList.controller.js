@@ -49,7 +49,8 @@ sap.ui.define([
     "brgaap.sga.controller.AssetList",
     {
 
-      _apiBase: "/api/v1",
+onLicenses: function(){var c=this;sap.ui.require(["brgaap/sga/model/TicketAccess"],function(TicketAccess){TicketAccess.administration(c,"licenses");});},
+            _apiBase: "/api/v1",
 
       // ======================================================
       // INICIALIZAÇÃO
@@ -387,6 +388,7 @@ sap.ui.define([
       // ======================================================
 
       onCreateAsset: function () {
+        if (!this.getOwnerComponent().getModel("permissions").getProperty("/canManageCatalogs")) return;
 
         if (!this._createAssetDialog) {
           this._buildCreateAssetDialog();
@@ -734,6 +736,7 @@ sap.ui.define([
       // ======================================================
 
       onEditAsset: function (event) {
+        if (!this.getOwnerComponent().getModel("permissions").getProperty("/canManageCatalogs")) return;
 
         const asset =
           event
@@ -1214,6 +1217,7 @@ sap.ui.define([
       // ======================================================
 
       onManagePermissions: async function (event) {
+        if (!this.getOwnerComponent().getModel("permissions").getProperty("/canManageCatalogs")) return;
 
         const asset =
           event
@@ -1617,6 +1621,7 @@ sap.ui.define([
       // ======================================================
 
       onCreatePermission: function () {
+        if (!this.getOwnerComponent().getModel("permissions").getProperty("/canManageCatalogs")) return;
 
         if (!this._selectedPermissionAsset) {
 
@@ -2020,6 +2025,7 @@ sap.ui.define([
       // ======================================================
 
       onEditPermission: function (event) {
+        if (!this.getOwnerComponent().getModel("permissions").getProperty("/canManageCatalogs")) return;
 
         const permission =
           event
@@ -2420,6 +2426,7 @@ sap.ui.define([
       // ======================================================
 
       onActivatePermission: function (event) {
+        if (!this.getOwnerComponent().getModel("permissions").getProperty("/canManageCatalogs")) return;
 
         const permission =
           event
@@ -2556,6 +2563,7 @@ sap.ui.define([
       // ======================================================
 
       onDeactivatePermission: function (event) {
+        if (!this.getOwnerComponent().getModel("permissions").getProperty("/canManageCatalogs")) return;
 
         const permission =
           event
@@ -2732,6 +2740,7 @@ sap.ui.define([
       // ======================================================
 
       onManageAccessProfiles: async function (event) {
+        if (!this.getOwnerComponent().getModel("permissions").getProperty("/canManageCatalogs")) return;
 
         const asset =
           event
@@ -3254,6 +3263,7 @@ sap.ui.define([
       // ======================================================
 
       onCreateAccessProfile: async function () {
+        if (!this.getOwnerComponent().getModel("permissions").getProperty("/canManageCatalogs")) return;
 
         if (!this._selectedAccessProfileAsset) {
 
@@ -3752,6 +3762,7 @@ sap.ui.define([
 
       onEditAccessProfile:
         async function (event) {
+        if (!this.getOwnerComponent().getModel("permissions").getProperty("/canManageCatalogs")) return;
 
           const profile =
             event
@@ -4245,6 +4256,7 @@ sap.ui.define([
 
       onActivateAccessProfile:
         function (event) {
+        if (!this.getOwnerComponent().getModel("permissions").getProperty("/canManageCatalogs")) return;
 
           const profile =
             event
@@ -4376,6 +4388,7 @@ sap.ui.define([
 
       onDeactivateAccessProfile:
         function (event) {
+        if (!this.getOwnerComponent().getModel("permissions").getProperty("/canManageCatalogs")) return;
 
           const profile =
             event
@@ -4506,6 +4519,7 @@ sap.ui.define([
       // ======================================================
 
       onActivateAsset: function (event) {
+        if (!this.getOwnerComponent().getModel("permissions").getProperty("/canManageCatalogs")) return;
 
         const asset =
           event
@@ -4634,6 +4648,7 @@ sap.ui.define([
       // ======================================================
 
       onDeactivateAsset: function (event) {
+        if (!this.getOwnerComponent().getModel("permissions").getProperty("/canManageCatalogs")) return;
 
         const asset =
           event

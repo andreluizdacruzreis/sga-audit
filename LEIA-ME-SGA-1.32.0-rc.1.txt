@@ -1,0 +1,36 @@
+SGA — 1.32.0-rc.1 — Gestão do ciclo de vida patrimonial (etapa 1)
+
+STATUS: CÓDIGO-FONTE PARA INTEGRAÇÃO E TESTES. NÃO É UM PACOTE DE DEPLOY VALIDADO.
+
+BASE: atualização incremental 1.31.0-rc.1 (necessita da solução completa que já está em execução).
+
+ENTREGA:
+- Domínio: estados Registered, Available, InUse, Maintenance, Retired, Disposed.
+- Regras de transição explícitas e justificativa obrigatória (20–2000 caracteres).
+- Histórico append-only e eventos AuditEvent.
+- Controle de concorrência por Revision e autorização NotebookModule + administrador para alterações.
+- Bloqueio de descarte com custódia em aberto ou reserva ativa.
+- Fotos permanecem opcionais; não há QR Code.
+- Não modifica automaticamente Notebook.Status, custódia, contratos ou inventário.
+
+ENDPOINTS:
+GET  /api/v1/notebooks/lifecycle/{assetId}
+POST /api/v1/notebooks/lifecycle/{assetId}/transitions
+BODY: { "revision": "00000000-0000-0000-0000-000000000000", "toStage":"Available", "reason":"Ativo conferido e disponibilizado ao estoque.", "evidenceReference":"CHAMADO-123" }
+Na primeira transição, revision deve ser GUID vazio. Depois, usar revision devolvida no GET.
+
+INTEGRAÇÃO (EM HOMOLOGAÇÃO):
+1. Faça backup e preserve a solução completa 1.31.0 em funcionamento.
+2. Aplique somente os arquivos backend/frontend de código deste ZIP em uma branch de desenvolvimento.
+3. Na solução COMPLETA, gere a migration EF Core correspondente às entidades novas
+   (ex.: dotnet ef migrations add AddAssetLifecycle --project backend/src/SGA.Infrastructure
+   --startup-project backend/src/SGA.Api --context SgaDbContext --output-dir Persistence/Migrations).
+4. Revise o SQL gerado e valide que não há mudanças indesejadas nas tabelas existentes.
+5. Rode migration em ambiente de homologação e teste as transições, auditoria,
+   conflitos de concorrência e as regras de descarte.
+6. Só depois de aprovação, publicar pelo fluxo controlado de mudanças.
+
+LACUNAS: não foi possível compilar/testar este pacote porque o ZIP recebido não inclui a
+solução inteira (Notebook, infraestrutura, arquivos csproj dos demais projetos etc.).
+A migration e a interface SAP UI5 da nova função ainda não fazem parte desta etapa.
+É necessária a base completa antes de uma versão homologável e publicável.

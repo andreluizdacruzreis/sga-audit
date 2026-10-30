@@ -1,13 +1,19 @@
 <mvc:View
     controllerName="brgaap.sga.controller.UserDetail"
     xmlns:mvc="sap.ui.core.mvc"
-    xmlns="sap.m">
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
 
     <Page
         title="Detalhes do usuário"
         showNavButton="true"
         navButtonPress=".onBack">
 
+        <headerContent>
+            <Button visible="{permissions>/canAdmin}" text="Módulos liberados" icon="sap-icon://shield" press=".onModules"/>
+            <Button visible="{permissions>/canNotebooks}" text="Histórico de equipamentos" icon="sap-icon://laptop" press=".onNotebooks"/>
+            <HBox visible="{permissions>/canManageCatalogs}"><Button text="Desligar usuário" icon="sap-icon://employee-rejections" type="Reject" press=".onOffboardUser" /></HBox>
+        </headerContent>
         <content>
 
             <VBox class="sapUiMediumMargin">
@@ -20,12 +26,19 @@
 
                     <statuses>
                         <ObjectStatus
-                            text="{/status}"
-                            state="Success"
+                            text="{= ${/status} === 'Suspended' ? 'Suspenso' : ${/status} }"
+                            state="{= ${/status} === 'Active' ? 'Success' : ${/status} === 'Suspended' ? 'Warning' : 'Information' }"
                         />
                     </statuses>
 
                 </ObjectHeader>
+
+                <Panel headerText="Conta de login no SGA" visible="{loginAccount>/visible}" class="sapUiSmallMarginTop">
+                    <Text text="{loginAccount>/statusText}" />
+                    <Toolbar><ToolbarSpacer/><Button text="Redefinir senha" icon="sap-icon://key" visible="{loginAccount>/canReset}" press=".onResetLogin"/><Button text="Criar conta de login" icon="sap-icon://key" type="Emphasized" visible="{loginAccount>/canCreate}" press=".onCreateLogin" /></Toolbar>
+                </Panel>
+
+
 
                 <Title
                     text="Sistemas, recursos e permissões efetivas"
@@ -40,6 +53,8 @@
                         <VBox
                             width="100%"
                             class="sgaAccessCard sapUiTinyMargin">
+
+                            <ObjectStatus text="{= ${isSuspended} ? 'Vínculo suspenso — sem permissões efetivas' : 'Vínculo ativo' }" state="{= ${isSuspended} ? 'Warning' : 'Success' }"/>
 
                             <HBox
                                 justifyContent="SpaceBetween"
@@ -59,13 +74,13 @@
                                         class="sapUiTinyMarginEnd"
                                     />
 
-                                    <Button
+                                    <HBox visible="{permissions>/canManageAccess}"><Button
                                         text="Revogar acesso"
                                         icon="sap-icon://delete"
                                         type="Reject"
                                         tooltip="Revogar este acesso do usuário"
                                         press=".onRevokeAccess"
-                                    />
+                                    /></HBox>
 
                                 </HBox>
 

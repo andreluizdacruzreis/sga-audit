@@ -1,0 +1,11 @@
+Extraia na raiz C:\projetos\SGA_Corporativo e substitua os arquivos. Este pacote pressupõe as etapas anteriores de revisão/exportação/filtros já aplicadas. Pare a API, compile com dotnet build SGA.slnx na pasta backend e inicie com dotnet run --project src/SGA.Api --urls "http://localhost:5080". Atualize o navegador com Ctrl+F5. Não precisa de migração.
+
+Entre como administrador e abra Usuários > Ana Liz > Detalhes. O cadastro deve estar Ativo. No painel Conta de login no SGA, clique Criar conta de login. Defina e confirme uma senha com pelo menos 12 caracteres, maiúscula, minúscula, número e símbolo. A API usa a política do ASP.NET Identity, armazena o hash e atribui somente SGA.User. Não existe escolha de role nem concessão de administrador nesta ação.
+
+A conta de login é vinculada ao UserAccount existente; não cria caixa de e-mail, identidade no Microsoft 365 ou conta no GLPI. A senha é da conta local do SGA. O endereço é o e-mail corporativo já cadastrado. Não envie a senha em prints ou mensagens de diagnóstico.
+
+Após criar, abra janela anônima e entre com o e-mail de Ana Liz e a senha definida. Ela pode abrir Revisão de Acessos e consultar suas campanhas. Atribua a ela uma campanha pendente para testar decisão e conclusão. Campanhas concluídas são consultáveis e exportáveis, mas não permitem novas decisões. Usuários com SGA.User não podem criar campanhas, executar revogações nem criar contas de login. O menu geral ainda pode mostrar links que não concedem essas operações: a API aplica as permissões.
+
+As novas rotas GET/POST /api/v1/users/{id}/login-account exigem SgaAdmin. A criação exige cadastro ativo, papel básico existente e ausência de outra conta para o cadastro/e-mail. Criação, atribuição de role e evento CREATE_LOGIN_ACCOUNT são gravados numa transação. Senha/hash não constam no evento ou resposta. Esta versão não implementa envio de convite, redefinição de senha nem troca obrigatória no primeiro acesso.
+
+Validação realizada: sintaxe JS, parsing XML e testes simulados de exibição restrita ao administrador e conta existente. Compile e teste a API no ambiente do projeto. A conta criada permanece no banco ao restaurar os arquivos anteriores; a reversão de código não apaga a identidade.

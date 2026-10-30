@@ -1,6 +1,6 @@
 namespace SGA.Domain.Enums;
 
-public enum UserStatus { PendingActivation = 1, Active = 2, Inactive = 3, OnLeave = 4 }
+public enum UserStatus { PendingActivation = 1, Active = 2, Inactive = 3, OnLeave = 4, Suspended = 5 }
 public enum EmploymentType { Employee = 1, Contractor = 2, ThirdParty = 3, Intern = 4 }
 public enum AssetKind { System = 1, Resource = 2 }
 public enum AssetOrigin { Internal = 1, ThirdParty = 2 }

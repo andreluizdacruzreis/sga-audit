@@ -1,0 +1,69 @@
+SGA — Sistema de Gestão e Auditoria
+1.7.0-rc.1 — Chamados por departamento
+Pacote incremental com arquivos completos. Aplicar sobre 1.6.0-rc.1.
+Etapa de teste LOCAL. Nenhum deploy nem atualização de banco são executados pelo pacote.
+
+INSTALAÇÃO — FAZER A MIGRATION ANTES DE ABRIR A APLICAÇÃO
+1. Pare API e frontend com Ctrl+C nas janelas correspondentes.
+2. Extraia este ZIP em C:\projetos\SGA_Corporativo substituindo os arquivos.
+3. Na pasta backend, compile:
+   cd C:\projetos\SGA_Corporativo\backend
+   dotnet build src/SGA.Api/SGA.Api.csproj
+4. Depois do build com êxito:
+   dotnet ef migrations add AddServiceTickets --project src/SGA.Infrastructure --startup-project src/SGA.Api --output-dir Persistence/Migrations
+5. Envie o arquivo gerado *_AddServiceTickets.cs para revisão ANTES de aplicar ao banco.
+   Esperado: nova coluna Tickets em sga.auth_module_access (boolean não nulo, false para os usuários existentes), tabelas sga.service_tickets, sga.ticket_participants, sga.ticket_entries, sga.ticket_attachments, índices, validações e FKs Restrict.
+   Nenhuma tabela antiga deve ser excluída. Este pacote não contém migrations nem snapshot.
+6. Depois da revisão, atualizar o banco LOCAL para as migrations pendentes. Se AddSoftwareCatalog ainda não estiver aplicada localmente, ela também será necessária. Não confundir a atualização já feita na Azure com a do banco local.
+7. Só depois da atualização do banco reinicie API/frontend e confira versão 1.7.0-rc.1 com Ctrl+F5.
+
+ACESSO E CONFIDENCIALIDADE
+- Meus chamados: serviço pessoal para usuários ativos autenticados que já concluíram a troca obrigatória de senha. Podem abrir chamados e consultar os próprios ou aqueles em que foram incluídos como observadores ativos.
+- Gestão de chamados: nova permissão independente Tickets, exibida como Gestão de Chamados em Módulos por usuário. Administrador geral tem acesso automaticamente; os demais precisam da liberação explícita.
+- Operador com Tickets: atende todos os chamados do departamento em que está cadastrado atualmente. Não administra chamados de outros departamentos apenas por possuir Tickets.
+- Administrador geral: gestão global.
+- Solicitante acompanha seu chamado, pode comentar/anexar enquanto não fechado e fechar um resolvido ou reabrir resolvido/fechado. Não altera prioridade, equipe, responsável ou participantes.
+- Observador de outra área: consulta somente o chamado explicitamente compartilhado, incluindo o conteúdo compartilhado anterior à inclusão. Não comenta, não anexa e não atua no atendimento. Não recebe outras permissões de módulo.
+- Notas e anexos internos são exclusivos da equipe autorizada do departamento responsável e administradores gerais. Não são retornados aos demais na API, inclusive por download direto.
+- A equipe inclui/retira observadores pelo e-mail corporativo exato, com justificativa. Até 100 observadores ativos. Retirada revoga a via de acesso da inclusão; se a pessoa é solicitante ou membro autorizado da equipe responsável, esse outro acesso continua válido.
+- A transferência muda o departamento responsável. Solicitante e observadores explícitos continuam acompanhando; equipe anterior perde o acesso do departamento. Operador de departamento deixa o atendente em branco ao transferir para outra área.
+- Mudança de departamento de um usuário altera sua visibilidade departamental nas próximas requisições. As regras são aplicadas no servidor.
+
+ATENDIMENTO E PRAZOS
+- Novo -> Em atendimento -> Pendente ou Resolvido -> Fechado.
+- Pendente pode voltar a Em atendimento ou ser Resolvido.
+- Resolvido ou Fechado pode ser reaberto para Em atendimento, com motivo.
+- Resolver exige responsável atribuído, ativo e do departamento de atendimento, com Tickets ou administrador geral.
+- Novo chamado começa Normal. Prazos nesta versão: Baixa 120h, Normal 72h, Alta 24h, Crítica 4h, corridas desde a abertura.
+- Mudar prioridade recalcula o prazo desde a abertura, com justificativa registrada. Pendente NÃO pausa o prazo. Reabrir NÃO reinicia o prazo.
+- Não há calendário de dias úteis nem política de SLA configurável por categoria nesta primeira versão. São metas iniciais explícitas, não uma promessa de atendimento contratual.
+- Cards e gráfico consideram todos os chamados acessíveis nos filtros, não apenas a página. Lista paginada: 50 por página.
+- Resolvidos no prazo = resoluções em até o prazo / resoluções atuais (inclui fechados com resolução). Chamados reabertos deixam de contar até serem resolvidos novamente. Sem resoluções, percentual aparece como traço.
+- Histórico de entradas sem edição/exclusão, com identificação do autor/data e marcação Interno/Compartilhado. Exibe as últimas 500 entradas visíveis; histórico completo permanece preservado.
+- Cadastro, comentários, notas, atribuições, prioridade, transferências, observadores, estados e anexos geram auditoria. Downloads também são auditados.
+
+ANEXOS
+- PDF até 100 páginas sem senha, PNG, JPG/JPEG, TXT, LOG e CSV, validados por conteúdo.
+- Até 10 MiB por arquivo, 20 arquivos e 100 MiB por chamado. Um arquivo por envio.
+- Arquivos privados no banco, hash SHA-256 e download autenticado. Não há URL pública. Não há exclusão de anexos nesta versão.
+- Anexo interno somente por operador da equipe. Solicitante anexa apenas conteúdo compartilhado. Arquivos enviados ficam com a visibilidade original.
+
+ROTEIRO LOCAL — ISOLAMENTO ENTRE ÁREAS
+1. Como administrador, libere Gestão de Chamados para Ana Liz (ou atendente escolhido), mantendo o departamento correto. Atualize a sessão para o menu aparecer.
+2. Como solicitante, entre em Meus chamados e abra um chamado para Infraestrutura.
+3. Como atendente da Infraestrutura, em Gestão de chamados, confira o chamado, atribua responsável e passe para Em atendimento.
+4. Entre com usuário do Financeiro sem participação: não deve consultar esse chamado nem por ID direto.
+5. Inclua esse usuário como observador por e-mail, justificando o compartilhamento.
+6. Como observador, abra Meus chamados: deve aparecer somente o chamado compartilhado. Não devem aparecer botões de atendimento ou comentário.
+7. Como atendente, registre comentário compartilhado, nota interna, anexo compartilhado e anexo interno. Observador/solicitante devem ver apenas os compartilhados; teste também URL direta do arquivo interno.
+8. Retire o observador; ele deve perder acesso, salvo outra via explícita prevista acima. Outro usuário do Financeiro não ganha acesso junto com ele.
+9. Faça uma transferência para Financeiro sem atendente. Confira perda de acesso da equipe anterior e acesso da equipe habilitada de destino; solicitante mantém a consulta.
+10. Volte com departamento adequado, atribua atendente, resolva com solução e confirme o fechamento como solicitante. Reabra e confira o prazo original e o histórico.
+11. Abra o mesmo chamado em duas sessões, altere em uma e tente salvar a outra: deve solicitar atualizar, sem sobrescrever.
+12. Confira cards, filtros, gráfico, anexos e Auditoria com eventos TICKET_* / entidade ServiceTicket.
+
+VALIDAÇÃO NESTA PREPARAÇÃO
+Build .NET sem erros/avisos; 31 verificações de regras, isolamento de consulta em provedor de memória, retirada de observador, transferência, notas/anexos internos, mapeamento de concorrência, tradução SQL PostgreSQL e autorização das 14 rotas. 1024 asserções de permissões da interface, sintaxe JS e XML/rotas verificados. Não foram executados testes integrados no PostgreSQL nem conferência visual no navegador do usuário; a transação/bloqueio deve ser validada localmente no roteiro acima.
+
+FORA DESTA PRIMEIRA VERSÃO
+Sem notificações por e-mail, ingestão de e-mail, integração/importação GLPI/Movidesk, pesquisa de satisfação ou SLA com calendário comercial. O módulo não depende do GLPI. Testes locais precedem a preparação do SQL e o deploy na Azure.

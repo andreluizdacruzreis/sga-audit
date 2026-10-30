@@ -1,0 +1,30 @@
+SGA — Sistema de Gestão e Auditoria | 1.1.0-rc.1
+Destino Azure: sga-audit (grupo de recursos sga)
+
+1. Pare a API e o frontend locais.
+2. Extraia este ZIP na raiz C:\projetos\SGA_Corporativo, substituindo os arquivos.
+   É um complemento do pacote SGA_Termos_Notebooks.zip já aplicado e testado.
+   Não substitui migrations, configurações de banco, secrets ou variáveis Azure.
+3. Compile em C:\projetos\SGA_Corporativo\backend: dotnet build
+4. Antes do deploy, gere o SQL dos documentos:
+   dotnet ef migrations script AddLoginModuleAccess AddNotebookDocuments --idempotent --project src/SGA.Infrastructure --startup-project src/SGA.Api --output .\artifacts\SGA-Azure-Termos.sql
+5. Revise e aplique o SQL no banco Azure configurado em sga-audit.
+   Se for o banco SGA-HOMOLOG existente, as migrations anteriores já foram aplicadas.
+   Se for um banco vazio, não use o SQL incremental: é necessário preparar o schema completo primeiro.
+6. Na raiz, gere o pacote:
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Publish-Azure.ps1 -AppName sga-audit -ResourceGroup sga
+7. Execute o comando az webapp deploy impresso ao final do script.
+   O script somente gera o pacote e imprime o comando; não efetua deploy automático.
+8. Confira:
+   https://sga-audit.azurewebsites.net/health
+   https://sga-audit.azurewebsites.net/version
+   https://sga-audit.azurewebsites.net/
+9. Pressione Ctrl+F5 no navegador. Login e início devem indicar 1.1.0-rc.1.
+10. Teste geração e anexação de termos, devolução e acesso com módulo de notebooks apenas.
+
+A data mostrada na interface é a geração do pacote, em Brasília.
+O JSON conserva generatedAt em UTC e buildId para identificar o pacote.
+Não representa o horário exato em que a Azure concluiu a implantação.
+
+Nenhuma nova migration é necessária para nome e versão. Apenas a migration
+AddNotebookDocuments, já validada localmente, precisa chegar ao banco Azure.

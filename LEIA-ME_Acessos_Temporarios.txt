@@ -1,0 +1,37 @@
+SGA — Acessos Temporários e renovação aprovada
+
+Extraia na raiz C:\projetos\SGA_Corporativo e substitua os 13 arquivos completos. Requer as etapas anteriores, incluindo desligamento e alertas de pendências. Pare a API e compile na pasta backend:
+
+dotnet build SGA.slnx
+
+Esta etapa precisa de migração. Depois de compilar, gere:
+
+dotnet ef migrations add AddTemporaryAccessRenewals --project src/SGA.Infrastructure --startup-project src/SGA.Api --output-dir Persistence/Migrations
+
+Revise o arquivo gerado: são esperadas somente duas colunas opcionais (RenewalOfUserAccessId uuid e RenewalPreviousEndDate date) em sga.access_requests, um índice no vínculo e uma chave estrangeira opcional para sga.user_accesses com restrição de exclusão. Não deve excluir dados/tabelas nem alterar campos antigos. Após conferir, aplique no banco de desenvolvimento:
+
+dotnet ef database update --project src/SGA.Infrastructure --startup-project src/SGA.Api
+
+Inicie a API:
+$env:ASPNETCORE_ENVIRONMENT = "Development"
+dotnet run --project src/SGA.Api --urls "http://localhost:5080"
+
+Atualize o navegador com Ctrl+F5; mantenha frontend em execução (npm start na pasta frontend, se necessário).
+
+Novo menu: Gestão de Acessos > Acessos Temporários. Lista somente vínculos com EndDate preenchido. Situações: Revogado quando IsActive=false; Expirado quando término anterior a hoje; Agendado quando ainda não começou; Expira em breve quando termina entre hoje e daqui a sete dias; Vigente para os demais válidos. O dia final é inclusivo, no horário de Brasília. Filtros de situação e busca por usuário/sistema/perfil podem ser combinados.
+
+Consulta: Administrador, Gestor de Acessos e Auditor veem os vínculos temporários de todos os usuários. Usuário básico vê os próprios vínculos. Renovação: administrador/gestor podem pedir para outros usuários; qualquer usuário autenticado ativo pode solicitar para o próprio vínculo. Auditor não solicita para outras pessoas. Encerramento: somente administrador/gestor.
+
+A renovação exige vínculo não revogado com prazo finito, usuário/sistema/perfil ativos, nova data maior que o término atual e não anterior a hoje, e justificativa de até 1000 caracteres. Vínculo expirado ainda marcado ativo pode ser renovado, mas permanece sem permissões efetivas até o provisionamento. Vínculos revogados não podem ser renovados: exigem nova solicitação de acesso.
+
+Solicitar renovação cria AccessRequest com PendingApproval. A data do vínculo NÃO muda nessa etapa. O responsável com AccessManager aprova e provisiona em Solicitações de Acesso; o item é identificado como Renovação de acesso temporário. No provisionamento são revalidadas as condições existentes, a identidade do vínculo e sua data anterior. Se estiverem corretas, o mesmo vínculo recebe o novo EndDate; não é criado outro vínculo. Se o vínculo tiver sido revogado ou alterado, a renovação é recusada. Uma solicitação por vez pode estar pendente/aprovada para cada vínculo. Uma renovação de vínculo cujo início ainda é futuro só pode ser provisionada ao atingir a data de início, conforme o fluxo existente.
+
+Encerrar vínculo: motivo obrigatório, revoga no SGA e cancela renovações ainda pendentes/aprovadas. O desligamento já implementado também cancela solicitações de renovação por serem AccessRequests. O prazo e histórico anteriores são mantidos.
+
+Permissões efetivas: o serviço passa a retornar IsAllowed=false para vínculos revogados, antes do início, após o fim, usuários inativos e permissões inativas. IsActive no vínculo não é alterado automaticamente pelo relógio; um expirado pode ficar marcado ativo no armazenamento, mas sem permissões efetivas. A data é calculada em cada consulta. Esta etapa não cria tarefa agendada nem remove acessos automaticamente em sistemas externos; o SGA não controla o mecanismo de autorização de Microsoft 365/GLPI/Azure sem integração específica.
+
+Eventos de auditoria: REQUEST_ACCESS_RENEWAL, PROVISION_ACCESS_RENEWAL, CLOSE_TEMPORARY_ACCESS e CANCEL_RENEWAL_ON_CLOSE. Aprovação/rejeição usam os eventos já existentes. O provisionamento da renovação registra data anterior/nova e ID da solicitação.
+
+Teste em desenvolvimento: crie e provisione um acesso com data de término finita em até sete dias. Confira na tela; solicite extensão do prazo com justificativa. Confirme que o prazo não mudou; como gestor/admin aprove e provisione e então confira a nova data no mesmo vínculo. Tente duplicar uma renovação ainda em andamento: deve recusar. Solicite outra renovação e encerre o vínculo: a solicitação deve ser cancelada e o vínculo revogado. Tente renovar o revogado: deve ser recusado. Entre como usuário básico para conferir que só vê seus vínculos e pode pedir renovação própria, mas não encerrar.
+
+Validação realizada: sintaxe JavaScript, parsing XML, rotas e testes simulados de filtros/busca/ações indisponíveis. O ambiente de preparação não tem SDK .NET: compile, gere/revise a migração e teste as consultas e regras de provisionamento no seu ambiente. Nenhuma operação Git foi executada.

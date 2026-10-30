@@ -1,0 +1,106 @@
+SGA — Sistema de Gestão e Auditoria
+Gestão de Backups — primeira entrega — versão 1.2.0-rc.1
+
+INSTALAÇÃO LOCAL
+1. Pare API e frontend.
+2. Extraia este ZIP em C:\projetos\SGA_Corporativo, substituindo os arquivos.
+   São arquivos completos. Migrations anteriores e configurações não são substituídas.
+3. No PowerShell:
+   cd C:\projetos\SGA_Corporativo\backend
+   dotnet build
+4. Gere a migration:
+   dotnet ef migrations add AddBackupManagement --project src/SGA.Infrastructure --startup-project src/SGA.Api --output-dir Persistence/Migrations
+5. Envie o arquivo *_AddBackupManagement.cs para revisão antes de aplicar.
+   Mudanças esperadas: quatro tabelas backup_targets, backup_routines,
+   backup_runs, backup_restore_tests e a coluna Backups em auth_module_access,
+   com seus índices, validações e vínculos. Permissões existentes são preservadas.
+6. Após revisão, aplique SOMENTE NO BANCO LOCAL:
+   dotnet ef database update --project src/SGA.Infrastructure --startup-project src/SGA.Api
+7. Reinicie API e frontend. Pressione Ctrl+F5 no navegador.
+
+PRIMEIRO TESTE
+- Entre como administrador geral e abra Gestão de Backups.
+- Cadastre um recurso de teste: código, banco/servidor/arquivos, produto, cliente,
+  ambiente, criticidade e escopo.
+- Confirme que aparece no card Sem rotina ativa.
+- Cadastre uma rotina para ele, com responsável ativo, política documentada,
+  agenda, horário de Brasília, tolerância, retenção planejada, RPO e RTO.
+- Use a agenda a partir de hoje ou de uma data passada para testar execuções.
+  Rotina com vigência futura ainda não tem ocorrência prevista para registrar.
+- Confirme que o recurso passa a ter uma rotina.
+- Registre uma execução real de teste: horário previsto, início, término,
+  resultado, tamanho em BYTES, ponto recuperável e referência do log/relatório.
+  Todos os horários devem ser até agora. Não trate dados fictícios como produção.
+- Para sucesso, informe data/hora do último dado recuperável e tamanho positivo.
+  Uma execução concluída pode continuar fora de RPO se seus dados forem antigos.
+- Registre um teste de restauração usando a execução bem-sucedida, com início,
+  término, resultado, critérios, referência da evidência e integridade conferida.
+- Confira o histórico, a política preservada, cards e gráfico em 14 dias.
+- Em registros de teste incorretos, use Invalidar com justificativa. O registro
+  fica preservado, mas sai dos indicadores. Uma nova versão correta pode ser
+  registrada com os mesmos horários após a invalidação da anterior.
+- Se uma execução for invalidada, os testes vinculados ficam preservados, mas
+  não contam como evidência válida de restauração no dashboard.
+- Registre uma falha/alerta com ação de acompanhamento e confira o gráfico.
+- Libere apenas Backups para uma conta de teste em Módulos por usuário.
+  Ela deve operar o módulo e não acessar Usuários, Notebooks ou Auditoria.
+
+COMO OS INDICADORES FUNCIONAM
+- Cobertura: recurso ativo com pelo menos uma rotina ativa cadastrada.
+  Não significa cópia existente ou restauração comprovada.
+- Atraso: última ocorrência prevista sem execução registrada após a tolerância.
+  Falha e alerta registrados têm estados próprios.
+- RPO: distância entre agora e o último ponto recuperável registrado como
+  sucesso, por rotina. Sem ponto demonstrado após uma ocorrência vencida gera
+  atenção. RPO não é calculado pelo horário de término do processo de backup.
+- Teste vencido: intervalo desde o último teste bem-sucedido e com integridade
+  conferida. Sem teste, conta desde o início da vigência. Invalidar a execução
+  de origem retira seus testes da evidência válida dos indicadores.
+- Falha / RTO: o último teste válido falhou ou excedeu a meta de duração.
+- RTO: comparação da duração do teste com a meta preservada no registro.
+  Isso não mede todo o tempo de recuperação de um incidente real.
+- Proteção em atenção: criptografia não declarada como habilitada, ausência de
+  isolamento/imutabilidade ou ausência de referência da evidência.
+  É um sinal de revisão; uma proteção padrão pode ter uma exceção documentada
+  na política. Não é uma conclusão automática de não conformidade ISO.
+- Gráfico e taxa: tentativas não invalidadas concluídas nos últimos 14 dias,
+  no escopo da pesquisa, incluindo rotinas inativas com histórico nesse período.
+  Sucesso / total de tentativas; sem registros, a taxa fica indisponível.
+- Exibição limitada a 1000 recursos e 2000 rotinas por pesquisa, com aviso para
+  refinar o filtro. Histórico mostra até 500 execuções e 500 testes mais recentes.
+
+AGENDA E PRESERVAÇÃO
+- Agenda em America/Sao_Paulo. Dia da semana: 0 domingo, 6 sábado.
+- Mensal/anual: quando o dia não existe no mês, usa o último dia desse mês.
+- As datas/hora dos formulários de registros usam o fuso do navegador, indicado
+  no próprio formulário, e são enviadas em UTC. Histórico e indicadores exibem Brasília.
+- A agenda fica imutável depois da primeira execução; para mudar, inative a
+  rotina e cadastre outra, preservando o histórico.
+- Alterações de política exigem justificativa e controle de revisão.
+- Política da execução e meta RTO do teste são preservadas em cada registro.
+- Sem exclusão de recursos, rotinas, execuções ou testes pela interface/API.
+  Retirada de escopo, inativação e invalidação ficam auditadas.
+
+ESCOPO DESTA ENTREGA
+- Controle manual de recursos, políticas, execuções e testes de restauração.
+- Referências de evidências: relatório, chamado, URI ou caminho do log. O módulo
+  não busca, anexa nem valida automaticamente o conteúdo dessas referências.
+- Não coleta senhas, chaves, tokens ou strings de conexão. Não informe segredos
+  nos campos de localização ou evidência.
+- Não executa jobs, não altera a infraestrutura e não apaga cópias por retenção.
+- Ainda não envia alertas por e-mail/Teams. As pendências aparecem no dashboard.
+- Ação de acompanhamento é obrigatória para falha/alerta; gestão de incidentes,
+  aprovação de exceções e encerramento de planos de ação serão evoluções.
+- Integrações com scripts Python/cron/Azure e anexos de evidências serão
+  entregas seguintes, sem declarar sucesso sem comprovação da fonte.
+- Módulo liberado permite todas as operações de negócio nele. Auditoria global
+  continua dependendo do módulo Auditoria ou administrador geral.
+
+VALIDAÇÕES DO PACOTE
+- Compilação .NET 10 sem erros nem avisos.
+- Testes de agendas, mudança de mês, ano bissexto, datas futuras e limites de RPO.
+- Invalidação, metadados EF, tradução das consultas para PostgreSQL e permissão
+  em todos os endpoints do módulo verificados sem conexão ao banco real.
+- Matriz de permissões e rotas dos quatro módulos verificada em 98 cenários.
+- JS/XML/manifesto conferidos. Teste integrado com seu PostgreSQL e navegador
+  será feito após a migration local, antes de qualquer publicação na Azure.

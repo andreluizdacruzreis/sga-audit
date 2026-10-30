@@ -1,0 +1,30 @@
+SGA — Sistema de Gestão e Auditoria
+1.29.0-rc.1 — Inventário de ativos e governança
+
+Atualização incremental sobre a base COMPLETA 1.28.0-rc.1.
+Extraia na raiz C:\projetos\SGA_Corporativo, substituindo os arquivos.
+Este arquivo ZIP contém FONTES, não é o ZIP de publicação da Azure.
+
+1. Faça cópia de segurança do banco de homologação.
+2. Aplique docs/SGA-1.29.0-rc.1-Migration.sql inteiro (banco já na 1.28).
+   Se faltam versões anteriores no banco, use Atualizacao-Acumulada.sql.
+   Não execute migrations add. Não edite __EFMigrationsHistory manualmente.
+   Migration: 20261025122827_AddAssetInventoryGovernance.
+3. Na raiz, gere a publicação:
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Publish-Azure.ps1 -Slot homolog
+   Execute o comando de deploy indicado pelo script com o ZIP de publicação.
+4. Confirme 1.29.0-rc.1 e valide Patrimônio → Inventário de Ativos.
+
+Leia docs/SGA-1.29.0-rc.1-Inventario-Ativos.md para escopo e roteiro.
+
+Validação: build da API e suíte nova sem erros/avisos; 35 verificações novas
+passaram, além de 15 asserções da lógica da interface. XML validado.
+Regressões: EquipmentChecks 30, OffboardingChecks 102, AdmissionChecks 53.
+Interface SAPUI5 compilada com sucesso.
+SQL delta e acumulado com sintaxe PostgreSQL verificada, UTF-8 sem BOM.
+Nenhuma alteração pendente entre modelo EF e migration.
+A execução real no PostgreSQL Azure, o fluxo completo e a validação visual
+permanecem para homologação. Nenhum deploy foi realizado nesta entrega.
+
+A classificação orienta a governança conforme políticas internas, sem
+certificar conformidade ISO/LGPD ou executar controles em outros sistemas.

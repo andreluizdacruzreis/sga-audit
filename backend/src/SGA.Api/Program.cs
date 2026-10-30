@@ -1,3 +1,4 @@
+using SGA.Api;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -7,12 +8,15 @@ using SGA.Application.Abstractions;
 using SGA.Application.Contracts;
 using SGA.Application.Services;
 using SGA.Api.Authentication;
+using SGA.Api.Auditing;
 using SGA.Domain.Entities;
+using SGA.Domain.Enums;
 using SGA.Infrastructure;
 using SGA.Infrastructure.Identity;
 using SGA.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
+NotebookTermPdf.ConfigureFonts();
 
 //
 // ======================================================
@@ -23,6 +27,11 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddInfrastructure(builder.Configuration);
 
 builder.Services.AddScoped<EffectivePermissionService>();
+builder.Services.AddSingleton<DatabaseBackupRuntime>();
+builder.Services.AddSingleton<DatabaseBackupCredentials>();
+builder.Services.AddHostedService<DatabaseBackupWorker>();
+builder.Services.AddSingleton<TicketSlaAlertRunner>();
+builder.Services.AddHostedService<TicketSlaAlertWorker>();
 
 builder.Services.AddOpenApi();
 
@@ -101,6 +110,7 @@ builder.Services
 
 builder.Services.AddScoped<JwtTokenService>();
 builder.Services.AddScoped<RefreshTokenService>();
+builder.Services.AddScoped<AuditService>();
 
 //
 // ======================================================
@@ -110,6 +120,14 @@ builder.Services.AddScoped<RefreshTokenService>();
 
 builder.Services.AddAuthorization(options =>
 {
+    options.AddPolicy("ProblemModule", p => p.RequireAssertion(c => c.User.IsInRole("SGA.Admin") || c.User.HasClaim("sga_module", "Problems")));
+    options.AddPolicy("ChangeModule", p => p.RequireAssertion(c => c.User.IsInRole("SGA.Admin") || c.User.HasClaim("sga_module", "Changes")));
+    options.AddPolicy("AccessModule", p => p.RequireAssertion(c => c.User.IsInRole("SGA.Admin") || c.User.HasClaim("sga_module", "Access")));
+    options.AddPolicy("TicketModule", p => p.RequireAssertion(c => c.User.IsInRole("SGA.Admin") || c.User.HasClaim("sga_module", "Tickets")));
+    options.AddPolicy("IncidentModule", p => p.RequireAssertion(c => c.User.IsInRole("SGA.Admin") || c.User.HasClaim("sga_module", "Incidents")));
+    options.AddPolicy("DocumentModule", p => p.RequireAssertion(c => c.User.IsInRole("SGA.Admin") || c.User.HasClaim("sga_module", "Documents")));
+    options.AddPolicy("BackupModule", p => p.RequireAssertion(c => c.User.IsInRole("SGA.Admin") || c.User.HasClaim("sga_module", "Backups")));
+    options.AddPolicy("NotebookModule", p => p.RequireAssertion(c => c.User.IsInRole("SGA.Admin") || c.User.HasClaim("sga_module", "Notebooks")));
     options.AddPolicy(
         "SgaAdmin",
         policy =>
@@ -167,6 +185,45 @@ builder.Services.AddCors(options =>
 //
 
 var app = builder.Build();
+app.MapAccessReviews();
+app.MapUserLogins();
+app.MapAuditTrail();
+app.MapPasswordLifecycle();
+app.MapOffboarding();
+app.MapTemporaryAccesses();
+app.MapNotebooks();
+app.MapAssetMaintenance();
+app.MapAssetInventory();
+app.MapAssetLifecycle();
+app.MapNotebookDocuments();
+app.MapReleaseInfo();
+app.MapBackups();
+app.MapDatabaseBackups();
+app.MapBackupEvidence();
+app.MapGovernanceDocuments();
+app.MapDocumentAcknowledgements();
+app.MapDocumentScienceDashboard();
+app.MapSoftwareCatalog();
+app.MapTickets();
+app.MapTicketHr();
+app.MapTicketAccess();
+app.MapAdmissionChecklists();
+app.MapEquipmentRecoveries();
+app.MapChanges();
+app.MapChangeDossiers();
+app.MapProblems();
+app.MapWorkCenter();
+app.MapComplianceDashboard();
+app.MapControlMatrix();
+app.MapKnowledge();
+app.MapTicketCategories();
+app.MapTicketSlas();
+app.MapTicketCalendars();
+app.MapTicketSlaAlerts();
+app.MapCompanyApplications();
+app.MapIncidents();
+app.MapIncidentEvidence();
+app.MapModuleAccess();
 
 //
 // ======================================================
@@ -176,9 +233,19 @@ var app = builder.Build();
 
 app.UseHttpsRedirection();
 
+// Interface SAP UI5 publicada em wwwroot; as rotas usam fragmentos (#).
+app.UseDefaultFiles();
+app.UseStaticFiles(new StaticFileOptions { OnPrepareResponse = ctx => {
+    // Revalide os arquivos da aplicação a cada navegação para evitar telas antigas após deploy.
+    if (!ctx.Context.Request.Path.StartsWithSegments("/resources"))
+        ctx.Context.Response.Headers.CacheControl = "no-cache";
+} });
+
 app.UseCors();
 
 app.UseAuthentication();
+app.UsePasswordLifecycle();
+app.UseModuleAccess();
 
 app.UseAuthorization();
 
@@ -219,6 +286,7 @@ auth.MapPost(
         SgaDbContext db,
         JwtTokenService tokenService,
         RefreshTokenService refreshTokenService,
+        AuditService auditService,
         HttpContext http,
         CancellationToken ct
     ) =>
@@ -247,6 +315,17 @@ auth.MapPost(
 
         if (identityUser is null)
         {
+            await auditService.RecordAsync(
+                http: http,
+                actor: email,
+                action: "LOGIN_FAILED",
+                entityType: "Authentication",
+                entityId: email,
+                result: "FAILURE",
+                description: "Tentativa de login com credenciais inválidas.",
+                cancellationToken: ct
+            );
+
             return Results.Unauthorized();
         }
 
@@ -259,6 +338,17 @@ auth.MapPost(
 
         if (signInResult.IsLockedOut)
         {
+            await auditService.RecordAsync(
+                http: http,
+                actor: email,
+                action: "ACCOUNT_LOCKED",
+                entityType: "Authentication",
+                entityId: identityUser.UserAccountId.ToString(),
+                result: "FAILURE",
+                description: "Conta temporariamente bloqueada após tentativas inválidas de login.",
+                cancellationToken: ct
+            );
+
             return Results.Json(
                 new
                 {
@@ -271,6 +361,17 @@ auth.MapPost(
 
         if (!signInResult.Succeeded)
         {
+            await auditService.RecordAsync(
+                http: http,
+                actor: email,
+                action: "LOGIN_FAILED",
+                entityType: "Authentication",
+                entityId: identityUser.UserAccountId.ToString(),
+                result: "FAILURE",
+                description: "Tentativa de login com credenciais inválidas.",
+                cancellationToken: ct
+            );
+
             return Results.Unauthorized();
         }
 
@@ -336,6 +437,17 @@ auth.MapPost(
             }
         );
 
+        await auditService.RecordAsync(
+            http: http,
+            actor: userAccount.CorporateEmail,
+            action: "LOGIN_SUCCESS",
+            entityType: "Authentication",
+            entityId: userAccount.Id.ToString(),
+            result: "SUCCESS",
+            description: "Login realizado com sucesso.",
+            cancellationToken: ct
+        );
+
         return Results.Ok(
             new LoginResponse(
                 issuedToken.AccessToken,
@@ -344,7 +456,8 @@ auth.MapPost(
                     userAccount.Id,
                     userAccount.FullName,
                     userAccount.CorporateEmail,
-                    roles.ToArray()
+                    roles.ToArray(),
+                    identityUser.MustChangePassword
                 )
             )
         );
@@ -366,6 +479,7 @@ auth.MapPost(
         SgaDbContext db,
         JwtTokenService tokenService,
         RefreshTokenService refreshTokenService,
+        AuditService auditService,
         CancellationToken ct
     ) =>
     {
@@ -378,6 +492,17 @@ auth.MapPost(
             string.IsNullOrWhiteSpace(refreshToken)
         )
         {
+            await auditService.RecordAsync(
+                http: http,
+                actor: "anonymous",
+                action: "REFRESH_TOKEN_FAILED",
+                entityType: "Authentication",
+                entityId: "refresh-token",
+                result: "FAILURE",
+                description: "Tentativa de renovação de sessão sem refresh token válido.",
+                cancellationToken: ct
+            );
+
             return Results.Unauthorized();
         }
 
@@ -393,6 +518,17 @@ auth.MapPost(
             !storedRefreshToken.IsActive
         )
         {
+            await auditService.RecordAsync(
+                http: http,
+                actor: "anonymous",
+                action: "REFRESH_TOKEN_FAILED",
+                entityType: "Authentication",
+                entityId: "refresh-token",
+                result: "FAILURE",
+                description: "Tentativa de renovação de sessão com refresh token inválido, expirado ou revogado.",
+                cancellationToken: ct
+            );
+
             http.Response.Cookies.Delete(
                 "sga.refreshToken",
                 new CookieOptions
@@ -414,6 +550,17 @@ auth.MapPost(
             storedRefreshToken.Revoke();
 
             await db.SaveChangesAsync(ct);
+
+            await auditService.RecordAsync(
+                http: http,
+                actor: "unknown",
+                action: "REFRESH_TOKEN_FAILED",
+                entityType: "Authentication",
+                entityId: storedRefreshToken.UserId.ToString(),
+                result: "FAILURE",
+                description: "Tentativa de renovação de sessão para identidade inexistente.",
+                cancellationToken: ct
+            );
 
             http.Response.Cookies.Delete(
                 "sga.refreshToken",
@@ -445,6 +592,17 @@ auth.MapPost(
             storedRefreshToken.Revoke();
 
             await db.SaveChangesAsync(ct);
+
+            await auditService.RecordAsync(
+                http: http,
+                actor: identityUser.Email ?? identityUser.Id.ToString(),
+                action: "REFRESH_TOKEN_FAILED",
+                entityType: "Authentication",
+                entityId: identityUser.UserAccountId.ToString(),
+                result: "FAILURE",
+                description: "Tentativa de renovação de sessão para usuário inexistente ou inativo.",
+                cancellationToken: ct
+            );
 
             http.Response.Cookies.Delete(
                 "sga.refreshToken",
@@ -491,6 +649,17 @@ auth.MapPost(
             }
         );
 
+        await auditService.RecordAsync(
+            http: http,
+            actor: userAccount.CorporateEmail,
+            action: "REFRESH_TOKEN",
+            entityType: "Authentication",
+            entityId: userAccount.Id.ToString(),
+            result: "SUCCESS",
+            description: "Sessão renovada com sucesso por refresh token.",
+            cancellationToken: ct
+        );
+
         return Results.Ok(
             new LoginResponse(
                 issuedAccessToken.AccessToken,
@@ -499,7 +668,8 @@ auth.MapPost(
                     userAccount.Id,
                     userAccount.FullName,
                     userAccount.CorporateEmail,
-                    roles.ToArray()
+                    roles.ToArray(),
+                    identityUser.MustChangePassword
                 )
             )
         );
@@ -517,8 +687,10 @@ auth.MapPost(
     "/logout",
     async (
         HttpContext http,
+        UserManager<SgaIdentityUser> userManager,
         SgaDbContext db,
         RefreshTokenService refreshTokenService,
+        AuditService auditService,
         CancellationToken ct
     ) =>
     {
@@ -543,9 +715,29 @@ auth.MapPost(
                 storedRefreshToken.IsActive
             )
             {
+                var identityUser =
+                    await userManager.FindByIdAsync(
+                        storedRefreshToken.UserId.ToString()
+                    );
+
                 storedRefreshToken.Revoke();
 
                 await db.SaveChangesAsync(ct);
+
+                await auditService.RecordAsync(
+                    http: http,
+                    actor:
+                        identityUser?.Email
+                        ?? storedRefreshToken.UserId.ToString(),
+                    action: "LOGOUT",
+                    entityType: "Authentication",
+                    entityId:
+                        identityUser?.UserAccountId.ToString()
+                        ?? storedRefreshToken.UserId.ToString(),
+                    result: "SUCCESS",
+                    description: "Logout realizado com sucesso.",
+                    cancellationToken: ct
+                );
             }
         }
 
@@ -621,7 +813,8 @@ auth.MapGet(
                 userAccount.Id,
                 userAccount.FullName,
                 userAccount.CorporateEmail,
-                roles
+                roles,
+                http.User.FindFirst("must_change_password")?.Value == "true"
             )
         );
     }
@@ -637,6 +830,195 @@ auth.MapGet(
 var api =
     app.MapGroup("/api/v1")
        .RequireAuthorization();
+
+//
+// ======================================================
+// DASHBOARD - VISÃO GERAL DA PLATAFORMA
+// ======================================================
+//
+
+api.MapGet(
+    "/dashboard/overview",
+    async (
+        ISgaDbContext db,
+        CancellationToken ct
+    ) =>
+    {
+        var now =
+            DateTimeOffset.UtcNow;
+
+        var today =
+            DateOnly.FromDateTime(
+                DateTime.UtcNow
+            );
+
+        var dueSoonDate =
+            today.AddDays(30);
+
+        var usersTotal =
+            await db.UserAccounts
+                .AsNoTracking()
+                .CountAsync(ct);
+
+        var usersActive =
+            await db.UserAccounts
+                .AsNoTracking()
+                .CountAsync(
+                    x =>
+                        x.Status ==
+                        UserStatus.Active,
+                    ct
+                );
+
+        var usersInactive =
+            await db.UserAccounts
+                .AsNoTracking()
+                .CountAsync(
+                    x =>
+                        x.Status ==
+                        UserStatus.Inactive,
+                    ct
+                );
+
+        var requestsPending =
+            await db.AccessRequests
+                .AsNoTracking()
+                .CountAsync(
+                    x =>
+                        x.Status ==
+                        AccessRequestStatus.PendingApproval,
+                    ct
+                );
+
+        var requestsApproved =
+            await db.AccessRequests
+                .AsNoTracking()
+                .CountAsync(
+                    x =>
+                        x.Status ==
+                        AccessRequestStatus.Approved,
+                    ct
+                );
+
+        var requestsRejected =
+            await db.AccessRequests
+                .AsNoTracking()
+                .CountAsync(
+                    x =>
+                        x.Status ==
+                        AccessRequestStatus.Rejected,
+                    ct
+                );
+
+        var activeAccesses =
+            await db.UserAccesses
+                .AsNoTracking()
+                .CountAsync(
+                    x =>
+                        x.IsActive,
+                    ct
+                );
+
+        var privilegedAccesses =
+            await (
+                from userAccess
+                    in db.UserAccesses.AsNoTracking()
+
+                join profile
+                    in db.AccessProfiles.AsNoTracking()
+                    on userAccess.ProfileId
+                    equals profile.Id
+
+                where
+                    userAccess.IsActive
+                    &&
+                    profile.Kind ==
+                    AccessProfileKind.Privileged
+
+                select userAccess.Id
+            )
+            .CountAsync(ct);
+
+        var reviewsOverdue =
+            await db.AccessReviews
+                .AsNoTracking()
+                .CountAsync(
+                    x =>
+                        x.CompletedAt == null
+                        &&
+                        x.DueDate < today,
+                    ct
+                );
+
+        var reviewsDueSoon =
+            await db.AccessReviews
+                .AsNoTracking()
+                .CountAsync(
+                    x =>
+                        x.CompletedAt == null
+                        &&
+                        x.DueDate >= today
+                        &&
+                        x.DueDate <= dueSoonDate,
+                    ct
+                );
+
+        return Results.Ok(
+            new
+            {
+                GeneratedAt =
+                    now,
+
+                Users =
+                    new
+                    {
+                        Total =
+                            usersTotal,
+
+                        Active =
+                            usersActive,
+
+                        Inactive =
+                            usersInactive
+                    },
+
+                AccessRequests =
+                    new
+                    {
+                        Pending =
+                            requestsPending,
+
+                        Approved =
+                            requestsApproved,
+
+                        Rejected =
+                            requestsRejected
+                    },
+
+                Accesses =
+                    new
+                    {
+                        Active =
+                            activeAccesses,
+
+                        Privileged =
+                            privilegedAccesses
+                    },
+
+                Reviews =
+                    new
+                    {
+                        Overdue =
+                            reviewsOverdue,
+
+                        DueSoon =
+                            reviewsDueSoon
+                    }
+
+            }
+        );
+    }
+);
 
 //
 // ======================================================
@@ -834,7 +1216,7 @@ api.MapPost(
         );
     }
 )
-.RequireAuthorization("SgaAdmin");
+.RequireAuthorization("AccessModule");
 
 //
 // ======================================================
@@ -1018,7 +1400,7 @@ api.MapPut(
         );
     }
 )
-.RequireAuthorization("SgaAdmin");
+.RequireAuthorization("AccessModule");
 
 //
 // ======================================================
@@ -1030,13 +1412,14 @@ api.MapPatch(
     "/users/{id:guid}/activate",
     async (
         Guid id,
-        ISgaDbContext db,
+        SgaDbContext db,
         HttpContext http,
         CancellationToken ct
     ) =>
     {
+        await using var statusTx = await db.Database.BeginTransactionAsync(ct);
         var user =
-            await db.UserAccounts.SingleOrDefaultAsync(
+            await db.UserAccounts.FromSqlInterpolated($"SELECT * FROM sga.users WHERE \"Id\"={id} FOR UPDATE").SingleOrDefaultAsync(
                 x => x.Id == id,
                 ct
             );
@@ -1051,6 +1434,10 @@ api.MapPatch(
                 }
             );
         }
+
+        if(user.Status==UserStatus.PendingActivation)return Results.Conflict(new{message="A ativação inicial exige chamado de liberação aprovado pelo coordenador e provisionado pela Infraestrutura."});
+        if(await db.TicketAccessPlans.AnyAsync(p=>p.EmployeeId==id&&(p.State=="PendingApproval"||p.State=="Approved"),ct))return Results.Conflict(new{message="Conclua a admissão pelo chamado, com aprovação do coordenador e provisionamento."});
+        if(user.Status == UserStatus.Suspended)return Results.Conflict(new{message="Use Retomar após afastamento para conferir e retomar apenas vínculos elegíveis."});
 
         var actor =
             http.User.Identity?.Name
@@ -1087,6 +1474,7 @@ api.MapPatch(
         );
 
         await db.SaveChangesAsync(ct);
+        await statusTx.CommitAsync(ct);
 
         return Results.Ok(
             new
@@ -1099,7 +1487,7 @@ api.MapPatch(
         );
     }
 )
-.RequireAuthorization("SgaAdmin");
+.RequireAuthorization("AccessModule");
 
 //
 // ======================================================
@@ -1111,13 +1499,14 @@ api.MapPatch(
     "/users/{id:guid}/deactivate",
     async (
         Guid id,
-        ISgaDbContext db,
+        SgaDbContext db,
         HttpContext http,
         CancellationToken ct
     ) =>
     {
+        await using var statusTx = await db.Database.BeginTransactionAsync(ct);
         var user =
-            await db.UserAccounts.SingleOrDefaultAsync(
+            await db.UserAccounts.FromSqlInterpolated($"SELECT * FROM sga.users WHERE \"Id\"={id} FOR UPDATE").SingleOrDefaultAsync(
                 x => x.Id == id,
                 ct
             );
@@ -1168,6 +1557,7 @@ api.MapPatch(
         );
 
         await db.SaveChangesAsync(ct);
+        await statusTx.CommitAsync(ct);
 
         return Results.Ok(
             new
@@ -1180,7 +1570,7 @@ api.MapPatch(
         );
     }
 )
-.RequireAuthorization("SgaAdmin");
+.RequireAuthorization("AccessModule");
 
 //
 // ======================================================
@@ -1203,7 +1593,7 @@ api.MapGet(
                 .Where(
                     x =>
                         x.UserId == id &&
-                        x.IsActive
+                        (x.IsActive || x.IsSuspended)
                 )
                 .ToListAsync(ct);
 
@@ -1242,6 +1632,8 @@ api.MapGet(
                 new
                 {
                     access.Id,
+                    access.IsActive,
+                    access.IsSuspended,
 
                     Asset =
                         asset.Name,
@@ -1381,7 +1773,7 @@ api.MapPost(
         );
     }
 )
-.RequireAuthorization("SgaAdmin");
+.RequireAuthorization("AccessModule");
 
 //
 // ======================================================
@@ -1533,7 +1925,7 @@ api.MapPut(
         );
     }
 )
-.RequireAuthorization("SgaAdmin");
+.RequireAuthorization("AccessModule");
 
 //
 // ======================================================
@@ -1699,7 +2091,7 @@ api.MapPost(
         );
     }
 )
-.RequireAuthorization("SgaAdmin");
+.RequireAuthorization("AccessModule");
 
 //
 // ======================================================
@@ -1920,7 +2312,7 @@ api.MapPut(
         );
     }
 )
-.RequireAuthorization("SgaAdmin");
+.RequireAuthorization("AccessModule");
 
 //
 // ======================================================
@@ -2150,7 +2542,7 @@ api.MapPost(
         );
     }
 )
-.RequireAuthorization("SgaAdmin");
+.RequireAuthorization("AccessModule");
 
 //
 // ======================================================
@@ -2429,7 +2821,7 @@ api.MapPut(
         );
     }
 )
-.RequireAuthorization("SgaAdmin");
+.RequireAuthorization("AccessModule");
 
 //
 // ======================================================
@@ -2515,7 +2907,7 @@ api.MapPatch(
         );
     }
 )
-.RequireAuthorization("SgaAdmin");
+.RequireAuthorization("AccessModule");
 
 //
 // ======================================================
@@ -2620,7 +3012,7 @@ api.MapPatch(
         );
     }
 )
-.RequireAuthorization("SgaAdmin");
+.RequireAuthorization("AccessModule");
 
 //
 // ======================================================
@@ -2899,7 +3291,7 @@ api.MapPost(
         );
     }
 )
-.RequireAuthorization("SgaAdmin");
+.RequireAuthorization("AccessModule");
 
 //
 // ======================================================
@@ -3106,7 +3498,7 @@ api.MapPut(
         );
     }
 )
-.RequireAuthorization("SgaAdmin");
+.RequireAuthorization("AccessModule");
 
 //
 // ======================================================
@@ -3214,7 +3606,7 @@ api.MapPatch(
         );
     }
 )
-.RequireAuthorization("SgaAdmin");
+.RequireAuthorization("AccessModule");
 
 //
 // ======================================================
@@ -3337,7 +3729,7 @@ api.MapPatch(
         );
     }
 )
-.RequireAuthorization("SgaAdmin");
+.RequireAuthorization("AccessModule");
 
 //
 // ======================================================
@@ -3805,7 +4197,7 @@ api.MapPost(
         );
     }
 )
-.RequireAuthorization("SgaAdmin");
+.RequireAuthorization("AccessModule");
 
 //
 // ======================================================
@@ -4169,7 +4561,7 @@ api.MapPut(
         );
     }
 )
-.RequireAuthorization("SgaAdmin");
+.RequireAuthorization("AccessModule");
 
 //
 // ======================================================
@@ -4328,7 +4720,7 @@ api.MapPatch(
         );
     }
 )
-.RequireAuthorization("SgaAdmin");
+.RequireAuthorization("AccessModule");
 
 //
 // ======================================================
@@ -4434,7 +4826,7 @@ api.MapPatch(
         );
     }
 )
-.RequireAuthorization("SgaAdmin");
+.RequireAuthorization("AccessModule");
 
 //
 // ======================================================
@@ -4451,7 +4843,8 @@ api.MapPatch(
 api.MapGet(
     "/access-requests",
     async (
-        ISgaDbContext db,
+        SgaDbContext db,
+        HttpContext http,
         CancellationToken ct
     ) =>
     {
@@ -4501,7 +4894,8 @@ api.MapGet(
                     {
                         x.Id,
                         x.FullName,
-                        x.CorporateEmail
+                        x.CorporateEmail,
+                        x.DepartmentId
                     }
                 )
                 .ToListAsync(ct);
@@ -4560,6 +4954,9 @@ api.MapGet(
                 )
                 .ToListAsync(ct);
 
+        var viewerId=Guid.TryParse(http.User.FindFirst("user_account_id")?.Value,out var accountId)?accountId:Guid.Empty;
+        var coordinatorDepartments=await db.Departments.AsNoTracking().Where(d=>d.IsActive&&d.ManagerUserId==viewerId).Select(d=>d.Id).ToListAsync(ct);
+        var linkedRequests=await (from item in db.TicketAccessItems.AsNoTracking() join plan in db.TicketAccessPlans.AsNoTracking() on item.PlanId equals plan.Id select new{item.AccessRequestId,plan.TicketId}).ToDictionaryAsync(x=>x.AccessRequestId,x=>x.TicketId,ct);
         var result =
             requests
                 .Select(
@@ -4596,6 +4993,8 @@ api.MapGet(
                         return new
                         {
                             request.Id,
+                            TicketId=linkedRequests.TryGetValue(request.Id,out var linkedTicket)?(Guid?)linkedTicket:null,
+                            CanApprove=targetUser!=null&&coordinatorDepartments.Contains(targetUser.DepartmentId)&&!linkedRequests.ContainsKey(request.Id),
 
                             request.RequesterUserId,
 
@@ -4632,6 +5031,8 @@ api.MapGet(
                             request.Scope,
                             request.Environment,
                             request.Justification,
+                            request.RenewalOfUserAccessId,
+                            request.RenewalPreviousEndDate,
                             request.StartDate,
                             request.EndDate,
 
@@ -4656,7 +5057,7 @@ api.MapPost(
     "/access-requests",
     async (
         CreateAccessRequest input,
-        ISgaDbContext db,
+        SgaDbContext db,
         HttpContext http,
         CancellationToken ct
     ) =>
@@ -4673,6 +5074,12 @@ api.MapPost(
                 input.StartDate,
                 input.EndDate
             );
+
+        await using var createRequestTransaction = await db.Database.BeginTransactionAsync(ct);
+        var requestTarget = await db.UserAccounts.FromSqlInterpolated($"SELECT * FROM sga.users WHERE \"Id\" = {request.TargetUserId} FOR UPDATE")
+            .SingleOrDefaultAsync(ct);
+        if (requestTarget == null || requestTarget.Status != SGA.Domain.Enums.UserStatus.Active)
+            return Results.Conflict(new { message = "O usuário que receberá o acesso precisa estar ativo." });
 
         db.AccessRequests.Add(
             request
@@ -4698,6 +5105,7 @@ api.MapPost(
         );
 
         await db.SaveChangesAsync(ct);
+        await createRequestTransaction.CommitAsync(ct);
 
         return Results.Created(
             $"/api/v1/access-requests/{request.Id}",
@@ -4725,11 +5133,13 @@ api.MapPost(
     async (
         Guid id,
         AccessRequestDecisionRequest input,
-        ISgaDbContext db,
+        SgaDbContext db,
         HttpContext http,
         CancellationToken ct
     ) =>
     {
+        await using var requestTransaction = await db.Database.BeginTransactionAsync(ct);
+        if(await db.TicketAccessItems.AnyAsync(x=>x.AccessRequestId==id,ct))return Results.Conflict(new{message="Esta solicitação pertence a um chamado de liberação. Utilize a aprovação e o provisionamento no chamado."});
         var request =
             await db.AccessRequests
                 .SingleOrDefaultAsync(
@@ -4748,6 +5158,10 @@ api.MapPost(
                 }
             );
         }
+
+        await db.UserAccounts.FromSqlInterpolated($"SELECT * FROM sga.users WHERE \"Id\" = {request.TargetUserId} FOR UPDATE")
+            .SingleOrDefaultAsync(ct);
+        await db.Entry(request).ReloadAsync(ct);
 
         if (
             request.Status !=
@@ -4808,6 +5222,10 @@ api.MapPost(
             );
         }
 
+        var approvalTarget=await db.UserAccounts.AsNoTracking().SingleAsync(x=>x.Id==request.TargetUserId,ct);
+        var approvalDepartment=await db.Departments.FromSqlInterpolated($"SELECT * FROM sga.departments WHERE \"Id\"={approvalTarget.DepartmentId} FOR UPDATE").SingleAsync(ct);
+        if(!approvalDepartment.IsActive||approvalDepartment.ManagerUserId!=approver.Id)return Results.Forbid();
+
         var previousStatus =
             request.Status.ToString();
 
@@ -4823,6 +5241,7 @@ api.MapPost(
             actor
         );
 
+        try { await TicketAccessEndpoints.LicenseLock(db,ct); await TicketAccessEndpoints.EnsureCapacity(db,request.AssetId,request.TargetUserId,ct); } catch(ArgumentException e) { return Results.Conflict(new{message=e.Message}); }
         request.MarkApproved(
             actor
         );
@@ -4872,6 +5291,7 @@ api.MapPost(
         );
 
         await db.SaveChangesAsync(ct);
+        await requestTransaction.CommitAsync(ct);
 
         return Results.Ok(
             new
@@ -4909,7 +5329,7 @@ api.MapPost(
     async (
         Guid id,
         AccessRequestDecisionRequest input,
-        ISgaDbContext db,
+        SgaDbContext db,
         HttpContext http,
         CancellationToken ct
     ) =>
@@ -4929,6 +5349,8 @@ api.MapPost(
             );
         }
 
+        await using var requestTransaction = await db.Database.BeginTransactionAsync(ct);
+        if(await db.TicketAccessItems.AnyAsync(x=>x.AccessRequestId==id,ct))return Results.Conflict(new{message="Esta solicitação pertence a um chamado de liberação. Utilize a aprovação e o provisionamento no chamado."});
         var request =
             await db.AccessRequests
                 .SingleOrDefaultAsync(
@@ -4947,6 +5369,10 @@ api.MapPost(
                 }
             );
         }
+
+        await db.UserAccounts.FromSqlInterpolated($"SELECT * FROM sga.users WHERE \"Id\" = {request.TargetUserId} FOR UPDATE")
+            .SingleOrDefaultAsync(ct);
+        await db.Entry(request).ReloadAsync(ct);
 
         if (
             request.Status !=
@@ -5071,6 +5497,7 @@ api.MapPost(
         );
 
         await db.SaveChangesAsync(ct);
+        await requestTransaction.CommitAsync(ct);
 
         return Results.Ok(
             new
@@ -5108,11 +5535,13 @@ api.MapPost(
     "/access-requests/{id:guid}/provision",
     async (
         Guid id,
-        ISgaDbContext db,
+        SgaDbContext db,
         HttpContext http,
         CancellationToken ct
     ) =>
     {
+        await using var provisionTransaction = await db.Database.BeginTransactionAsync(ct);
+        if(await db.TicketAccessItems.AnyAsync(x=>x.AccessRequestId==id,ct))return Results.Conflict(new{message="Esta solicitação pertence a um chamado de liberação. Utilize a aprovação e o provisionamento no chamado."});
         var request =
             await db.AccessRequests
                 .SingleOrDefaultAsync(
@@ -5148,13 +5577,17 @@ api.MapPost(
 
         var targetUser =
             await db.UserAccounts
-                .AsNoTracking()
+                .FromSqlInterpolated($"SELECT * FROM sga.users WHERE \"Id\" = {request.TargetUserId} FOR UPDATE")
                 .SingleOrDefaultAsync(
                     x =>
                         x.Id ==
                         request.TargetUserId,
                     ct
                 );
+
+        await db.Entry(request).ReloadAsync(ct);
+        if (request.Status != SGA.Domain.Enums.AccessRequestStatus.Approved)
+            return Results.Conflict(new { message = "A solicitação foi alterada. Atualize a tela." });
 
         if (targetUser is null)
         {
@@ -5316,7 +5749,7 @@ api.MapPost(
 
         var today =
             DateOnly.FromDateTime(
-                DateTime.UtcNow
+                DateTime.UtcNow.AddHours(-3)
             );
 
         if (
@@ -5347,6 +5780,13 @@ api.MapPost(
                         "A solicitação já ultrapassou a data de término do acesso."
                 }
             );
+        }
+
+        if (request.RenewalOfUserAccessId.HasValue)
+        {
+            var renewalResult = await TemporaryAccessEndpoints.ProvisionRenewal(request, db, http, ct);
+            if (renewalResult.Success) await provisionTransaction.CommitAsync(ct);
+            return renewalResult.Result;
         }
 
         var duplicateAccessExists =
@@ -5391,6 +5831,7 @@ api.MapPost(
         var previousStatus =
             request.Status.ToString();
 
+        try { await TicketAccessEndpoints.LicenseLock(db,ct); await TicketAccessEndpoints.EnsureCapacity(db,request.AssetId,request.TargetUserId,ct); } catch(ArgumentException e) { return Results.Conflict(new{message=e.Message}); }
         var userAccess =
             new UserAccess(
                 request.TargetUserId,
@@ -5488,6 +5929,7 @@ api.MapPost(
         );
 
         await db.SaveChangesAsync(ct);
+        await provisionTransaction.CommitAsync(ct);
 
         return Results.Ok(
             new
@@ -5531,13 +5973,17 @@ api.MapPost(
     "/user-accesses/{id:guid}/revoke",
     async (
         Guid id,
-        ISgaDbContext db,
+        SgaDbContext db,
         HttpContext http,
         CancellationToken ct
     ) =>
     {
+        await using var revokeTx=await db.Database.BeginTransactionAsync(ct);
+        var employee=await db.UserAccesses.AsNoTracking().Where(x=>x.Id==id).Select(x=>(Guid?)x.UserId).SingleOrDefaultAsync(ct);
+        if(employee==null)return Results.NotFound();
+        await db.UserAccounts.FromSqlInterpolated($"SELECT * FROM sga.users WHERE \"Id\"={employee.Value} FOR UPDATE").SingleAsync(ct);
         var userAccess =
-            await db.UserAccesses
+            await db.UserAccesses.FromSqlInterpolated($"SELECT * FROM sga.user_accesses WHERE \"Id\"={id} FOR UPDATE")
                 .SingleOrDefaultAsync(
                     x =>
                         x.Id == id,
@@ -5555,7 +6001,7 @@ api.MapPost(
             );
         }
 
-        if (!userAccess.IsActive)
+        if (!userAccess.IsActive && !userAccess.IsSuspended)
         {
             return Results.Conflict(
                 new
@@ -5581,7 +6027,8 @@ api.MapPost(
                     userAccess.Environment,
                     userAccess.StartDate,
                     userAccess.EndDate,
-                    userAccess.IsActive
+                    userAccess.IsActive,
+                    userAccess.IsSuspended
                 }
             );
 
@@ -5600,7 +6047,8 @@ api.MapPost(
                     userAccess.Environment,
                     userAccess.StartDate,
                     userAccess.EndDate,
-                    userAccess.IsActive
+                    userAccess.IsActive,
+                    userAccess.IsSuspended
                 }
             );
 
@@ -5621,6 +6069,7 @@ api.MapPost(
         );
 
         await db.SaveChangesAsync(ct);
+        await revokeTx.CommitAsync(ct);
 
         return Results.Ok(
             new

@@ -25,25 +25,28 @@
 
                     <SearchField
                         id="assetSearch"
-                        width="24rem"
+                        width="100%"
                         placeholder="Pesquisar sistema ou recurso"
                         search=".onSearch"
                         liveChange=".onSearch"
                     />
 
                     <ToolbarSpacer />
+                    <Button text="Licenças dos produtos" icon="sap-icon://key" visible="{permissions>/canAdmin}" press=".onLicenses"/>
 
-                    <Button
+                    <HBox visible="{permissions>/canManageCatalogs}"><Button
                         text="Novo Sistema / Recurso"
                         icon="sap-icon://add"
                         type="Emphasized"
                         press=".onCreateAsset"
-                    />
+                    /></HBox>
 
                 </OverflowToolbar>
 
                 <Table
                     id="assetsTable"
+                    autoPopinMode="true"
+                    sticky="ColumnHeaders"
                     items="{/items}"
                     growing="true"
                     growingThreshold="50"
@@ -51,39 +54,27 @@
                     class="sapUiSmallMarginTop">
 
                     <columns>
-
-                        <Column>
+                        <Column width="26rem" importance="High">
                             <Text text="Nome" />
                         </Column>
-
-                        <Column width="10rem">
+                        <Column width="6rem" importance="Medium">
                             <Text text="Tipo" />
                         </Column>
-
-                        <Column width="10rem">
+                        <Column width="7rem" importance="Low">
                             <Text text="Origem" />
                         </Column>
-
-                        <Column width="10rem">
+                        <Column width="7rem" importance="Medium">
                             <Text text="Criticidade" />
                         </Column>
-
-                        <Column width="9rem">
+                        <Column width="6rem" importance="Low">
                             <Text text="Ambiente" />
                         </Column>
-
-                        <Column width="10rem">
+                        <Column width="6rem" importance="Medium">
                             <Text text="Status" />
                         </Column>
-
-                        <Column
-                            width="16rem"
-                            hAlign="End">
-
+                        <Column width="11rem" importance="High" hAlign="End">
                             <Text text="Ações" />
-
                         </Column>
-
                     </columns>
 
                     <ColumnListItem>
@@ -122,42 +113,42 @@
                                 justifyContent="End"
                                 alignItems="Center">
 
-                                <Button
+                                <HBox visible="{permissions>/canManageCatalogs}"><Button
                                     icon="sap-icon://group"
                                     type="Transparent"
                                     tooltip="Gerenciar perfis de acesso"
                                     press=".onManageAccessProfiles"
-                                />
+                                /></HBox>
 
-                                <Button
+                                <HBox visible="{permissions>/canManageCatalogs}"><Button
                                     icon="sap-icon://key"
                                     type="Transparent"
                                     tooltip="Gerenciar permissões"
                                     press=".onManagePermissions"
-                                />
+                                /></HBox>
 
-                                <Button
+                                <HBox visible="{permissions>/canManageCatalogs}"><Button
                                     icon="sap-icon://edit"
                                     type="Transparent"
                                     tooltip="Editar sistema ou recurso"
                                     press=".onEditAsset"
-                                />
+                                /></HBox>
 
-                                <Button
+                                <HBox visible="{permissions>/canManageCatalogs}"><Button
                                     icon="sap-icon://accept"
                                     type="Transparent"
                                     tooltip="Ativar"
                                     visible="{canActivate}"
                                     press=".onActivateAsset"
-                                />
+                                /></HBox>
 
-                                <Button
+                                <HBox visible="{permissions>/canManageCatalogs}"><Button
                                     icon="sap-icon://decline"
                                     type="Transparent"
                                     tooltip="Inativar"
                                     visible="{canDeactivate}"
                                     press=".onDeactivateAsset"
-                                />
+                                /></HBox>
 
                             </HBox>
 

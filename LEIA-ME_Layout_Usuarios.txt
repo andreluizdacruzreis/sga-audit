@@ -1,0 +1,14 @@
+SGA — Sistema de Gestão e Auditoria — 1.5.0-rc.3
+Pacote incremental para aplicar sobre 1.5.0-rc.2.
+
+1. Pare o frontend e a API local.
+2. Extraia na raiz C:\projetos\SGA_Corporativo substituindo os arquivos.
+3. Compile no backend: dotnet build src/SGA.Api/SGA.Api.csproj
+4. Reinicie os serviços habituais e atualize o navegador com Ctrl+F5.
+5. Acesse Usuários e confira em janela larga e estreita, com menu lateral aberto e fechado.
+
+A tabela utiliza a largura disponível. Cargo, matrícula, departamento e status podem passar para a área abaixo da linha quando falta espaço; não são removidos. Nome, e-mail e ações recebem prioridade. E-mail em uma linha, com reticências se necessário e texto completo no tooltip. Cabeçalho das colunas fixo durante rolagem. Botões e regras de negócio preservados.
+
+Verificação local do pacote: XML válido, oito colunas correspondentes às oito células e versões consistentes. A aparência final deve ser conferida no navegador local do usuário. Esta correção trata a tabela de Usuários mostrada na imagem; outras tabelas precisam ser identificadas para ajuste específico.
+
+Não exige migration. Não corrige o erro HTTP 500 pendente em Minhas ciências. Nenhum deploy na Azure é executado por este pacote.

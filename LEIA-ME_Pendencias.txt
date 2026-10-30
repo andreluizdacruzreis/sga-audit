@@ -1,0 +1,29 @@
+SGA — Alertas de pendências
+
+Extraia na raiz C:\projetos\SGA_Corporativo, substituindo os nove arquivos completos. Requer as etapas anteriores já aplicadas. Não precisa de migração.
+
+Pare a API e compile na pasta backend:
+dotnet build SGA.slnx
+
+Se compilar, inicie:
+$env:ASPNETCORE_ENVIRONMENT = "Development"
+dotnet run --project src/SGA.Api --urls "http://localhost:5080"
+
+Mantenha o frontend em execução e atualize o navegador com Ctrl+F5. Se necessário, execute npm start na pasta frontend. O novo menu Pendências fica abaixo de Visão Geral; também existe um botão Pendências no dashboard.
+
+A tela reúne:
+- Campanha vencida: campanha não concluída cujo prazo é anterior ao dia atual.
+- Próxima do prazo: campanha não concluída com prazo entre hoje e os próximos sete dias, inclusive. Prazo de hoje recebe a indicação Campanha vence hoje.
+- Revogação pendente: decisão RevokeRequested sem execução registrada, inclusive em campanhas concluídas.
+
+Campanhas que já possuem todas as decisões, mas ainda não foram concluídas, também aparecem nos alertas de prazo. A mensagem orienta concluir a campanha. Os contadores de revisão são de campanhas; o contador de revogação soma itens ainda pendentes. Uma campanha pode aparecer em mais de uma categoria. O filtro Tipo altera a lista, enquanto os contadores resumem todas as categorias autorizadas.
+
+Usuário básico vê somente as campanhas em que é responsável. Administrador, Gestor de Acessos e Auditor consultam as campanhas permitidas pelas regras existentes (todos os registros para esses perfis). A rota GET /api/v1/access-review-campaigns/pending-alerts aplica o escopo na API. Abrir campanha leva ao detalhe do registro e preserva as regras de decisão e execução já existentes: um auditor não recebe poder de revogar e um responsável básico não executa revogações.
+
+Alertas são calculados ao entrar na tela e ao clicar Atualizar; não são notificações persistidas, não disparam e-mails e não agendam campanhas. Os prazos usam a data de Brasília. Ao decidir/concluir/executar, volte à tela Pendências para recalcular. Não existe botão para dispensar ou excluir o alerta: ele deixa de existir quando sua condição é resolvida.
+
+Uma revogação executada em outra campanha ou por desligamento pode ter encerrado o vínculo antes de a revisão pendente ser encerrada. Neste caso o alerta continua enquanto o item da revisão não tiver execução registrada; use o fluxo existente de execução da revisão para registrar que o vínculo já está revogado. O histórico de cada campanha é preservado.
+
+Teste: como administrador, abra Pendências e confira as campanhas de teste vencidas. Use o filtro de categoria e Abrir campanha. Conclua uma campanha sem decisões pendentes; volte e confirme que seu alerta de prazo saiu. Crie uma campanha com prazo entre hoje e daqui a sete dias e confirme a categoria Próximas do prazo. Para revogação, registre uma solicitação de revogação em um acesso de teste e confirme que aparece; depois execute e confira a saída do alerta. Entre como Ana Liz e confirme que só vê alertas de campanhas atribuídas a ela (salvo quando também tiver os perfis de Auditor/Gestor).
+
+Validação realizada: sintaxe de todos os arquivos JavaScript, views XML, coerência das rotas e testes simulados de filtro, link direto e limpeza dos filtros da campanha ao navegar por um alerta. O SDK .NET não está disponível no ambiente de preparação; compile e valide as consultas e regras de data no ambiente do projeto. Nenhuma operação Git foi executada.

@@ -1,0 +1,26 @@
+SGA — Sistema de Gestão e Auditoria
+Versão 1.11.0-rc.1 — Categorias de chamados e incidentes vinculados
+
+Pacote incremental sobre os arquivos da versão 1.10.0-rc.1.
+Extraia na raiz C:\projetos\SGA_Corporativo, substituindo os arquivos existentes.
+Não extraia dentro de backend. O ZIP contém arquivos completos alterados.
+Backups permanecem pausados; esta entrega não habilita o executor.
+
+1. Pare a API local (Ctrl+C no terminal que a executa).
+2. Execute no PowerShell:
+   cd C:\projetos\SGA_Corporativo\backend
+   dotnet build
+   dotnet ef database update --project src/SGA.Infrastructure --startup-project src/SGA.Api
+3. A migration AddTicketIncidentCategories já está incluída. Não execute migrations add.
+4. Reinicie a API com suas variáveis locais habituais e o frontend. Atualize o navegador com Ctrl+F5.
+5. Como administrador, abra Administração > Categorias de chamados.
+6. Cadastre "Segurança da informação", selecione o departamento, marque "Criar incidente automaticamente", defina tipo, severidade, responsável e justificativa.
+7. O responsável precisa ser um usuário ativo com login e acesso a Incidentes ou administrador.
+8. Abra um chamado nessa categoria e confirme a criação do incidente vinculado.
+
+As seis categorias atuais são cadastradas como atendimento comum. Não existe conversão em massa dos chamados antigos. Para converter um chamado aberto, a equipe deve usar Reclassificar categoria e justificar.
+
+Teste também com um solicitante sem Incidentes: ele acompanha seu chamado e a informação genérica do encaminhamento, sem receber acesso ao módulo Incidentes.
+
+Consulte docs/SGA-1.11.0-rc.1-Chamados-Incidentes.md para regras, testes e limitações.
+Não foi realizado deploy na Azure neste trabalho. Valide localmente antes da publicação.

@@ -1,0 +1,39 @@
+SGA — Sistema de Gestão e Auditoria
+1.30.0-rc.1 — Garantia e manutenção de ativos
+
+Atualização incremental sobre a base COMPLETA 1.29.0-rc.1.
+Extraia na raiz C:\projetos\SGA_Corporativo, substituindo os arquivos.
+ZIP de fontes: não publique este arquivo diretamente no App Service.
+
+Inclui aquisição/garantia, manutenção vinculada ao chamado, custo,
+diagnóstico, serviço, evidência e conferência independente antes de liberar.
+Há cards de garantia, manutenção e atrasos e gráfico de custos por ativo.
+
+1. Faça backup do banco de homologação.
+2. Banco já na 1.29: execute docs/SGA-1.30.0-rc.1-Migration.sql inteiro.
+   Se faltam versões anteriores, use Atualizacao-Acumulada.sql.
+   Migration nova: 20261025125335_AddAssetMaintenance.
+   Não execute migrations add nem altere __EFMigrationsHistory manualmente.
+3. Na raiz, gere a publicação:
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Publish-Azure.ps1 -Slot homolog
+   Execute o comando de deploy indicado pelo script com o ZIP de publicação.
+4. Confirme 1.30.0-rc.1 e teste em homologação antes de promover o mesmo ZIP.
+
+Guia e roteiro: docs/SGA-1.30.0-rc.1-Manutencao-Ativos.md.
+Não há novas variáveis de ambiente.
+
+Para tratar manutenção: módulos Chamados + Patrimônio e atendimento no
+departamento do chamado; administrador mantém acesso. A conferência exige
+outra pessoa, inclusive quando o executor for administrador. O ativo precisa
+estar devolvido, sem reserva e sem preservação/conferência de dados pendente.
+O cancelamento sem serviço mantém o ativo em manutenção.
+Custos são em BRL; reenvio de serviço informa total atualizado do mesmo caso.
+
+Verificações: 50 novas (incluindo HTTP/permissão revogada) + 220 regressões
+(35 inventário, 30 equipamentos, 102 desligamento, 53 admissão) aprovadas.
+20 asserções da lógica da interface; SAPUI5 compilado; XML/JS validados.
+Compilação Release sem erros/avisos sobre base 1.29 + este pacote.
+SQL delta e acumulado validados sintaticamente, UTF-8 sem BOM.
+Modelo EF sem alterações pendentes em relação à migration.
+A aplicação no PostgreSQL Azure, o fluxo completo entre operadores e a
+validação visual ficam para homologação. Nenhum deploy realizado nesta entrega.

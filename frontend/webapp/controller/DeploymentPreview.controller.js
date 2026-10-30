@@ -1,0 +1,9 @@
+sap.ui.define(["sap/ui/core/mvc/Controller","sap/ui/model/json/JSONModel","sap/m/MessageBox"],function(Controller,JSONModel,MessageBox){
+ "use strict";
+ return Controller.extend("brgaap.sga.controller.DeploymentPreview",{
+  onInit:function(){this.getView().setModel(new JSONModel({system:"SGA",environment:"Homologação",version:"",fileName:"Nenhum pacote selecionado",fileSize:"",selected:false,preview:false,history:[{system:"Sistema exemplo A",version:"2.4.1",environment:"Homologação",state:"Success",status:"Exemplo · concluído",date:"Dado demonstrativo"},{system:"Sistema exemplo B",version:"1.2.0",environment:"Teste",state:"Information",status:"Exemplo · aguardando",date:"Dado demonstrativo"}]}),"deploy");},
+  onFileChange:function(e){var file=(e.getParameter("files")||[])[0],m=this.getView().getModel("deploy");m.setProperty("/preview",false);m.setProperty("/selected",false);if(!file){m.setProperty("/fileName","Nenhum pacote selecionado");m.setProperty("/fileSize","");return;}if(!/\.zip$/i.test(file.name)){MessageBox.error("Selecione um arquivo ZIP para visualizar a proposta de publicação.");this.byId("packagePicker").clear();return;}m.setProperty("/fileName",file.name);m.setProperty("/fileSize",(file.size/1048576).toFixed(2)+" MB · permanece no seu computador");m.setProperty("/selected",true);},
+  onPreview:function(){var m=this.getView().getModel("deploy"),v=(m.getProperty("/version")||"").trim();if(!m.getProperty("/selected")||!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(v)){MessageBox.information("Selecione um ZIP e informe uma versão, por exemplo 1.9.0-rc.1.");return;}m.setProperty("/preview",true);},
+  onAbout:function(){MessageBox.information("Esta é uma prévia visual. O ZIP não é enviado, lido ou publicado. A integração futura deverá contemplar aprovação, permissões, logs e reversão. Continue utilizando o processo atual de publicação.");}
+ });
+});

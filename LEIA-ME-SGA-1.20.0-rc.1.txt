@@ -1,0 +1,59 @@
+SGA — Sistema de Gestão e Auditoria
+Versão 1.20.0-rc.1 — Gestão de Mudanças
+
+APLIQUE APÓS FINALIZAR OS TESTES DA 1.19.0-rc.1.
+Pacote incremental sobre 1.19.0-rc.1, com arquivos completos.
+Não substitui suas configurações, variáveis de ambiente ou credenciais.
+
+INSTALAÇÃO
+1. Extraia na raiz C:\projetos\SGA_Corporativo, substituindo os arquivos.
+2. No pgAdmin, conectado ao banco de HOMOLOGAÇÃO, execute integralmente:
+   docs\SGA-1.20.0-rc.1-Migration.sql
+   Migration já incluída: 20261024195859_AddChangeManagement.
+   Não crie outra migration com o mesmo nome.
+3. No PowerShell:
+   cd C:\projetos\SGA_Corporativo
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Publish-Azure.ps1 -Slot homolog
+4. Execute o comando az webapp deploy impresso, mantendo --slot homolog.
+5. Confira versão 1.20.0-rc.1 em https://sga-audit-homolog.azurewebsites.net.
+
+CONFIGURAÇÃO
+- Administrador já possui o novo módulo.
+- Em Permissões por módulo, libere Gestão de Mudanças para os participantes.
+  O novo módulo começa desabilitado para as contas comuns; permissões anteriores são preservadas.
+- Executor, aprovador e validador devem estar ativos, com login e com o módulo liberado,
+  pertencendo ao mesmo departamento executor.
+- Aprovador deve ser diferente de solicitante e executor; validador diferente do executor.
+  Para um teste simples, use 2 pessoas: solicitante/executor e aprovador/validador.
+- Risco Alto/Crítico exige ainda um administrador independente de solicitante, executor e
+  aprovador operacional. Planeje uma terceira conta elegível para testar esse cenário.
+- Sistema/recurso deve estar ativo no cadastro do SGA.
+
+USO
+Gestão de Mudanças > Planejar mudança.
+Informe justificativa, escopo, responsáveis, janela, análise de risco, backup,
+execução, validação, rollback e comunicação. O registro começa como Rascunho.
+
+Rascunho > Submeter > Aprovar > Agendar > Iniciar > Finalizar execução > Validar.
+Apenas o executor designado inicia, registra etapas e finaliza a execução.
+Apenas o validador designado valida o resultado. O aprovador é o designado no plano.
+Não há execução automática de backup, comandos, instalação ou deploy.
+
+- Agendamento impede janelas sobrepostas para o mesmo sistema e ambiente.
+- Início exige estar dentro da janela e informar evidência do backup quando obrigatório.
+- Resultado pode ser Sucesso, Falha ou Rollback executado.
+- Validação divergente encerra como Falha; correção exige nova mudança aprovada.
+- Revisar plano/janela invalida aprovações e agendamento; precisa aprovar novamente.
+- Histórico preserva os planejamentos de cada etapa, acessíveis em somente leitura.
+- Evidências são textos e links HTTPS; documentos podem permanecer nos repositórios corporativos
+  ou nos anexos do chamado, com o link informado na mudança. Não há upload binário neste módulo.
+- Para vincular um chamado: abra seus detalhes e use Planejar mudança vinculada.
+  Exige acesso aos dois módulos e permissão para gerir o chamado. Não copia relato/anexos.
+  Avisos de RH e liberações de acessos não podem originar mudanças por esse botão.
+
+TESTES E PROMOÇÃO
+Roteiro: docs\SGA-1.20.0-rc.1-Gestao-Mudancas.md.
+Build e verificações internas não substituem testes reais de transação/permissões na Azure.
+Após aprovação, promova o MESMO ZIP de publicação gerado para o ambiente da equipe;
+aplique SQL no banco dele também se distinto. Este ZIP entregue contém fontes, não é
+um ZIP de publicação para enviar diretamente ao App Service.

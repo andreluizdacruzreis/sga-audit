@@ -1,0 +1,62 @@
+SGA — Termos e documentos de custódia de notebooks
+
+INSTALAÇÃO LOCAL
+1. Pare a API e o frontend com Ctrl+C nos respectivos terminais.
+2. Extraia este ZIP em C:\projetos\SGA_Corporativo, substituindo os arquivos.
+   O pacote contém arquivos completos e não substitui suas migrations existentes.
+3. No PowerShell:
+   cd C:\projetos\SGA_Corporativo\backend
+   dotnet build
+4. Gere a migration:
+   dotnet ef migrations add AddNotebookDocuments --project src/SGA.Infrastructure --startup-project src/SGA.Api --output-dir Persistence/Migrations
+5. Envie o arquivo *_AddNotebookDocuments.cs para revisão. A mudança esperada
+   é apenas a criação de sga.notebook_documents, seus índices, vínculos e checks.
+6. Depois da revisão, aplique no banco LOCAL com:
+   dotnet ef database update --project src/SGA.Infrastructure --startup-project src/SGA.Api
+7. Reinicie API e frontend como de costume. No navegador, pressione Ctrl+F5.
+   O ui5.yaml inclui sap.ui.unified para o seletor de arquivos e para o build Azure.
+
+COMO USAR
+- Abra Notebooks e Custódia > Histórico de custódias > Termos e documentos.
+- Também existe um botão para cada custódia no Histórico do equipamento.
+- Gere o termo de entrega: o PDF é salvo e baixado. Novos cliques baixam o mesmo
+  termo, sem alterar os dados e os bytes do documento já emitido.
+- Após registrar a devolução ou transferência, a custódia encerrada permite gerar
+  o termo de devolução. A transferência mantém documentos separados por custódia.
+- Confira e assine o termo pelo procedimento da empresa.
+- Selecione o termo correspondente, escolha o PDF assinado e informe a
+  justificativa / observações da conferência. Clique em Anexar ao histórico.
+- Os PDFs anexados são preservados byte a byte. Anexos adicionais mantêm os
+  anteriores, com data, operador, justificativa, vínculo ao termo e SHA-256.
+- O sistema não confirma a identidade dos signatários nem valida certificados
+  digitais. A conferência da assinatura é responsabilidade do operador.
+- O termo preserva os dados disponíveis no SGA na primeira emissão. Nome e
+  e-mail do colaborador vêm do registro histórico da custódia; patrimônio,
+  série, fabricante, modelo e hostname vêm do cadastro na data de emissão.
+
+ARMAZENAMENTO E LIMITES
+- PDFs e metadados ficam no PostgreSQL, na tabela notebook_documents.
+- Não usa wwwroot, disco temporário, pasta pública ou credenciais adicionais.
+- Um termo de entrega e um de devolução por custódia; documentos gerados são
+  imutáveis nesta versão. Não existe exclusão ou substituição pela interface.
+- Até 10 anexos assinados por custódia; cada PDF pode ter até 10 MiB e 100 páginas.
+- São rejeitados PDF sem conteúdo, estrutura ilegível, senha de abertura exigida,
+  arquivo original sem alteração e conteúdo duplicado na mesma custódia.
+- Anexar um arquivo não comprova que ele contém uma assinatura válida.
+- Anexos e termos integram o backup do banco. O tamanho do banco crescerá com
+  os documentos armazenados.
+- Toda operação exige o módulo Notebooks ou administrador geral, inclusive
+  download por URL. A API exige Bearer token; documentos não são públicos.
+- Auditoria: GENERATE_NOTEBOOK_TERM, ATTACH_NOTEBOOK_SIGNED_TERM e
+  DOWNLOAD_NOTEBOOK_DOCUMENT. A auditoria guarda metadados, não o conteúdo PDF.
+- Fontes incorporadas funcionam em Windows e Linux, com licença inclusa.
+
+VALIDAÇÃO DO PACOTE
+- Backend .NET 10 compilado sem avisos nem erros.
+- Modelo EF e metadados dos quatro endpoints verificados sem conexão ao banco.
+- PDFs reais de entrega, devolução e conteúdo longo gerados pelo código do
+  módulo e revisados visualmente.
+- Testes simulados da interface: geração, download com autenticação, seleção
+  do termo, limite de tamanho e upload com justificativa.
+- O fluxo integrado com seu PostgreSQL e navegador será validado localmente
+  após a migration; a Azure será atualizada somente depois dessa validação.

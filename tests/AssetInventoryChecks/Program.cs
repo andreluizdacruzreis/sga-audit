@@ -1,0 +1,54 @@
+using System.Reflection;
+using System.Security.Claims;
+using System.Text.Json;
+using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
+using SGA.Api;
+using SGA.Domain.Entities;
+using SGA.Domain.Enums;
+using SGA.Infrastructure.Persistence;
+int count=0;
+void Check(bool value,string name){if(!value)throw new Exception(name);count++;Console.WriteLine("PASS "+name);}
+void Reject(Action action,string name){try{action();throw new Exception("Expected rejection "+name);}catch(ArgumentException){Check(true,name);}}
+var n=new Notebook("AT-01","SER-01","Marca","Modelo","HOST","","tester");
+Check(n.Criticality=="Unclassified"&&n.InformationClassification=="Unclassified"&&n.ManagingDepartmentId==null&&n.AssetOwnerUserId==null,"legacy assets remain explicitly unclassified");
+var revision=n.Revision;var dept=new Department("Infraestrutura","INF");var jt=Guid.NewGuid();
+var owner=new UserAccount("Gestor","gestor@brgaap.com","1",dept.Id,jt,EmploymentType.Employee);owner.Activate("tester");
+var holder=new UserAccount("Usuário","usuario@brgaap.com","2",dept.Id,jt,EmploymentType.Employee);holder.Activate("tester");
+n.Govern(dept.Id,owner.Id,"High","Confidential","tester");
+Check(n.Revision!=revision&&n.AssetOwnerUserId==owner.Id&&n.ManagingDepartmentId==dept.Id,"governance changes revision and references");
+Check(n.Criticality=="High"&&n.InformationClassification=="Confidential","explicit risk and information classification");
+Reject(()=>n.Govern(dept.Id,owner.Id,"bad","Confidential","tester"),"invalid criticality rejected");
+Reject(()=>n.Govern(dept.Id,owner.Id,"High","bad","tester"),"invalid classification rejected");
+Reject(()=>n.Govern(Guid.Empty,owner.Id,"High","Internal","tester"),"empty department rejected");
+Reject(()=>n.Govern(dept.Id,Guid.Empty,"High","Internal","tester"),"empty owner rejected");
+Reject(()=>n.Update("Marca","Modelo","","","InUse","tester"),"custody state cannot be manually assigned");
+foreach(var state in Notebook.States){n.Update("Marca","Modelo","HOST","",state,"tester");Check(n.Status==state,"valid operational state "+state);}
+n.Update("Marca","Modelo","HOST","","Available","tester");
+Check(Notebook.Lifecycle("Available",true,false,false)=="InUse","open custody computes in use");
+Check(Notebook.Lifecycle("Available",false,true,false)=="Reserved","reservation computes reserved");
+Check(Notebook.Lifecycle("Available",false,false,true)=="PendingRelease","security hold blocks available display");
+Check(Notebook.Lifecycle("Maintenance",false,false,true)=="Maintenance","maintenance retained despite hold");
+Check(Notebook.Lifecycle("Available",false,false,false)=="Available","free stock computes available");
+var custody=new NotebookCustody(n.Id,holder.Id,holder.FullName,holder.CorporateEmail,DateOnly.FromDateTime(DateTime.UtcNow),null,"Bom estado","","","tester");custody.Origin(n.EquipmentType,n.Location,null);
+Check(n.AssetOwnerUserId!=custody.UserId,"management owner distinct from custody holder");
+using var db=new SgaDbContext(new DbContextOptionsBuilder<SgaDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+db.Departments.Add(dept);db.UserAccounts.AddRange(owner,holder);db.Notebooks.Add(n);db.NotebookCustodies.Add(custody);
+db.AuditEvents.Add(new AuditEvent("tester","UPDATE_NOTEBOOK","Notebook",n.Id.ToString(),null,"{}",description:"Classificação aprovada"));await db.SaveChangesAsync();
+DefaultHttpContext Context(Guid id,bool manage)=>new(){User=new ClaimsPrincipal(new ClaimsIdentity(new[]{new Claim("user_account_id",id.ToString())}.Concat(manage?[new Claim("sga_module","Notebooks")]:Array.Empty<Claim>()),"test"))};
+async Task<object> Invoke(string name,params object[] args){var task=(Task<IResult>)typeof(NotebookEndpoints).GetMethod(name,BindingFlags.NonPublic|BindingFlags.Static)!.Invoke(null,args)!;var result=await task;return ((IValueHttpResult)result).Value!;}
+JsonElement Json(object value)=>JsonSerializer.SerializeToElement(value,new JsonSerializerOptions{PropertyNamingPolicy=JsonNamingPolicy.CamelCase});
+var personal=Json(await Invoke("List",db,Context(holder.Id,false),CancellationToken.None));
+Check(personal.GetProperty("items").GetArrayLength()==1,"holder sees own equipment");
+var item=personal.GetProperty("items")[0];
+Check(item.GetProperty("assetOwnerUserId").ValueKind==JsonValueKind.Null&&item.GetProperty("criticality").ValueKind==JsonValueKind.Null&&item.GetProperty("informationClassification").ValueKind==JsonValueKind.Null,"personal view hides management classification and people");
+var stranger=Json(await Invoke("List",db,Context(Guid.NewGuid(),false),CancellationToken.None));Check(stranger.GetProperty("items").GetArrayLength()==0,"unrelated employee sees no inventory");
+var manager=Json(await Invoke("List",db,Context(owner.Id,true),CancellationToken.None));item=manager.GetProperty("items")[0];Check(item.GetProperty("assetOwner").GetString()==owner.FullName&&item.GetProperty("managingDepartment").GetString()==dept.Name,"authorized inventory resolves management references");
+Check(item.GetProperty("criticality").GetString()=="High","authorized inventory receives classification");
+var changes=Json(await Invoke("Changes",n.Id,(int?)1,db,CancellationToken.None));Check(changes.GetProperty("total").GetInt32()==1,"audit timeline returns asset history");Check(!changes.GetProperty("items")[0].TryGetProperty("afterJson",out _),"timeline does not expose raw audit snapshots");
+var governance=typeof(NotebookEndpoints).GetMethod("GovernanceValid",BindingFlags.Static|BindingFlags.NonPublic)!;
+async Task<bool> Valid(AssetGovernanceInput? input)=>(bool)await (Task<bool>)governance.Invoke(null,[input,db,CancellationToken.None])!;
+Check(await Valid(null),"older clients preserve governance by omitting nested input");Check(await Valid(new(dept.Id,owner.Id,"High","Internal")),"active responsible accepted");Check(!await Valid(new(Guid.NewGuid(),owner.Id,"High","Internal")),"unknown department rejected");Check(!await Valid(new(dept.Id,Guid.NewGuid(),"High","Internal")),"unknown responsible rejected");owner.Deactivate("tester");await db.SaveChangesAsync();Check(!await Valid(new(dept.Id,owner.Id,"High","Internal")),"inactive responsible rejected");
+using var pg=new SgaDbContext(new DbContextOptionsBuilder<SgaDbContext>().UseNpgsql("Host=localhost;Database=checks;Username=test;Password=test").Options);var entity=pg.Model.FindEntityType(typeof(Notebook))!;
+Check(entity.GetForeignKeys().Count()==2&&entity.GetForeignKeys().All(f=>f.DeleteBehavior==DeleteBehavior.Restrict),"governance references restrict deletion");Check(entity.FindProperty("Revision")!.IsConcurrencyToken,"optimistic concurrency preserved");Check(entity.GetIndexes().Count(i=>i.IsUnique)==2,"asset and serial unique identities preserved");Check(pg.Model.FindEntityType(typeof(NotebookCustody))!.GetIndexes().Any(i=>i.IsUnique&&i.GetFilter()=="\"ReturnedOn\" IS NULL"),"single open custody index preserved");Check(entity.FindProperty("Criticality")!.GetDefaultValue()?.ToString()=="Unclassified","migration default never invents security classification");
+Console.WriteLine($"TOTAL {count} checks passed");

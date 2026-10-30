@@ -32,17 +32,17 @@
 
                     <SearchField
                         id="search"
-                        width="24rem"
+                        width="100%"
                         placeholder="Nome, e-mail ou matrícula"
                         search=".onSearch"/>
 
                     <ToolbarSpacer/>
 
-                    <Button
+                    <HBox visible="{permissions>/canManageCatalogs}"><Button
                         text="Novo Usuário"
                         icon="sap-icon://add"
                         type="Emphasized"
-                        press=".onCreateUser"/>
+                        press=".onCreateUser"/></HBox>
 
                 </OverflowToolbar>
 
@@ -52,6 +52,8 @@
 
                 <Table
                     id="usersTable"
+                    autoPopinMode="true"
+                    sticky="ColumnHeaders"
                     items="{/items}"
                     growing="true"
                     growingThreshold="50"
@@ -63,43 +65,30 @@
                     <!-- ================================================== -->
 
                     <columns>
-
-                        <Column width="3rem">
+                        <Column width="2.75rem" importance="High" hAlign="Center">
                             <Text text=""/>
                         </Column>
-
-                        <Column>
+                        <Column width="15rem" importance="High">
                             <Text text="Nome"/>
                         </Column>
-
-                        <Column>
+                        <Column width="19rem" importance="High">
                             <Text text="E-mail"/>
                         </Column>
-
-                        <Column>
+                        <Column width="6rem" importance="Low">
                             <Text text="Matrícula"/>
                         </Column>
-
-                        <Column>
+                        <Column width="11rem" importance="Medium">
                             <Text text="Departamento"/>
                         </Column>
-
-                        <Column>
+                        <Column width="15rem" importance="Low">
                             <Text text="Cargo"/>
                         </Column>
-
-                        <Column width="12rem">
+                        <Column width="6rem" importance="Medium">
                             <Text text="Status"/>
                         </Column>
-
-                        <Column
-                            width="10rem"
-                            hAlign="End">
-
+                        <Column width="7rem" importance="High" hAlign="End">
                             <Text text="Ações"/>
-
                         </Column>
-
                     </columns>
 
                     <!-- ================================================== -->
@@ -134,7 +123,9 @@
                             <!-- ================================================== -->
 
                             <Text
-                                text="{corporateEmail}"/>
+                                text="{corporateEmail}"
+                                wrapping="false"
+                                tooltip="{corporateEmail}"/>
 
                             <!-- ================================================== -->
                             <!-- MATRÍCULA -->
@@ -175,29 +166,32 @@
 
                                 <!-- EDITAR -->
 
-                                <Button
+                                <HBox visible="{permissions>/canManageCatalogs}"><Button
                                     icon="sap-icon://edit"
                                     type="Transparent"
                                     tooltip="Editar usuário"
-                                    press=".onEditUser"/>
+                                    press=".onEditUser"/></HBox>
+
+                                <Button text="Solicitar liberação" type="Transparent" visible="{canRequestAdmission}" press=".onRequestAdmission" tooltip="A admissão exige aprovação do coordenador"/>
+                                <HBox visible="{permissions>/canManageCatalogs}"><Button text="Retomar" type="Transparent" visible="{canResumeHr}" press=".onResumeHr" tooltip="Retomada autorizada após afastamento"/></HBox>
 
                                 <!-- ATIVAR -->
 
-                                <Button
+                                <HBox visible="{permissions>/canManageCatalogs}"><Button
                                     icon="sap-icon://accept"
                                     type="Transparent"
                                     tooltip="Ativar usuário"
                                     visible="{canActivate}"
-                                    press=".onActivateUser"/>
+                                    press=".onActivateUser"/></HBox>
 
                                 <!-- INATIVAR -->
 
-                                <Button
+                                <HBox visible="{permissions>/canManageCatalogs}"><Button
                                     icon="sap-icon://decline"
                                     type="Transparent"
                                     tooltip="Inativar usuário"
                                     visible="{canDeactivate}"
-                                    press=".onDeactivateUser"/>
+                                    press=".onDeactivateUser"/></HBox>
 
                             </HBox>
 

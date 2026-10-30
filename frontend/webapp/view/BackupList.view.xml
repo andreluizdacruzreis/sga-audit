@@ -1,0 +1,94 @@
+<mvc:View controllerName="brgaap.sga.controller.BackupList" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m">
+  <Page title="Gestão de Backups" busy="{backup>/busy}">
+    <headerContent><Button text="Bancos sob demanda" icon="sap-icon://database" press=".onDatabases"/><Button text="Cadastrar recurso" icon="sap-icon://add" press=".onCreateTarget"/><Button text="Cadastrar rotina" icon="sap-icon://calendar" press=".onCreateRoutine"/><Button text="Atualizar" icon="sap-icon://refresh" press=".onRefresh"/></headerContent>
+    <content><VBox class="sapUiMediumMargin">
+      <Title text="Proteção e recuperação de informações" level="H1"/>
+      <Text text="Cobertura, políticas, execuções e evidências de restauração. Agenda e indicadores em horário de Brasília."/>
+      <MessageStrip text="Nesta entrega, os resultados, as referências e os anexos das evidências são registrados pelo operador. Os arquivos ficam disponíveis no Histórico da rotina. Configurações de segurança declaradas precisam ser conferidas na infraestrutura. Os indicadores apoiam a auditoria e não representam uma certificação." type="Information" showIcon="true" class="sapUiSmallMarginTop"/>
+      <Text text="{backup>/updatedText}" class="sapUiTinyMarginTop"/>
+      <SearchField value="{backup>/search}" width="30rem" placeholder="Recurso, código, produto ou cliente" search=".onRefresh" class="sapUiSmallMarginTop sapUiSmallMarginBottom"/>
+      <MessageStrip visible="{backup>/truncated}" text="O filtro atingiu o limite de exibição. Refine a pesquisa; os indicadores apresentados se referem somente aos registros carregados." type="Warning" showIcon="true"/>
+      <HBox wrap="Wrap">
+        <Panel headerText="Recursos ativos" width="13rem" class="sapUiTinyMarginEnd sapUiSmallMarginBottom"><content><ObjectNumber number="{backup>/summary/activeTargets}" emphasized="true"/></content></Panel>
+        <Panel headerText="Sem rotina ativa" width="13rem" class="sapUiTinyMarginEnd sapUiSmallMarginBottom"><content><ObjectNumber number="{backup>/summary/uncovered}" state="Error"/></content></Panel>
+        <Panel headerText="Rotinas atrasadas" width="13rem" class="sapUiTinyMarginEnd sapUiSmallMarginBottom"><content><ObjectNumber number="{backup>/summary/overdue}" state="Error"/></content></Panel>
+        <Panel headerText="RPO em atenção" width="13rem" class="sapUiTinyMarginEnd sapUiSmallMarginBottom"><content><ObjectNumber number="{backup>/summary/rpoOutside}" state="Warning"/></content></Panel>
+        <Panel headerText="Testes vencidos" width="13rem" class="sapUiTinyMarginEnd sapUiSmallMarginBottom"><content><ObjectNumber number="{backup>/summary/restoreOverdue}" state="Warning"/></content></Panel>
+        <Panel headerText="Testes com falha / RTO" width="15rem" class="sapUiTinyMarginEnd sapUiSmallMarginBottom"><content><ObjectNumber number="{backup>/summary/restoreIssues}" state="Error"/></content></Panel>
+        <Panel headerText="Revisar proteção" width="13rem" class="sapUiTinyMarginEnd sapUiSmallMarginBottom"><content><ObjectNumber number="{backup>/summary/securityGaps}" state="Warning"/></content></Panel>
+        <Panel headerText="Falhas nos últimos 14 dias" width="15rem" class="sapUiTinyMarginEnd sapUiSmallMarginBottom"><content><ObjectNumber number="{backup>/summary/failures}" state="Error"/></content></Panel>
+        <Panel headerText="Sucesso nos últimos 14 dias" width="17rem" class="sapUiTinyMarginEnd sapUiSmallMarginBottom"><content><ObjectNumber number="{backup>/summary/successText}"/><Text text="{backup>/summary/periodRuns}"/><Text text="execuções registradas; inclui novas tentativas"/></content></Panel>
+      </HBox>
+      <IconTabBar expandable="false" select=".onRestoreAuditSelect"><items>
+        <IconTabFilter key="overview" text="Resultados e pendências"><content>
+          <Title text="Execuções por dia — últimos 14 dias" level="H2"/>
+          <Text text="Verde: sucesso. Vermelho: falha. Amarelo: alerta. As barras usam a mesma escala; os valores são quantidades de execuções registradas, não percentuais."/>
+          <List items="{backup>/trend}" showSeparators="None"><items><CustomListItem><content><HBox alignItems="Center" wrap="Wrap" class="sapUiTinyMarginTop"><Text text="{backup>label}" width="4rem"/><VBox width="28rem"><ProgressIndicator percentValue="{backup>successPercent}" displayValue="{backup>successText}" state="Success"/><ProgressIndicator percentValue="{backup>failedPercent}" displayValue="{backup>failedText}" state="Error"/><ProgressIndicator percentValue="{backup>warningPercent}" displayValue="{backup>warningText}" state="Warning"/></VBox></HBox></content></CustomListItem></items></List>
+          <Text text="O RPO compara o horário atual com o último ponto recuperável de uma execução bem-sucedida registrada. A duração do teste de restauração é comparada à meta de RTO e não mede, sozinha, a recuperação de um incidente real." class="sapUiSmallMarginTop"/>
+        </content></IconTabFilter>
+        <IconTabFilter key="targets" text="Recursos e cobertura"><content>
+          <Table items="{backup>/targets}" growing="true" growingThreshold="30" noDataText="Cadastre os recursos que precisam de backup, inclusive os que ainda não têm uma rotina."><columns><Column><Text text="Recurso"/></Column><Column><Text text="Produto / cliente"/></Column><Column><Text text="Ambiente / criticidade"/></Column><Column><Text text="Cobertura"/></Column><Column width="7rem"><Text text="Ações"/></Column></columns>
+            <items><ColumnListItem><cells><VBox><ObjectIdentifier title="{backup>name}" text="{backup>code}"/><Text text="{backup>managedAssetText}" wrapping="true"/></VBox><VBox><Text text="{backup>product}"/><Text text="{backup>customer}"/></VBox><VBox><Text text="{backup>environmentText}"/><Text text="{backup>criticalityText}"/></VBox><ObjectStatus text="{backup>coverageText}" state="{backup>coverageState}"/><Button text="Editar" press=".onEditTarget"/></cells></ColumnListItem></items>
+          </Table>
+        </content></IconTabFilter>
+        <IconTabFilter key="routines" text="Rotinas e políticas"><content>
+          <MessageStrip text="Alterações de agenda após o primeiro registro exigem uma nova rotina. A retenção é uma meta documentada; este módulo não apaga backups nem executa restaurações na infraestrutura." type="Information" showIcon="true"/>
+          <Table items="{backup>/items}" growing="true" growingThreshold="30" noDataText="Nenhuma rotina cadastrada para este filtro.">
+            <columns><Column><Text text="Rotina / recurso"/></Column><Column minScreenWidth="Tablet" demandPopin="true"><Text text="Agenda / responsável"/></Column><Column><Text text="Última ocorrência prevista"/></Column><Column><Text text="Ponto recuperável / RPO"/></Column><Column minScreenWidth="Desktop" demandPopin="true"><Text text="Próximo teste"/></Column><Column width="12rem"><Text text="Ações"/></Column></columns>
+            <items><ColumnListItem><cells>
+              <VBox><ObjectIdentifier title="{backup>routine/name}" text="{backup>name}"/><Text text="{backup>customer}"/><Text text="{backup>product}"/></VBox>
+              <VBox><Text text="{backup>scheduleText}"/><Text text="{backup>ownerName}"/><ObjectStatus visible="{= !${backup>ownerActive} }" text="Responsável inativo" state="Warning"/><Text text="Próxima execução:"/><Text text="{backup>nextText}"/></VBox>
+              <VBox><Text text="{backup>dueText}"/><ObjectStatus text="{backup>stateText}" state="{backup>stateColor}"/></VBox>
+              <VBox><Text text="{backup>pointText}"/><ObjectStatus text="{backup>rpoText}" state="{backup>rpoColor}"/></VBox>
+              <VBox><Text text="{backup>restoreText}"/><ObjectStatus visible="{backup>restoreOverdue}" text="Teste vencido" state="Error"/><ObjectStatus visible="{backup>restoreIssue}" text="Último teste com falha ou acima do RTO" state="Error"/><ObjectStatus visible="{backup>securityGap}" text="Revisar proteção declarada" state="Warning"/></VBox>
+              <VBox><Button text="Editar política" press=".onEditRoutine"/><Button text="Registrar execução" press=".onRun"/><Button text="Teste de restauração" press=".onRestore"/><Button text="Histórico e evidências" press=".onHistory"/></VBox>
+            </cells></ColumnListItem></items>
+          </Table>
+        </content></IconTabFilter>
+        <IconTabFilter key="restoreCoverage" text="Cobertura de Restaurações"><content>
+          <VBox class="sapUiSmallMarginTop" busy="{restoreCoverage>/busy}">
+            <MessageStrip text="Cobertura por vínculo explícito entre teste administrativo e recurso protegido. Testes anteriores sem vínculo não contam como cobertura. A frequência vem da rotina ativa aprovada; sem rotina, o prazo permanece indefinido." type="Information" showIcon="true"/>
+            <Toolbar><Title text="Cobertura e conformidade por banco" level="H2"/><ToolbarSpacer/><Button text="Atualizar cobertura" icon="sap-icon://refresh" press=".onRefreshRestoreCoverage"/></Toolbar>
+            <HBox wrap="Wrap" class="sapUiSmallMarginTop">
+              <Panel headerText="Bancos cadastrados" width="12rem" class="sapUiTinyMarginEnd"><content><ObjectNumber number="{restoreCoverage>/total}"/></content></Panel>
+              <Panel headerText="Em dia" width="11rem" class="sapUiTinyMarginEnd"><content><ObjectNumber number="{restoreCoverage>/covered}" state="Success"/></content></Panel>
+              <Panel headerText="Nunca testados" width="11rem" class="sapUiTinyMarginEnd"><content><ObjectNumber number="{restoreCoverage>/neverTested}" state="Error"/></content></Panel>
+              <Panel headerText="Vencidos" width="10rem" class="sapUiTinyMarginEnd"><content><ObjectNumber number="{restoreCoverage>/overdue}" state="Error"/></content></Panel>
+              <Panel headerText="Sem periodicidade" width="12rem" class="sapUiTinyMarginEnd"><content><ObjectNumber number="{restoreCoverage>/noPolicy}" state="Warning"/></content></Panel>
+              <Panel headerText="Falha recente" width="11rem"><content><ObjectNumber number="{restoreCoverage>/failed}" state="Error"/></content></Panel>
+            </HBox>
+            <MessageStrip visible="{= ${restoreCoverage>/unlinkedTests} > 0 }" text="Existem testes históricos sem vínculo com o inventário. Use Vincular na aba de auditoria após confirmar manualmente o recurso correspondente." type="Warning" showIcon="true" class="sapUiSmallMarginTop"/>
+            <MessageStrip visible="{= !!${restoreCoverage>/error} }" text="{restoreCoverage>/error}" type="Error" showIcon="true"/>
+            <Table items="{restoreCoverage>/items}" growing="true" growingThreshold="30" noDataText="Nenhum recurso de banco de dados ativo cadastrado em Recursos e cobertura.">
+              <columns><Column><Text text="Recurso / banco"/></Column><Column><Text text="Cliente / criticidade"/></Column><Column><Text text="Último teste aprovado"/></Column><Column><Text text="Próximo teste"/></Column><Column><Text text="Conformidade"/></Column></columns>
+              <items><ColumnListItem><cells>
+                <VBox><ObjectIdentifier title="{restoreCoverage>name}" text="{restoreCoverage>code}"/><Text text="{restoreCoverage>product}"/></VBox>
+                <VBox><Text text="{restoreCoverage>customer}"/><Text text="{restoreCoverage>criticality}"/></VBox>
+                <Text text="{restoreCoverage>lastText}"/><Text text="{restoreCoverage>dueText}"/>
+                <VBox><ObjectStatus text="{restoreCoverage>statusText}" state="{restoreCoverage>statusState}"/><Text text="{restoreCoverage>coverageDetail}" wrapping="true"/></VBox>
+              </cells></ColumnListItem></items>
+            </Table>
+          </VBox>
+        </content></IconTabFilter>
+        <IconTabFilter key="restoreAudit" text="Testes de Restauração — Auditoria"><content>
+          <VBox class="sapUiSmallMarginTop" busy="{restoreAudit>/busy}">
+            <MessageStrip text="Registro administrativo independente: não executa restaurações, não conecta bancos e não armazena arquivos. A conclusão registra validação declarada e referências de evidências. Acesso restrito a administradores." type="Information" showIcon="true"/>
+            <Toolbar class="sapUiSmallMarginTop"><Title text="Testes de restauração e integridade" level="H2"/><ToolbarSpacer/><Button text="Nova Restauração" type="Emphasized" icon="sap-icon://add" press=".onCreateRestoreAudit"/><Button text="Atualizar" icon="sap-icon://refresh" press=".onRefreshRestoreAudit"/></Toolbar>
+            <MessageStrip visible="{= !!${restoreAudit>/error} }" text="{restoreAudit>/error}" type="Warning" showIcon="true"/>
+            <Table items="{restoreAudit>/items}" noDataText="Nenhum teste administrativo cadastrado. Clique em Nova Restauração." growing="false">
+              <columns><Column><Text text="Sistema / banco"/></Column><Column minScreenWidth="Tablet" demandPopin="true"><Text text="Origem / destino"/></Column><Column minScreenWidth="Desktop" demandPopin="true"><Text text="Responsáveis / data"/></Column><Column><Text text="Resultado"/></Column><Column width="25rem"><Text text="Ações"/></Column></columns>
+              <items><ColumnListItem><cells>
+                <VBox><ObjectIdentifier title="{restoreAudit>systemName}" text="{restoreAudit>databaseName}"/><Text text="{restoreAudit>customerName}"/><Text text="{restoreAudit>ticketReference}"/></VBox>
+                <VBox><Text text="{restoreAudit>sourceServer}"/><Text text="{restoreAudit>targetEnvironment}"/><Text text="{restoreAudit>targetServer}"/></VBox>
+                <VBox><Text text="{restoreAudit>executor}"/><Text text="{restoreAudit>displayStarted}"/><Text text="{restoreAudit>displayFinished}"/></VBox>
+                <ObjectStatus text="{restoreAudit>resultText}" state="{restoreAudit>resultState}"/>
+                <HBox wrap="Wrap"><Button text="Detalhes" press=".onShowRestoreAudit"/><Button text="Histórico" press=".onRestoreTimeline"/><Button text="Vincular" enabled="{= !${restoreAudit>backupTargetId} }" press=".onLinkHistoricalRestore"/><Button text="Encerrar" enabled="{= ${restoreAudit>result} === 'Running' }" press=".onFinishRestoreAudit"/><Button text="Reteste" enabled="{= ${restoreAudit>result} !== 'Running' }" press=".onCreateRestoreAudit"/></HBox>
+              </cells></ColumnListItem></items>
+            </Table>
+            <Toolbar><Button text="Anterior" press=".onRestoreAuditPrevious" enabled="{= ${restoreAudit>/page} > 1 }"/><Text text="Página {restoreAudit>/page} • {restoreAudit>/total} registros"/><Button text="Próxima" press=".onRestoreAuditNext" enabled="{= ${restoreAudit>/page} * 30 &lt; ${restoreAudit>/total} }"/></Toolbar>
+          </VBox>
+        </content></IconTabFilter>
+      </items></IconTabBar>
+    </VBox></content>
+  </Page>
+</mvc:View>

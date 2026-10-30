@@ -1,0 +1,18 @@
+SGA 1.37.0-rc.2 — cobertura de restaurações (fase 1)
+
+Instalar os 5 arquivos preservando a estrutura dentro de C:\projetos\SGA_Corporativo. Fazer backup dos arquivos existentes.
+NÃO executar migração nem deploy sem revisar a migração gerada.
+
+Alterações:
+- Vínculo opcional BackupTargetId da restauração administrativa ao recurso já existente em BackupTargets.
+- GET /api/v1/backups/databases/restore-tests/coverage (SgaAdmin)
+- Aba Cobertura de Restaurações; registro de novas restaurações pode selecionar recurso existente.
+- Testes legados não serão vinculados automaticamente por semelhança de nome.
+- Prazo vem da menor periodicidade positiva entre rotinas ativas; sem rotina exibe Sem periodicidade.
+- Falhas recentes não apagam aprovações anteriores; são sinalizadas.
+
+Passos locais: dotnet build da API; npm run build do frontend; dotnet ef migrations add LinkRestoreAuditToBackupTargets.
+Migration deve criar apenas coluna BackupTargetId nullable, índice e FK restrict em sga.backup_restore_audit_tests.
+Conferir se nenhum outro schema foi alterado. Gerar SQL incremental; aplicar em banco Azure adequado após backup/autorização; publicar no slot homolog.
+
+IMPORTANTE: estes arquivos são derivados dos pacotes de fontes fornecidos anteriormente, não de edições posteriores a eles. O botão Nova Restauração está atualizado.

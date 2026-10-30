@@ -1,0 +1,42 @@
+<mvc:View controllerName="brgaap.sga.controller.DatabaseBackupList" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m">
+<Page title="Gestão de Backups — Rastreabilidade" showNavButton="true" navButtonPress=".onBack" busy="{dbbackup>/busy}">
+<headerContent><Button text="Cadastrar banco" visible="{dbbackup>/isAdmin}" press=".onCreate" icon="sap-icon://add"/><Button text="Atualizar" press=".onRefresh" icon="sap-icon://refresh"/></headerContent>
+<content><VBox class="sgaWorkspace">
+<VBox class="sgaHero"><ObjectStatus text="CÓPIA SOB DEMANDA" state="Information"/><Title text="Backups PostgreSQL sob demanda" level="H1" wrapping="true"/><Text text="Gere uma cópia autorizada e faça o download para o seu computador."/></VBox>
+<Text text="SGA — Sistema de Gestão e Auditoria. Solicitações, arquivos temporários e rastreabilidade por banco."/>
+<MessageStrip class="sapUiSmallMarginTop" text="A conexão é utilizada exclusivamente no servidor. O download contém os dados completos do banco autorizado. Esta exportação lógica não substitui o backup automático da Azure nem comprova a restauração." type="Information" showIcon="true"/>
+<MessageStrip class="sapUiSmallMarginTop" text="{dbbackup>/deliveryText}" type="Information" showIcon="true"/>
+<MessageStrip class="sapUiSmallMarginTop" visible="{dbbackup>/temporary}" text="O arquivo fica em uma área temporária do servidor, sem Azure Storage. Baixe antes do vencimento; reinicializações ou substituições da instância podem exigir uma nova geração." type="Information" showIcon="true"/>
+<MessageStrip class="sapUiSmallMarginTop" visible="{= !${dbbackup>/executorReady} }" text="A geração está desabilitada ou o executor ainda está sendo preparado. Atualize a tela após a configuração pelo administrador." type="Warning" showIcon="true"/>
+<ObjectStatus text="Transferência em andamento. Aguarde a conclusão para iniciar outro download." state="Information" visible="{dbbackup>/downloading}" class="sapUiSmallMarginTop"/>
+<HBox wrap="Wrap" class="sapUiSmallMarginTop">
+<Panel headerText="Bancos visíveis" width="13rem" class="sapUiTinyMarginEnd"><ObjectNumber number="{dbbackup>/summary/sources}"/></Panel>
+<Panel headerText="Posso solicitar" width="13rem" class="sapUiTinyMarginEnd"><ObjectNumber number="{dbbackup>/summary/requestable}"/></Panel>
+<Panel headerText="Posso baixar" width="13rem"><ObjectNumber number="{dbbackup>/summary/downloadable}"/></Panel>
+</HBox>
+<SearchField value="{dbbackup>/search}" search=".onRefresh" placeholder="Sistema ou ambiente" class="sapUiSmallMarginTop"/>
+<MessageStrip visible="{dbbackup>/truncated}" text="Exibindo os primeiros 1000 cadastros por nome." type="Warning"/>
+<Table items="{dbbackup>/items}" autoPopinMode="true" growing="true" noDataText="Nenhum banco liberado. O administrador deve cadastrar e conceder acesso ao banco.">
+<columns><Column width="20rem" importance="High"><Text text="Sistema"/></Column><Column width="10rem"><Text text="Ambiente"/></Column><Column width="8rem"><Text text="Situação"/></Column><Column width="28rem" importance="High"><Text text="Ações"/></Column></columns>
+<items><ColumnListItem><cells><ObjectIdentifier title="{dbbackup>name}"/><Text text="{dbbackup>environmentText}"/><ObjectStatus text="{= ${dbbackup>active} ? 'Ativo' : 'Inativo' }"/><HBox wrap="Wrap"><Button text="Gerar backup" enabled="{= ${dbbackup>canRequest} &amp;&amp; ${dbbackup>/executorReady} }" press=".onRequest"/><Button text="Editar" visible="{dbbackup>/isAdmin}" press=".onEdit"/><Button text="Permissões" visible="{dbbackup>/isAdmin}" press=".onPermissions"/></HBox></cells></ColumnListItem></items>
+</Table>
+<Title text="Solicitações e Entregas de Backups" level="H2" class="sapUiMediumMarginTop"/>
+<MessageStrip text="Cadastre solicitações independentemente da conexão com servidores. Registre autorização, responsável, destinatário e evidências. Esta área não gera nem transfere arquivos; a rotina técnica permanece separada." type="Warning" showIcon="true" class="sapUiSmallMarginTop"/>
+<HBox alignItems="Center" wrap="Wrap" class="sapUiSmallMarginTop sapUiSmallMarginBottom"><Button text="Nova solicitação de entrega" icon="sap-icon://add" type="Emphasized" press=".onDeliveryCreate"/><Button text="Atualizar rastreabilidade" icon="sap-icon://refresh" press=".onRefresh" class="sapUiTinyMarginBegin"/></HBox>
+<Table items="{dbbackup>/deliveries}" growing="true" growingThreshold="30" autoPopinMode="true" noDataText="Nenhuma solicitação administrativa cadastrada.">
+<columns><Column width="18rem" importance="High"><Text text="Solicitação / banco"/></Column><Column width="14rem"><Text text="Destinatário / finalidade"/></Column><Column width="11rem"><Text text="Estado"/></Column><Column width="17rem" importance="High"><Text text="Ações"/></Column></columns>
+<items><ColumnListItem><cells>
+<VBox><ObjectIdentifier title="{dbbackup>sourceName}" text="{dbbackup>createdText}"/><Text text="{dbbackup>createdBy}"/><Text text="{dbbackup>ticketReference}"/></VBox>
+<VBox><Text text="{dbbackup>recipientName}"/><Text text="{dbbackup>recipientTypeText}"/><Text text="{dbbackup>purpose}" maxLines="2"/></VBox>
+<ObjectStatus text="{dbbackup>stateText}" state="{dbbackup>stateColor}"/>
+<HBox wrap="Wrap"><Button text="Detalhes" press=".onDeliveryDetail"/><Button text="Registrar ação" visible="{dbbackup>/isAdmin}" press=".onDeliveryAction"/></HBox>
+</cells></ColumnListItem></items></Table>
+<HBox alignItems="Center" class="sapUiSmallMarginTop"><Button text="Anterior" press=".onDeliveryPrev" enabled="{= ${dbbackup>/deliveryPage} > 1 }"/><Text class="sapUiSmallMarginBeginEnd" text="{= 'Página ' + ${dbbackup>/deliveryPage} + ' • ' + ${dbbackup>/deliveryTotal} + ' registros' }"/><Button text="Próxima" press=".onDeliveryNext" enabled="{= ${dbbackup>/deliveryPage} * 30 &lt; ${dbbackup>/deliveryTotal} }"/></HBox>
+<Title text="Solicitações e arquivos" level="H2" class="sapUiMediumMarginTop"/>
+<Text text="Atualização a cada 15 segundos nesta tela. Horários em Brasília. Arquivos expiram conforme a retenção configurada; o histórico é preservado."/>
+<Table items="{dbbackup>/jobs}" autoPopinMode="true" noDataText="Nenhuma solicitação para os bancos visíveis.">
+<columns><Column width="18rem" importance="High"><Text text="Sistema / solicitação"/></Column><Column width="11rem"><Text text="Estado"/></Column><Column width="14rem"><Text text="Tamanho / validade"/></Column><Column width="25rem"><Text text="Integridade / resultado"/></Column><Column width="8rem" importance="High"><Text text="Arquivo"/></Column></columns>
+<items><ColumnListItem><cells><VBox><ObjectIdentifier title="{dbbackup>sourceName}" text="{dbbackup>environmentText}"/><Text text="{dbbackup>createdText}"/><Text text="{dbbackup>createdBy}"/><Text text="{dbbackup>reason}"/></VBox><ObjectStatus text="{dbbackup>stateText}" state="{dbbackup>stateColor}"/><VBox><Text text="{dbbackup>sizeText}"/><Text text="{dbbackup>expiresText}"/></VBox><VBox><Text text="{dbbackup>resultText}"/><Text text="{dbbackup>sha256}" wrapping="true"/></VBox><Button text="Baixar" icon="sap-icon://download" enabled="{= ${dbbackup>canDownload} &amp;&amp; !${dbbackup>/downloading} }" press=".onDownload"/></cells></ColumnListItem></items>
+</Table>
+<HBox alignItems="Center" class="sapUiSmallMarginTop"><Button text="Anterior" enabled="{= ${dbbackup>/page} > 1 }" press=".onPrevious"/><Text text="{= 'Página ' + ${dbbackup>/page} + ' • ' + ${dbbackup>/total} + ' solicitações' }" class="sapUiSmallMarginBeginEnd"/><Button text="Próxima" enabled="{= ${dbbackup>/page} * 50 &lt; ${dbbackup>/total} }" press=".onNext"/></HBox>
+</VBox></content></Page></mvc:View>

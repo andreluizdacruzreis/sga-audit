@@ -12,7 +12,9 @@ sap.ui.define([
   "sap/m/Button",
   "sap/m/List",
   "sap/m/StandardListItem",
-  "sap/m/Text"
+  "sap/m/Text",
+  "brgaap/sga/model/TicketAccess",
+  "brgaap/sga/model/AdmissionChecklist"
 ], function (
   Controller,
   JSONModel,
@@ -27,7 +29,8 @@ sap.ui.define([
   Button,
   List,
   StandardListItem,
-  Text
+  Text,
+  TicketAccess, AdmissionChecklist
 ) {
   "use strict";
 
@@ -35,6 +38,8 @@ sap.ui.define([
     "brgaap.sga.controller.DepartmentList",
     {
 
+      onAdmissionTemplates: function(){AdmissionChecklist.configure(this);},
+      onCoordinators: function(){TicketAccess.administration(this,"coordinators");},
       _apiBase: "/api/v1",
 
       // ======================================================
@@ -155,6 +160,7 @@ sap.ui.define([
       // ======================================================
 
       onCreateDepartment: function () {
+        if (!this.getOwnerComponent().getModel("permissions").getProperty("/canManageCatalogs")) return;
 
         if (!this._createDepartmentDialog) {
           this._buildCreateDepartmentDialog();
@@ -417,6 +423,7 @@ sap.ui.define([
       // ======================================================
 
       onEditDepartment: function (event) {
+        if (!this.getOwnerComponent().getModel("permissions").getProperty("/canManageCatalogs")) return;
 
         event.cancelBubble();
 
@@ -684,6 +691,7 @@ sap.ui.define([
       // ======================================================
 
       onManageJobTitles: async function (event) {
+        if (!this.getOwnerComponent().getModel("permissions").getProperty("/canManageCatalogs")) return;
 
         event.cancelBubble();
 
@@ -906,6 +914,7 @@ sap.ui.define([
       // ======================================================
 
       onCreateJobTitle: function () {
+        if (!this.getOwnerComponent().getModel("permissions").getProperty("/canManageCatalogs")) return;
 
         if (!this._selectedDepartment) {
 
@@ -1232,6 +1241,7 @@ sap.ui.define([
       // ======================================================
 
       onEditJobTitle: function (event) {
+        if (!this.getOwnerComponent().getModel("permissions").getProperty("/canManageCatalogs")) return;
 
         const jobTitle =
           event

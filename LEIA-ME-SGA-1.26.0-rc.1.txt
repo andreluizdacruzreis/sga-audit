@@ -1,0 +1,21 @@
+SGA — Sistema de Gestão e Auditoria | 1.26.0-rc.1
+CENTRAL DE CONFORMIDADE — PRIMEIRA ETAPA
+
+Requer código completo 1.25.0-rc.1 ou 1.25.1-rc.1.
+Copie as pastas deste ZIP sobre C:\projetos\SGA_Corporativo, substituindo os arquivos.
+Inclui a correção visual dos pop-ups 1.25.1.
+
+NÃO HÁ NOVA MIGRATION.
+O banco precisa estar atualizado até AddOffboardingChecklists, da 1.25.
+Se pendente, use os SQLs CORRIGIDOS enviados anteriormente. Não crie migration do painel.
+
+Na raiz do projeto:
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Publish-Azure.ps1 -Slot homolog
+Execute o comando de deploy apresentado ao final, com o ZIP de publicação gerado.
+Este ZIP é de fontes, não de publicação.
+Renove o login, pressione Ctrl+F5 e confirme a versão 1.26.0-rc.1.
+Abra Meu espaço > Central de Conformidade.
+
+Guia e testes Azure: docs\SGA-1.26.0-rc.1-Central-Conformidade.md
+O painel respeita a visibilidade pessoal/departamental e não mede conformidade integral.
+Após aprovação em homologação, promova o mesmo pacote validado para o outro ambiente.

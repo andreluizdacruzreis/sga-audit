@@ -1,0 +1,21 @@
+SGA — Sistema de Gestão e Auditoria | 1.10.0-rc.1
+Download de backups para o computador, com arquivo temporário protegido na API.
+
+Pacote incremental sobre 1.9.0-rc.1. Arquivos completos alterados.
+Pare a API/frontend e extraia na raiz C:\projetos\SGA_Corporativo.
+Na pasta backend execute dotnet build. NÃO há migration nova.
+
+O Storage fica para uma etapa futura.
+A geração na Azure depende da configuração descrita em:
+docs/SGA-1.10.0-rc.1-Download-Temporario.md
+
+Modo Temporary exige uma única instância e um único executor ativo por banco
+de metadados. Comece com banco pequeno; limite inicial 512 MiB e validade 2h.
+Não habilite a geração antes de concluir a configuração da homologação.
+
+Os scripts startup-sga.sh e install-backup-tools.sh são incluídos pelo
+Publish-Azure.ps1 na raiz da API do ZIP completo.
+Configure o startup personalizado somente DEPOIS de publicar esse novo ZIP.
+Não substitua chaves existentes de criptografia sem preservar as anteriores.
+
+A restauração real ainda será validada em uma base separada de testes.

@@ -33,6 +33,8 @@ public sealed class Department : AuditableEntity
 
     public Guid? ManagerUserId { get; private set; }
 
+    public void SetServiceManager(Guid? userId,string actor){ManagerUserId=userId;Touch(actor);}
+
     public bool IsActive { get; private set; } =
         true;
 

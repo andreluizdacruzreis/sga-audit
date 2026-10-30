@@ -1,0 +1,35 @@
+SGA — Sistema de Gestão e Auditoria — 1.7.0-rc.2
+Seleção múltipla de observadores cadastrados
+Pacote incremental para aplicar sobre 1.7.0-rc.1. Arquivos completos. Não altera o banco nem contém migrations.
+
+INSTALAÇÃO LOCAL
+1. Pare API e frontend.
+2. Extraia na raiz C:\projetos\SGA_Corporativo substituindo os arquivos.
+3. Compile:
+   cd C:\projetos\SGA_Corporativo\backend
+   dotnet build src/SGA.Api/SGA.Api.csproj
+4. Reinicie API/frontend e atualize o navegador com Ctrl+F5. Versão 1.7.0-rc.2.
+5. Não gere nova migration. A AddServiceTickets da versão anterior precisa estar aplicada no banco local antes de abrir a aplicação.
+
+COMO USAR
+- Como operador autorizado, abra o chamado e clique em Incluir observadores.
+- A seleção lista nome, e-mail e departamento dos usuários ativos cadastrados com login. Solicitante e observadores já ativos são excluídos das opções.
+- Selecione um ou mais usuários. Use a pesquisa por nome/e-mail para refinar; as escolhas anteriores permanecem selecionadas entre pesquisas.
+- Informe uma justificativa única e clique em Incluir selecionados.
+- A API revalida todos os usuários, a revisão do chamado e a capacidade (até 100 observadores ativos por chamado). Se algum não estiver elegível ou o limite for ultrapassado, não inclui uma parte do lote.
+- Não há duplicação: usuários já ativos no chamado são ignorados caso a seleção tenha ficado desatualizada.
+- O histórico e a auditoria identificam cada inclusão, com a mesma justificativa do lote.
+- Retirar acesso continua individual, agora pelo identificador do cadastro. Permite retirar inclusive quem ficou inativo após a inclusão.
+- Só operadores daquele chamado podem consultar a lista de opções. A seleção não libera notas/anexos internos, edição ou outros chamados para os observadores.
+- Até 2000 opções por pesquisa. Quando houver mais, a tela avisa para refinar a pesquisa.
+
+TESTES LOCAIS
+1. Selecione duas pessoas, de departamentos diferentes, com uma justificativa. Confira ambas na lista do chamado.
+2. Selecione uma pessoa, pesquise outra e selecione também: confira que a primeira permanece marcada.
+3. Entre com cada observador e verifique consulta somente ao chamado compartilhado e nenhum conteúdo interno.
+4. Retire uma pessoa e verifique a perda desse acesso, preservando o da outra.
+5. Confira histórico e Auditoria. Tente confirmar sem selecionar usuários e sem justificativa: deve solicitar preenchimento.
+6. Duas sessões no mesmo chamado: uma alteração concorrente deve exigir atualização antes de salvar.
+
+VALIDAÇÃO
+Build sem erros/avisos; testes de lotes em provedor de memória, duplicidades, rejeição de lote misto inválido, retirada de inativo e limite sem inserção parcial; verificações de UI para seleção múltipla, preservação em busca, payload de IDs e retirada. A conferência visual e o teste integrado em PostgreSQL continuam no ambiente local do usuário. Nenhum deploy é executado.

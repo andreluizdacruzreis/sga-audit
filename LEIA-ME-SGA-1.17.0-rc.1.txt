@@ -1,0 +1,41 @@
+SGA — Sistema de Gestão e Auditoria
+1.17.0-rc.1 — Conhecimento e lições aprendidas
+
+PACOTE INCREMENTAL SOBRE 1.16.0-rc.1
+Extraia na raiz C:\projetos\SGA_Corporativo, preservando as pastas e substituindo os arquivos correspondentes. São arquivos completos alterados, sem credenciais ou configurações de ambiente.
+
+BANCO DE HOMOLOGAÇÃO — ANTES DO DEPLOY
+Execute integralmente no pgAdmin:
+C:\projetos\SGA_Corporativo\docs\SGA-1.17.0-rc.1-Migration.sql
+Migration incluída: 20261024151709_AddKnowledgeAndLessons.
+Pré-requisito: 20261024000550_AddTicketSatisfaction, da versão 1.16.0-rc.1.
+Não gere novamente a migration: arquivo, Designer e snapshot já estão incluídos.
+Se ocorrer erro, pare, execute ROLLBACK e envie a mensagem. Não insira somente a linha do histórico.
+
+PUBLICAÇÃO
+cd C:\projetos\SGA_Corporativo
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Publish-Azure.ps1 -Slot homolog
+
+Execute o comando exibido pelo script, com o ZIP de publicação gerado. Este ZIP de arquivos-fonte não deve ser enviado diretamente ao App Service. A publicação permanece no momento combinado; nenhum deploy foi realizado por nós.
+
+O QUE FOI ENTREGUE
+- Menu Conhecimento e lições: pesquisa, filtros, cards e visão por situação/categoria.
+- Artigos de apoio, complementares às políticas/POPs.
+- Lições aprendidas vinculadas a incidentes, restritas ao módulo de Incidentes.
+- Causa, aprendizado, plano de melhoria, responsável, prazo, privacidade, verificação de eficácia e evidência.
+- Rascunho, revisão, publicação, arquivamento e histórico de versões.
+- Confirmação de revisão de privacidade/público pelo administrador ao publicar.
+- Rascunho de artigo a partir de chamado resolvido e referência de artigo no histórico interno do chamado.
+
+COMO COMEÇAR
+ARTIGOS: Conhecimento e lições > Novo artigo. Salve o rascunho, preencha o conteúdo e a categoria, envie à revisão. Um administrador confere e publica.
+LIÇÕES: Gestão de Incidentes > detalhes > Registrar lições aprendidas. Revise os dados preenchidos, registre a melhoria, responsável ativo autorizado em Incidentes, prazo, plano de eficácia e análise de privacidade. Salve e envie à revisão. O incidente deve estar resolvido/fechado para publicar a lição.
+PESQUISA: a consulta inicial mostra apenas versões publicadas autorizadas. Marque Gestão e revisão para consultar o trabalho em elaboração no seu escopo.
+
+LIMITES DO ESCOPO
+Sprints, projetos e o fluxo de atualização de sistemas NÃO foram incluídos. O módulo de projetos, inspirado no OpenProject, ficou para o futuro, após concluir os chamados.
+Backups e notificações por e-mail continuam pausados.
+
+VALIDAÇÃO
+Build do backend e SAPUI5; verificações de regras, acesso, preservação da publicação, arquivamento/restauração e tradução de consultas PostgreSQL. Testes de interface com APIs simuladas. A migration e o funcionamento com banco e autenticação reais devem ser validados em homologação da Azure.
+Consulte docs\SGA-1.17.0-rc.1-Conhecimento-Licoes.md para roteiro e regras completas.

@@ -1,0 +1,23 @@
+<mvc:View controllerName="brgaap.sga.controller.DocumentList" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page title="Políticas e Procedimentos" showNavButton="true" navButtonPress=".onBack" busy="{docs>/busy}">
+    <headerContent><Button text="Acompanhar ciências" icon="sap-icon://business-objects-experience" press=".onScienceDashboard"/><Button text="Novo documento" icon="sap-icon://add-document" press=".onCreate"/><Button icon="sap-icon://refresh" tooltip="Atualizar" press=".onRefresh"/></headerContent>
+    <content><VBox class="sapUiSmallMargin">
+      <MessageStrip text="Políticas definem diretrizes; POPs descrevem a execução das atividades. Versões publicadas são preservadas. Somente o aprovador indicado pode publicar, sem aprovar o próprio envio." type="Information" showIcon="true"/>
+      <FlexBox wrap="Wrap" class="sapUiSmallMarginTop">
+        <GenericTile header="Documentos" class="sapUiTinyMarginEnd"><tileContent><TileContent><content><NumericContent value="{docs>/summary/total}"/></content></TileContent></tileContent></GenericTile>
+        <GenericTile header="Políticas" class="sapUiTinyMarginEnd"><tileContent><TileContent><content><NumericContent value="{docs>/summary/policies}"/></content></TileContent></tileContent></GenericTile>
+        <GenericTile header="POPs" class="sapUiTinyMarginEnd"><tileContent><TileContent><content><NumericContent value="{docs>/summary/pops}"/></content></TileContent></tileContent></GenericTile>
+        <GenericTile header="Em aprovação" class="sapUiTinyMarginEnd"><tileContent><TileContent><content><NumericContent value="{docs>/summary/inReview}"/></content></TileContent></tileContent></GenericTile>
+        <GenericTile header="Publicados" class="sapUiTinyMarginEnd"><tileContent><TileContent><content><NumericContent value="{docs>/summary/published}"/></content></TileContent></tileContent></GenericTile>
+        <GenericTile header="Revisão vencida"><tileContent><TileContent><content><NumericContent value="{docs>/summary/overdue}" valueColor="Error"/></content></TileContent></tileContent></GenericTile>
+      </FlexBox>
+      <SearchField value="{docs>/search}" search=".onRefresh" placeholder="Código, título ou categoria" class="sapUiSmallMarginTop"/>
+      <HBox wrap="Wrap" alignItems="Center"><Label text="Tipo" class="sapUiTinyMarginEnd"/><Select selectedKey="{docs>/kind}" change=".onFilter"><items><core:Item key="" text="Todos"/><core:Item key="Policy" text="Política"/><core:Item key="POP" text="POP"/><core:Item key="Standard" text="Norma"/><core:Item key="Plan" text="Plano"/><core:Item key="Manual" text="Manual"/><core:Item key="WorkInstruction" text="Instrução de trabalho"/></items></Select><Label text="Última versão" class="sapUiSmallMarginBegin sapUiTinyMarginEnd"/><Select selectedKey="{docs>/state}" change=".onFilter"><items><core:Item key="" text="Todos os estados"/><core:Item key="Draft" text="Rascunho"/><core:Item key="InReview" text="Em aprovação"/><core:Item key="Published" text="Publicado"/><core:Item key="Obsolete" text="Obsoleto"/></items></Select></HBox>
+      <MessageStrip visible="{docs>/truncated}" text="Exibindo até 1000 documentos. Refine a pesquisa. Cards e filtros representam os documentos carregados." type="Warning"/>
+      <Table items="{docs>/items}" growing="true" noDataText="Nenhum documento encontrado">
+        <columns><Column><Text text="Código / tipo"/></Column><Column><Text text="Título / categoria"/></Column><Column><Text text="Última versão"/></Column><Column><Text text="Publicação atual"/></Column><Column><Text text="Próxima revisão"/></Column></columns>
+        <items><ColumnListItem type="Navigation" press=".onDetail"><cells><ObjectIdentifier title="{docs>document/code}" text="{docs>kindText}"/><ObjectIdentifier title="{docs>latest/title}" text="{docs>latest/category}"/><ObjectStatus text="{docs>latestText}" state="{docs>stateColor}"/><Text text="{docs>publishedText}"/><ObjectStatus text="{docs>reviewText}" state="{docs>reviewColor}"/></cells></ColumnListItem></items>
+      </Table>
+    </VBox></content>
+  </Page>
+</mvc:View>

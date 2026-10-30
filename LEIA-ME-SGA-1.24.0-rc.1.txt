@@ -1,0 +1,36 @@
+SGA — Sistema de Gestão e Auditoria | 1.24.0-rc.1
+CHECKLIST DE ADMISSÃO POR DEPARTAMENTO
+
+Pacote incremental de fontes. Aplique sobre a versão 1.23.0-rc.1, depois da correção das dependências da Central de Trabalho (1.22.1), se necessária na sua cópia.
+
+1. Extraia TODO o ZIP na raiz C:\projetos\SGA_Corporativo, substituindo os arquivos. Não é o ZIP de publicação da Azure.
+2. No pgAdmin, conectado ao banco de HOMOLOGAÇÃO, execute INTEGRALMENTE:
+   docs/SGA-1.24.0-rc.1-Migration.sql
+   O SQL é transacional e idempotente e exige AddTicketEquipmentCustody (1.23).
+   Não execute migrations add: os arquivos C#, Designer e snapshot já estão incluídos.
+3. Confira no banco:
+   SELECT "MigrationId" FROM public."__EFMigrationsHistory" WHERE "MigrationId"='20261024222527_AddAdmissionChecklists';
+4. Na raiz do projeto, gere a publicação:
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Publish-Azure.ps1 -Slot homolog
+5. Execute o comando az webapp deploy impresso pelo script, com --slot homolog e o ZIP versionado recém-gerado.
+6. Confirme a versão 1.24.0-rc.1, faça novo login e siga o roteiro de docs/SGA-1.24.0-rc.1-Checklist-Admissao.md.
+7. Somente após aprovação, promova o MESMO ZIP de publicação para o outro ambiente. Se o banco for separado, aplique o mesmo SQL nesse banco antes da promoção.
+
+ONDE ACESSAR
+- Administrador: Controle de Acessos > Departamentos e Cargos > Modelos de admissão.
+- Chamado de admissão NOVO: detalhe > Checklist de admissão · progresso e pendências.
+- Pendências atribuídas e decisões: Minha Central de Trabalho.
+- Funcionário: Minhas ciências, após ativação e login, para confirmar a própria leitura.
+
+IMPORTANTE PARA O TESTE
+- Crie uma NOVA admissão após publicar a 1.24. Chamados antigos não recebem checklist retroativamente.
+- Sem modelo personalizado ativo, o checklist padrão já é criado automaticamente.
+- O padrão exige termo de entrega assinado anexado para cada equipamento entregue pelo chamado.
+- Obrigatórias pendentes e exceções aguardando decisão bloqueiam a conclusão.
+- Aprovação, provisionamento e patrimônio não aceitam exceções no checklist e continuam sob as regras dos módulos de origem.
+- Exceções dos demais controles exigem justificativa e aprovação de OUTRA pessoa autorizada (coordenador atual do destino ou outro administrador). O solicitante pode retirar sua solicitação pendente.
+- A exceção não ativa usuário, concede acesso, entrega equipamento nem confirma ciência. As pendências do módulo de origem permanecem registradas.
+- A conferência automática de termo identifica o anexo assinado registrado no fluxo existente; a conferência do documento continua com o responsável.
+- Na reabertura, o sistema volta a conferir os registros atuais. A conclusão anterior fica preservada na auditoria.
+
+Build da API e da interface, testes de regras, regressão e teste de interface com dados simulados realizados. A execução do SQL e os testes transacionais/funcionais no PostgreSQL real devem ser feitos em homologação Azure.

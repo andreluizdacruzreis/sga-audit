@@ -1,0 +1,38 @@
+SGA — Sistema de Gestão e Auditoria
+VERSÃO 1.16.0-rc.1 — Avaliação do atendimento
+
+PACOTE INCREMENTAL SOBRE 1.15.0-rc.1
+Extraia na raiz C:\projetos\SGA_Corporativo, mantendo as pastas e substituindo os arquivos correspondentes. Contém arquivos alterados completos, sem credenciais ou configurações de ambiente.
+
+BANCO DE HOMOLOGAÇÃO — ANTES DO DEPLOY
+Execute integralmente no pgAdmin:
+C:\projetos\SGA_Corporativo\docs\SGA-1.16.0-rc.1-Migration.sql
+
+Migration incluída: 20261024000550_AddTicketSatisfaction.
+O timestamp da migration segue UTC. O SQL requer AddTicketSlaAlerts (1.14.0-rc.1). A versão 1.15.0-rc.1 não possui migration própria.
+Não gere outra migration com o mesmo nome: o arquivo, Designer e snapshot já estão no pacote.
+Se ocorrer erro no SQL, pare e execute ROLLBACK antes de qualquer nova tentativa; envie o erro para conferência. Não insira apenas a linha do histórico manualmente.
+
+PUBLICAÇÃO EM HOMOLOGAÇÃO
+cd C:\projetos\SGA_Corporativo
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Publish-Azure.ps1 -Slot homolog
+
+Execute o comando de deploy que o script exibir, usando o ZIP de publicação gerado. Este ZIP de fontes não é o pacote de deploy do App Service.
+A publicação permanece para o momento combinado; não foi executada por nós.
+
+COMO TESTAR
+1. Abra um chamado com o usuário solicitante.
+2. A equipe atribui um responsável, inicia e resolve o chamado.
+3. O solicitante abre os detalhes em Meus chamados e clica em Avaliar atendimento.
+4. Escolha de 1 a 5 estrelas, preencha o comentário se desejar e envie.
+5. Confira o histórico e os cards/gráfico de satisfação.
+6. Reabra e resolva novamente. Deve ser permitido avaliar o novo ciclo, mantendo a avaliação anterior.
+7. Um observador não pode avaliar nem consultar as notas/comentários; um atendente ou administrador não pode avaliar no lugar do solicitante.
+
+Atenção: a coleta começa nas resoluções realizadas com esta versão. Chamados já resolvidos/fechados antes da atualização permanecem preservados, sem convite retroativo. Não reabra chamados reais apenas para criar avaliações de teste.
+
+Mais detalhes e roteiro completo em docs\SGA-1.16.0-rc.1-Avaliacao-Atendimento.md.
+VERIFICAÇÕES DE ENGENHARIA
+Build do backend: sem erros ou avisos. Build SAPUI5 completo e build final da aplicação: concluídos. Modelo EF: sem alterações pendentes após a migration. 34 verificações de regras/modelo/consultas passaram, incluindo autoria, ciclo, reabertura, notas inválidas, comentário opcional, privacidade, agregados e índice único. Verificadas também sintaxe, XML e cálculos do gráfico. Os testes de navegador utilizam APIs simuladas e não substituem a homologação contra PostgreSQL e autenticação reais na Azure.
+
+Backups e notificações por e-mail continuam pausados.

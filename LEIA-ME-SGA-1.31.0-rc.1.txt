@@ -1,0 +1,36 @@
+SGA — Sistema de Gestão e Auditoria
+1.31.0-rc.1 — Inventário físico e conciliação
+
+Pacote incremental sobre o código COMPLETO 1.30.0-rc.1.
+Extraia na raiz C:\projetos\SGA_Corporativo substituindo os arquivos.
+Este é um ZIP de fontes, não o ZIP de publicação da Azure.
+
+Acesse Patrimônio → Inventário de Ativos → Inventário físico.
+Campanhas com dados de referência preservados, conferência manual,
+divergências, aprovação de plano, execução e validação independente.
+Fotos são OPCIONAIS em todas as etapas; a conclusão funciona sem fotos.
+Nenhuma ação da campanha altera automaticamente cadastro ou custódia.
+
+1. Faça backup do banco de homologação.
+2. Banco já na 1.30: execute docs/SGA-1.31.0-rc.1-Migration.sql inteiro.
+   Se faltarem migrações anteriores, use Atualizacao-Acumulada.sql.
+   Nova migration: 20261025150914_AddPhysicalAssetInventory.
+   Ela já está incluída. NÃO execute migrations add nem edite o histórico EF.
+3. Na raiz:
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Publish-Azure.ps1 -Slot homolog
+   Execute o comando de deploy indicado pelo script usando o ZIP de publicação.
+4. Confirme 1.31.0-rc.1 e valide com inventariante/conferente distintos.
+
+Guia: docs/SGA-1.31.0-rc.1-Inventario-Fisico.md.
+Não há novas variáveis de ambiente. Campanhas visíveis aos responsáveis e
+à administração. Responsáveis precisam estar ativos com Patrimônio liberado.
+A conferência e a execução não podem ser aprovadas pelo próprio autor.
+
+Verificações: 56 novas + 270 regressões do servidor aprovadas
+(50 manutenção, 35 inventário, 30 equipamentos, 102 desligamento, 53 admissão).
+34 asserções de interface: 14 da campanha sem fotos e 20 do inventário/garantia.
+Compilação Release sem erros/avisos; interface SAPUI5 compilada; XML/JS verificados.
+SQL incremental e acumulado com sintaxe PostgreSQL verificada e sem BOM.
+Modelo EF sem alterações pendentes após a migration.
+A aplicação real no PostgreSQL Azure, o acabamento visual e o fluxo completo
+entre operadores ficam para homologação. Nenhum deploy realizado nesta entrega.

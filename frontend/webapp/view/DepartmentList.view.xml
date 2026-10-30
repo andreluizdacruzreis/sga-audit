@@ -36,12 +36,14 @@
                         search=".onSearch"/>
 
                     <ToolbarSpacer/>
+                    <Button text="Modelos de admissão" icon="sap-icon://task" visible="{permissions>/canAdmin}" press=".onAdmissionTemplates"/>
+                    <Button text="Coordenadores" icon="sap-icon://manager" visible="{permissions>/canAdmin}" press=".onCoordinators"/>
 
-                    <Button
+                    <HBox visible="{permissions>/canManageCatalogs}"><Button
                         text="Novo Departamento"
                         icon="sap-icon://add"
                         type="Emphasized"
-                        press=".onCreateDepartment"/>
+                        press=".onCreateDepartment"/></HBox>
 
                 </OverflowToolbar>
 
@@ -97,17 +99,17 @@
                                 justifyContent="End"
                                 alignItems="Center">
 
-                                <Button
+                                <HBox visible="{permissions>/canManageCatalogs}"><Button
                                     icon="sap-icon://edit"
                                     type="Transparent"
                                     tooltip="Editar departamento"
-                                    press=".onEditDepartment"/>
+                                    press=".onEditDepartment"/></HBox>
 
-                                <Button
+                                <HBox visible="{permissions>/canManageCatalogs}"><Button
                                     icon="sap-icon://employee"
                                     type="Transparent"
                                     tooltip="Gerenciar cargos"
-                                    press=".onManageJobTitles"/>
+                                    press=".onManageJobTitles"/></HBox>
 
                             </HBox>
 

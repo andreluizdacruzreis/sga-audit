@@ -1,0 +1,48 @@
+SGA — Sistema de Gestão e Auditoria
+1.18.0-rc.1 — Avisos de RH e controle de acessos
+
+INCREMENTAL SOBRE 1.17.0-rc.1
+Extraia na raiz C:\projetos\SGA_Corporativo. São arquivos completos alterados. Não contém configurações de ambiente ou credenciais.
+
+ANTES DO DEPLOY
+Execute integralmente, no pgAdmin do banco de homologação:
+C:\projetos\SGA_Corporativo\docs\SGA-1.18.0-rc.1-Migration.sql
+
+Migration: 20261024171607_AddHrTicketMovements.
+Pré-requisito: 20261024151709_AddKnowledgeAndLessons (1.17.0-rc.1).
+Não gere novamente a migration: arquivo, Designer e snapshot já estão incluídos.
+Em caso de erro, pare e execute ROLLBACK. Não insira somente o registro no histórico.
+
+DEPLOY EM HOMOLOGAÇÃO
+cd C:\projetos\SGA_Corporativo
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Publish-Azure.ps1 -Slot homolog
+Execute o comando de deploy exibido pelo script com o ZIP de publicação gerado.
+Este ZIP de fontes não é o pacote para enviar diretamente ao App Service.
+
+CONFIGURAR AS CATEGORIAS (ADMINISTRADOR)
+Administração > Categorias e automações:
+1. Aviso de desligamento; departamento RH; automação RH: Desligamento; sem criação de incidente.
+2. Férias / afastamento; departamento RH; automação RH: Férias / afastamento; sem criação de incidente.
+
+Use o departamento RH real já cadastrado. Não há inferência pelo nome nem mudança automática de categorias antigas. Se o RH ainda não existir, cadastre-o pelo fluxo atual e associe os usuários responsáveis. Os operadores de RH precisam estar nesse departamento e ter o módulo Chamados liberado; a administração também pode tratar os avisos.
+
+FLUXO
+- Na abertura, selecionar colaborador cadastrado e data efetiva. O status não muda na abertura.
+- Iniciar o atendimento e atribuir responsável ativo.
+- Conferir / executar aviso de RH: a data deve ter chegado; conferir nome/e-mail; confirmar e-mail e justificar.
+- Desligamento: Inativo, revogação dos vínculos ativos/suspensos, cancelamento de solicitações de acesso em aberto e invalidação das sessões do SGA.
+- Férias: Suspenso, vínculos ativos passam a suspensos, solicitações em aberto são canceladas e sessões do SGA invalidadas. Vínculos previamente revogados permanecem revogados.
+- Resolver exige execução confirmada e consistente. Depois da resolução válida, o fechamento preserva o fato histórico mesmo se houver retomada autorizada posterior.
+- Fila Avisos de RH em aberto ordenada pela data efetiva; inclui os já aplicados ainda aguardando resolução.
+
+TESTE
+Use colaborador não administrador de teste e outro usuário autorizado para executar. Teste data futura (deve impedir), data atual, suspensão/revogação, resolução antes/depois da execução e privacidade com usuário de outro departamento. A própria conta e contas administradoras são protegidas.
+
+RETORNO DE AFASTAMENTO
+Não é automático. Gestão de Acessos > Usuários > Retomar, disponível para Suspenso. Exige confirmação do e-mail e justificativa. Se houver último dia informado, aguarda passar esse dia; exige que a tratativa esteja resolvida/fechada. Retoma somente vínculos suspensos ainda válidos e com sistema/perfil ativos; revogados e vencidos não são reativados. Ações já aplicadas não são desfeitas cancelando o aviso.
+
+VALIDAÇÃO
+Build .NET sem erros/avisos, build SAPUI5, 41 verificações de regras/consultas/permissões e testes de tela com APIs simuladas. O funcionamento com PostgreSQL, concorrência e autenticação reais deve ser homologado na Azure. Nenhum deploy foi executado por nós.
+
+Consulte docs\SGA-1.18.0-rc.1-Avisos-RH.md para regras e roteiro completos.
+Backups, e-mails e o futuro módulo de projetos continuam fora desta entrega.

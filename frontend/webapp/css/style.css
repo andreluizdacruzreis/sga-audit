@@ -1,3 +1,554 @@
-.sgaPage .sapMPageHeader { box-shadow: none; }
-.sgaAccessCard { border: 1px solid #d9e2f2; border-radius: .75rem; padding: 1rem; background: #fff; }
-.sapUiSizeCompact .sapMListTblCell { vertical-align: middle; }
+:root {
+  --sga-bg: #f4f7fb;
+  --sga-surface: #ffffff;
+  --sga-surface-soft: #f8fafc;
+  --sga-surface-hover: #f1f5f9;
+  --sga-border: #e2e8f0;
+  --sga-text: #172033;
+  --sga-text-secondary: #64748b;
+  --sga-text-muted: #94a3b8;
+  --sga-primary: #0a6ed1;
+  --sga-primary-hover: #085caf;
+  --sga-primary-soft: #eaf3fc;
+  --sga-primary-border: #b9d9f7;
+  --sga-success: #107e3e;
+  --sga-success-soft: #edf8f1;
+  --sga-warning: #c35500;
+  --sga-warning-soft: #fff4e5;
+  --sga-danger: #bb0000;
+  --sga-danger-soft: #fdeeee;
+  --sga-info: #0a6ed1;
+  --sga-info-soft: #eef6fd;
+  --sga-radius-sm: 0.5rem;
+  --sga-radius-md: 0.75rem;
+  --sga-radius-lg: 1rem;
+  --sga-radius-xl: 1.25rem;
+  --sga-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+  --sga-shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --sga-shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.10);
+  --sga-space-1: 0.25rem;
+  --sga-space-2: 0.5rem;
+  --sga-space-3: 0.75rem;
+  --sga-space-4: 1rem;
+  --sga-space-5: 1.25rem;
+  --sga-space-6: 1.5rem;
+  --sga-space-8: 2rem;
+  --sga-space-10: 2.5rem;
+  --sga-shell-header-height: 4.75rem;
+  --sga-shell-sidebar-width: 20rem;
+}
+
+html,
+body,
+#content,
+.sapUiBody {
+  min-height: 100%;
+  background: var(--sga-bg);
+}
+
+body.sapUiBody {
+  margin: 0;
+  color: var(--sga-text);
+  font-family: "72", "Segoe UI", Arial, sans-serif;
+}
+
+.sgaPage {
+  background: var(--sga-bg);
+}
+
+.sgaPage .sapMPageHeader {
+  box-shadow: none;
+}
+
+.sgaPage .sapMPageBgStandard,
+.sgaPage .sapMPageEnableScrolling {
+  background: var(--sga-bg);
+}
+
+.sgaPageContent {
+  padding: var(--sga-space-6);
+}
+
+.sgaPageHeaderBlock {
+  margin-bottom: var(--sga-space-6);
+}
+
+.sgaPageTitle {
+  color: var(--sga-text);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.sgaPageSubtitle {
+  color: var(--sga-text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.sgaSurface {
+  background: var(--sga-surface);
+  border: 1px solid var(--sga-border);
+  border-radius: var(--sga-radius-lg);
+  box-shadow: var(--sga-shadow-sm);
+}
+
+.sgaCard {
+  background: var(--sga-surface);
+  border: 1px solid var(--sga-border);
+  border-radius: var(--sga-radius-lg);
+  box-shadow: var(--sga-shadow-sm);
+  padding: var(--sga-space-5);
+}
+
+.sgaCardTitle {
+  color: var(--sga-text);
+  font-weight: 700;
+}
+
+.sgaCardSubtitle {
+  color: var(--sga-text-secondary);
+}
+
+.sgaMetricCard {
+  min-width: 11rem;
+  min-height: 7rem;
+  padding: var(--sga-space-5);
+  background: var(--sga-surface);
+  border: 1px solid var(--sga-border);
+  border-radius: var(--sga-radius-lg);
+  box-shadow: var(--sga-shadow-sm);
+}
+
+.sgaMetricValue {
+  color: var(--sga-text);
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.sgaMetricLabel {
+  color: var(--sga-text-secondary);
+  font-size: 0.875rem;
+}
+
+.sgaToolbar {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+.sgaFilterBar {
+  padding: var(--sga-space-4);
+  background: var(--sga-surface);
+  border: 1px solid var(--sga-border);
+  border-radius: var(--sga-radius-md);
+}
+
+.sgaAccessCard {
+  border: 1px solid var(--sga-border);
+  border-radius: var(--sga-radius-md);
+  padding: var(--sga-space-4);
+  background: var(--sga-surface);
+  box-shadow: var(--sga-shadow-sm);
+}
+
+.sgaRoundedInput .sapMInputBaseContentWrapper,
+.sgaRoundedSelect.sapMSlt,
+.sgaRoundedTextArea .sapMInputBaseContentWrapper {
+  border-radius: var(--sga-radius-sm);
+}
+
+.sgaPrimaryButton .sapMBtnInner {
+  border-radius: var(--sga-radius-sm);
+  font-weight: 700;
+}
+
+.sgaSecondaryButton .sapMBtnInner,
+.sgaDangerButton .sapMBtnInner {
+  border-radius: var(--sga-radius-sm);
+}
+
+.sgaStatusBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sga-space-2);
+  min-height: 1.75rem;
+  padding: 0 var(--sga-space-3);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.sgaStatusSuccess {
+  color: var(--sga-success);
+  background: var(--sga-success-soft);
+}
+
+.sgaStatusWarning {
+  color: var(--sga-warning);
+  background: var(--sga-warning-soft);
+}
+
+.sgaStatusDanger {
+  color: var(--sga-danger);
+  background: var(--sga-danger-soft);
+}
+
+.sgaStatusInfo {
+  color: var(--sga-info);
+  background: var(--sga-info-soft);
+}
+
+.sgaMutedText {
+  color: var(--sga-text-secondary) !important;
+}
+
+.sgaPrimaryText {
+  color: var(--sga-text) !important;
+}
+
+.sgaSectionSpacing {
+  margin-bottom: var(--sga-space-6);
+}
+
+.sgaTable {
+  overflow: hidden;
+  background: var(--sga-surface);
+  border: 1px solid var(--sga-border);
+  border-radius: var(--sga-radius-lg);
+  box-shadow: var(--sga-shadow-sm);
+}
+
+.sgaTable .sapMListTblHeaderCell {
+  background: var(--sga-surface-soft);
+}
+
+.sgaTable .sapMListTblRow {
+  background: var(--sga-surface);
+}
+
+.sgaTable .sapMListTblRow:hover {
+  background: var(--sga-surface-hover);
+}
+
+.sgaTable .sapMListTblCell {
+  border-color: var(--sga-border);
+}
+
+.sapUiSizeCompact .sapMListTblCell {
+  vertical-align: middle;
+}
+
+.sgaDialog .sapMDialogSection {
+  background: var(--sga-bg);
+}
+
+.sgaDialog .sapMDialogScrollCont {
+  padding: var(--sga-space-5);
+}
+
+.sgaShell {
+  width: 100%;
+  height: 100%;
+  background: var(--sga-bg);
+}
+
+.sgaShellSidebar {
+  width: var(--sga-shell-sidebar-width) !important;
+  min-width: var(--sga-shell-sidebar-width) !important;
+  max-width: var(--sga-shell-sidebar-width) !important;
+  background: var(--sga-surface);
+  border-right: 1px solid var(--sga-border);
+  box-shadow: 2px 0 14px rgba(15, 23, 42, 0.05);
+  overflow: hidden;
+}
+
+.sgaShellSidebar > .sapMFlexItem:first-child {
+  padding: 0.25rem 0;
+  border-bottom: 1px solid var(--sga-border);
+}
+
+.sgaShellSidebar .sapMTitle {
+  color: var(--sga-text);
+  font-weight: 700;
+}
+
+.sgaShellSidebar .sapMText {
+  line-height: 1.35;
+}
+
+.sgaShellSidebar .sapFAvatar {
+  background: var(--sga-primary-soft);
+  border: 1px solid var(--sga-primary-border);
+}
+
+.sgaShellSidebar .sapFAvatar .sapUiIcon {
+  color: var(--sga-primary);
+}
+
+.sgaShellSidebar .sapTntSideNavigation {
+  width: 100% !important;
+  border: 0;
+  background: var(--sga-surface);
+}
+
+.sgaShellSidebar .sapTntNavLIItem {
+  margin: 0.125rem 0.45rem;
+  border-radius: var(--sga-radius-sm);
+}
+
+.sgaShellSidebar .sapTntNavLIItem:hover {
+  background: var(--sga-surface-hover);
+}
+
+.sgaShellSidebar .sapTntNavLIItemSelected {
+  background: var(--sga-primary-soft) !important;
+  box-shadow: inset 3px 0 0 var(--sga-primary);
+}
+
+.sgaShellSidebar .sapTntNavLIItemSelected .sapTntNavLIText,
+.sgaShellSidebar .sapTntNavLIItemSelected .sapUiIcon {
+  color: var(--sga-primary) !important;
+  font-weight: 700;
+}
+
+.sgaShellSidebar .sapTntNavLIText {
+  font-size: 0.95rem;
+}
+
+.sgaShellSidebar .sapTntNavLIGroup {
+  margin-top: 0.2rem;
+}
+
+.sgaShellSidebar .sapTntNavLIGroupItem {
+  padding-left: 0.25rem;
+}
+
+.sgaShellHeader {
+  min-height: var(--sga-shell-header-height);
+  padding: 0 var(--sga-space-5);
+  background: var(--sga-surface);
+  border-bottom: 1px solid var(--sga-border);
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.03);
+}
+
+.sgaShellBrand {
+  color: var(--sga-text) !important;
+  font-weight: 700;
+}
+
+.sgaShellBrandAccent {
+  color: var(--sga-primary) !important;
+}
+
+.sgaShellContent {
+  min-width: 0;
+  background: var(--sga-bg);
+}
+
+.sgaUserChip {
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--sga-border);
+  border-radius: 999px;
+  background: var(--sga-surface-soft);
+}
+
+.sgaUserChip .sapFAvatar {
+  background: var(--sga-primary-soft);
+}
+
+.sgaUserChip .sapFAvatar .sapUiIcon {
+  color: var(--sga-primary);
+}
+
+.sgaDivider {
+  height: 1px;
+  background: var(--sga-border);
+}
+
+@media (max-width: 1440px) {
+  :root {
+    --sga-shell-sidebar-width: 19rem;
+  }
+}
+
+@media (max-width: 1280px) {
+  :root {
+    --sga-shell-sidebar-width: 18rem;
+  }
+}
+
+@media (max-width: 1024px) {
+  :root {
+    --sga-shell-sidebar-width: 16rem;
+  }
+
+  .sgaPageContent {
+    padding: var(--sga-space-4);
+  }
+}
+
+@media (max-width: 768px) {
+  .sgaPageContent {
+    padding: var(--sga-space-3);
+  }
+
+  .sgaMetricCard {
+    min-width: 100%;
+  }
+}
+
+/* SGA 1.9: identidade da plataforma e espaços de trabalho. */
+:root { --sga-primary:#136bd5; --sga-bg:#f3f6fb; --sga-shell-sidebar-width:17rem; --sga-shell-header-height:4.5rem; }
+html,body,#content,body>[data-sap-ui-component] { height:100%; }
+.sgaShell { overflow:hidden; }
+.sgaShellSidebar { flex-shrink:0; width:17rem!important; min-width:17rem; background:#10233f!important; border:0!important; padding:0; }
+.sgaShellSidebar .sgaShellBrand { color:#fff!important; font-size:1.65rem; letter-spacing:.08em; }
+.sgaShellSidebar .sgaMutedText { color:#bac9df!important; font-size:.75rem; line-height:1.35; }
+.sgaShellSidebar .sapTntSideNavigation { background:transparent!important; border:0!important; width:100%!important; min-height:0; }
+.sgaShellSidebar .sapTntNavigationList, .sgaShellSidebar .sapTntNL, .sgaShellSidebar .sapTntNLI, .sgaShellSidebar .sapTntNLIGroup, .sgaShellSidebar .sapTntNavLI, .sgaShellSidebar .sapTntNavLIItem { background:transparent!important; }
+.sgaShellSidebar .sapTntNLIText,.sgaShellSidebar .sapTntNLI .sapUiIcon,.sgaShellSidebar .sapTntNavLIText,.sgaShellSidebar .sapTntNavLIItem .sapUiIcon { color:#dbe5f3!important; }
+.sgaShellSidebar .sapTntNLIText,.sgaShellSidebar .sapTntNavLIText { font-size:.81rem; }
+.sgaShellSidebar .sapTntNLI:hover,.sgaShellSidebar .sapTntNavLIItem:hover { background:#1a3659!important; }
+.sgaShellSidebar .sapTntNLISelected,.sgaShellSidebar .sapTntNLISelected>.sapTntNLIItem,.sgaShellSidebar .sapTntNavLIItemSelected { background:#20476f!important; box-shadow:inset 3px 0 #68c5ff; }
+.sgaShellSidebar .sapTntNLISelected .sapTntNLIText,.sgaShellSidebar .sapTntNavLIItemSelected .sapTntNavLIText { color:white!important; }
+.sgaShellHeader { flex-shrink:0; margin:0!important; padding:0 1.25rem; height:4.5rem!important; border-radius:0; }
+.sgaShellHeader .sapMTitle { font-size:.93rem; font-weight:700; }
+.sgaShellHeader .sgaMutedText { font-size:.72rem; }
+.sgaShellContent { min-height:0; }
+.sgaShellContent .sapMPageBgStandard { background:#f3f6fb; }
+.sgaShellContent .sapMPageHeader .sapMBar { box-shadow:none; border-bottom:1px solid #e3eaf3; background:white; }
+.sgaWorkspace { padding:1.5rem; max-width:1600px; margin:0 auto; box-sizing:border-box; width:100%; }
+.sgaHero { background:linear-gradient(120deg,#e7f0fe,#f7fbff); border:1px solid #dbe7f7; border-radius:1rem; padding:1.75rem 2rem; margin-bottom:1.5rem; gap:.45rem; }
+.sgaHero .sapMTitle { font-size:1.9rem; line-height:1.2; color:#132c4e; font-weight:700; letter-spacing:-.04rem; }
+.sgaHero .sapMText { color:#4d647f; max-width:55rem; font-size:.95rem; line-height:1.6; }
+.sgaHero .sapMObjStatusText { font-size:.74rem; font-weight:700; letter-spacing:.05em; }
+.sgaMetrics,.sgaModuleGrid,.sgaAppGrid { gap:1rem; }
+.sgaMetrics { margin-bottom:1.75rem; }
+.sgaMetricCard { flex:1 1 180px; min-width:180px; background:white; border:1px solid #e0e7f1; border-radius:.85rem; padding:1.2rem; box-shadow:0 4px 16px #19365a05; box-sizing:border-box; }
+.sgaMetricCard>.sapMFlexItem:first-child .sapMText { color:#5b6d83; font-weight:700; letter-spacing:.04em; font-size:.68rem; }
+.sgaMetricCard .sapMObjectNumber { padding:.5rem 0; }
+.sgaMetricCard .sapMObjectNumberText { font-size:2rem; color:#173b63; }
+.sgaMetricCard .sapMText { color:#6b7f96; font-size:.78rem; }
+.sgaModuleCard,.sgaApplicationCard { flex:1 1 260px; width:calc(33.333% - 1rem); min-width:250px; max-width:calc(50% - .5rem); padding:1.35rem; border:1px solid #dfe7f1; border-radius:.85rem; background:white; box-sizing:border-box; box-shadow:0 4px 16px #19365a05; }
+.sgaModuleCard:hover,.sgaApplicationCard:hover { border-color:#a7c5ed; box-shadow:0 7px 22px #19365a0e; }
+.sgaModuleCard .sapMTitle,.sgaApplicationCard .sapMTitle { color:#1d3655; font-weight:700; font-size:1rem; }
+.sgaModuleCard .sapFAvatar,.sgaApplicationCard .sapFAvatar { background:#eaf3ff; color:#1768bf; border-radius:.7rem; }
+.sgaModuleDescription { min-height:3.5rem; margin:.6rem 0 .4rem; color:#62748b; font-size:.85rem; line-height:1.45; }
+.sgaApplicationUrl { overflow-wrap:anywhere; color:#657c98; font-size:.75rem; }
+.sgaFilterBar { gap:.65rem; margin-bottom:1rem; }
+.sgaFilterBar>.sapMFlexItem { max-width:100%; }
+.sgaFilterBar .sapMSF,.sgaFilterBar .sapMSlt { max-width:100%; }
+.sgaSurface { border:1px solid #dfe7f1; border-radius:.85rem; background:white; overflow:hidden; }
+.sgaSurface .sapMPanelHdr { font-weight:700; color:#203a5a; }
+.sgaTable .sapMListTblHeaderCell { background:#edf3fa; }
+.sgaTable .sapMListTblHeaderCell .sapMText { color:#385574; font-weight:700; }
+.sgaTable .sapMListTblCell { vertical-align:middle; }
+.sgaLogin { min-height:100vh; padding:3rem 1.5rem; box-sizing:border-box; gap:5rem; background:radial-gradient(ellipse at 20% 30%,#214b78,#10243f 65%); }
+.sgaLoginBrand { width:31rem; max-width:100%; color:white; }
+.sgaLoginBrand .sapMTitle,.sgaLoginBrand .sapMText,.sgaLoginBrand .sapMObjStatusText { color:#e8f1ff!important; }
+.sgaLoginBrand>.sapMFlexItem:nth-child(2) .sapMTitle { font-size:3rem; font-weight:700; letter-spacing:.1em; }
+.sgaLoginBrand .sgaLoginSubtitle { font-size:1.15rem; }
+.sgaLoginBrand .sapMTitle { font-size:2.15rem; line-height:1.2; }
+.sgaLoginBrand .sapMText { line-height:1.6; }
+.sgaLoginBrand .sapFAvatar { background:#ffffff18; border:1px solid #ffffff30; color:white; }
+.sgaLoginCard { width:27rem; max-width:100%; background:white; padding:2.5rem; border-radius:1.2rem; box-sizing:border-box; box-shadow:0 24px 70px #0003; }
+.sgaLoginCard .sapMTitle { color:#173456; font-size:1.5rem; font-weight:700; }
+.sgaLoginCard .sapMLabel { color:#3e536d; }
+.sgaLoginCard .sapMBtnInner { border-radius:.5rem; }
+@media(min-width:1600px){.sgaModuleCard,.sgaApplicationCard{max-width:calc(33.333% - .7rem);}}
+@media(max-width:999px){.sgaShellSidebar{position:absolute;top:4.5rem;bottom:0;z-index:20;box-shadow:10px 0 32px #0003;height:calc(100% - 4.5rem)!important;} .sgaUserChip{border:0;background:transparent;padding:.25rem;} .sgaUserChip>.sapMFlexItem:last-child{display:none;} .sgaLogin{gap:2rem;} .sgaLoginBrand{width:27rem;} .sgaLoginBrand .sapMTitle{font-size:1.7rem;} }
+@media(max-width:600px){.sgaWorkspace{padding:1rem;} .sgaHero{padding:1.3rem;} .sgaHero .sapMTitle{font-size:1.5rem;} .sgaModuleCard,.sgaApplicationCard{width:100%;min-width:0;max-width:100%;flex-basis:100%;} .sgaMetricCard{min-width:0;flex-basis:calc(50% - .5rem);} .sgaShellHeader{padding:0 .3rem;} .sgaShellHeader .sapMTitle{font-size:.77rem;} .sgaLogin{padding:2rem 1rem;gap:1.75rem;} .sgaLoginBrand{width:100%;} .sgaLoginBrand .sapFAvatar{display:none;} .sgaLoginBrand .sapMTitle{font-size:1.4rem;} .sgaLoginCard{padding:1.75rem;width:100%;} }
+
+.sgaMetricCard .sapMObjectNumberText { line-height:2.3rem; }
+.sgaMetricCard .sapMObjectNumberStatusWarning .sapMObjectNumberText { color:#996000; }
+.sgaLoginCard .sapMInputBase { height:2.75rem; }
+.sgaLoginCard .sapMInputBaseContentWrapper,.sgaLoginCard .sapMInputBaseInner { height:2.5rem; }
+.sgaLoginCard .sapMBtn { height:2.9rem; }
+.sgaLoginCard .sapMBtnInner { height:2.6rem; }
+.sgaLoginCard .sapMBtnContent { line-height:2.5rem; }
+
+.sgaApplicationForm { padding:.75rem 1.25rem 1.25rem; box-sizing:border-box; }
+.sgaApplicationForm .sapMLabel { padding-top:.5rem; }
+
+/* Personal work center: consistent spacing, visible focus and responsive work items. */
+.sgaWorkHero { border-left:4px solid #2563eb; }
+.sgaWorkCards { gap:.2rem; }
+.sgaWorkTile { border-radius:1rem; }
+.sgaWorkTile:focus-within { outline:3px solid #1d4ed8; outline-offset:3px; }
+.sgaWorkPanel { border:1px solid #e2e8f0; border-radius:1rem; overflow:hidden; background:#fff; }
+.sgaWorkPanel>.sapMPanelContent { padding:1rem; }
+.sgaWorkTabs { border-radius:.8rem; overflow:hidden; }
+.sgaWorkFilterText { display:block; padding:.75rem .25rem; color:#526378; }
+.sgaWorkTable .sapMListTblCell { padding-top:1rem; padding-bottom:1rem; vertical-align:middle; }
+.sgaWorkTable .sapMObjectIdentifierTitle { font-weight:600; }
+.sgaWorkEmpty { padding:2.5rem 1rem; gap:.75rem; text-align:center; }
+.sgaWorkEmpty .sapFAvatar { background:#e8f5ed; color:#166534; }
+.sgaWorkDistribution { max-width:50rem; margin:.5rem 0; }
+.sgaWorkChartRow { margin:1rem 0; }
+.sgaWorkChartRow>div { display:flex; justify-content:space-between; gap:1rem; margin-bottom:.35rem; }
+.sgaWorkChartRow svg { width:100%; height:.5rem; display:block; }
+.sgaWorkEmptyChart { padding:1rem; color:#526378; }
+@media(max-width:600px){.sgaWorkHero .sapMTitle{font-size:1.5rem}.sgaWorkTile{width:calc(50% - 1.25rem);min-width:9rem}.sgaWorkPanel>.sapMPanelContent{padding:.5rem}.sgaWorkTable .sapMListTblCell{padding:.75rem .4rem}.sgaWorkFilters{margin-bottom:.4rem}}
+
+/* Shared form rhythm for the first group of operational dialogs. */
+.sgaUnifiedDialog .sapMDialogSection .sapMLabel { padding-top:.65rem; font-weight:600; color:#29435f; }
+.sgaUnifiedDialog .sapMDialogSection .sapMTitle { color:#173456; }
+.sgaUnifiedDialog .sapMDialogSection .sapMTextArea { margin-bottom:.35rem; }
+.sgaUnifiedDialog .sapMDialogSection .sapMMsgStrip { margin-top:.7rem; margin-bottom:.7rem; }
+.sgaUnifiedDialog .sapMDialogFooter .sapMBtnInner { border-radius:.5rem; }
+@media(max-width:600px){
+ .sgaWorkCards { gap:.75rem; margin-bottom:.75rem; }
+ .sgaWorkCards>.sapMFlexItem { flex:0 0 calc(50% - .375rem); max-width:calc(50% - .375rem); min-width:0; }
+ .sgaWorkCards .sgaWorkTile { width:100%!important; min-width:0!important; margin:0!important; }
+}
+
+/* Admission checklists: labelled progress, responsive metrics and readable evidence. */
+.sgaAdmissionMetrics {gap:.75rem;margin:1rem 0;}
+.sgaAdmissionMetric {flex:1 1 12rem;min-width:0;padding:1rem;border:1px solid var(--sapGroup_ContentBorderColor,#dbe3ee);border-radius:1rem;background:var(--sapGroup_ContentBackground,#fff);box-sizing:border-box;}
+.sgaAdmissionMetric .sapMTitle {margin:.35rem 0;}
+.sgaAdmissionMetric .sapMText {color:var(--sapContent_LabelColor,#475569);}
+.sgaAdmissionStep {padding:1.2rem;margin-top:1rem;border:1px solid var(--sapGroup_ContentBorderColor,#dbe3ee);border-radius:1rem;background:var(--sapGroup_ContentBackground,#fff);box-sizing:border-box;gap:.35rem;}
+.sgaAdmissionEyebrow {font-size:.75rem;letter-spacing:.04em;font-weight:600;color:var(--sapContent_LabelColor,#475569);}
+.sgaAdmissionMuted {color:var(--sapContent_LabelColor,#475569);}
+.sgaAdmissionActions {gap:.5rem;margin-top:.6rem;}
+@media(max-width:600px){.sgaAdmissionMetric {flex-basis:calc(50% - .75rem);padding:.75rem;}.sgaAdmissionStep {padding:.8rem;}.sgaAdmissionActions .sapMBtn {max-width:100%;}}
+.sgaAdmissionMetrics {display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;}
+.sgaAdmissionMetrics>.sapMFlexItem {min-width:0;}
+.sgaAdmissionMetric {width:100%;height:100%;}
+@media(max-width:800px){.sgaAdmissionMetrics {grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+/* 1.25.1: one content gutter per dialog, independent of form width/margins.
+   Direct children only: nested tables, sections and message boxes keep UI5 layout. */
+.sapMDialog:not(.sapMMessageDialog) > .sapMDialogSection > .sapMDialogScroll > .sapMDialogScrollCont {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 1.25rem;
+}
+.sapMDialog:not(.sapMMessageDialog) > .sapMDialogSection > .sapMDialogScroll > .sapMDialogScrollCont > .sapUiSmallMargin,
+.sapMDialog:not(.sapMMessageDialog) > .sapMDialogSection > .sapMDialogScroll > .sapMDialogScrollCont > .sapUiMediumMargin,
+.sapMDialog:not(.sapMMessageDialog) > .sapMDialogSection > .sapMDialogScroll > .sapMDialogScrollCont > .sapUiResponsiveMargin {
+  margin: 0 !important;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+@media (max-width: 600px) {
+  .sapMDialog:not(.sapMMessageDialog) > .sapMDialogSection > .sapMDialogScroll > .sapMDialogScrollCont {
+    padding: 1rem;
+  }
+}
+
+/* Compliance overview: readable cards and charts, no fixed-width data table. */
+.sgaComplianceMetrics {gap:1rem;margin-bottom:1rem;}
+.sgaComplianceMetric {flex:1 1 12rem;min-width:0;background:var(--sapGroup_ContentBackground,#fff);border:1px solid var(--sapGroup_ContentBorderColor,#dbe3ee);border-radius:1rem;padding:1.25rem;box-sizing:border-box;gap:.6rem;}
+.sgaComplianceMetric .sapMObjectNumberText {font-size:2rem;line-height:2.3rem;}
+.sgaComplianceCharts,.sgaComplianceAreas {gap:1rem;margin-top:1rem;}
+.sgaComplianceChart {flex:1 1 24rem;min-width:0;padding:1.4rem;background:var(--sapGroup_ContentBackground,#fff);border:1px solid var(--sapGroup_ContentBorderColor,#dbe3ee);border-radius:1rem;box-sizing:border-box;}
+.sgaComplianceArea {flex:1 1 19rem;min-width:0;padding:1.25rem;border:1px solid var(--sapGroup_ContentBorderColor,#dbe3ee);background:var(--sapGroup_ContentBackground,#fff);border-radius:1rem;gap:.6rem;box-sizing:border-box;}
+.sgaCompliancePriority {padding:1.2rem;margin-top:.8rem;border:1px solid var(--sapGroup_ContentBorderColor,#dbe3ee);border-radius:1rem;background:var(--sapGroup_ContentBackground,#fff);gap:.4rem;box-sizing:border-box;}
+@media(max-width:600px){.sgaComplianceMetric{flex-basis:calc(50% - .5rem);padding:1rem}.sgaComplianceChart,.sgaComplianceArea{flex-basis:100%;padding:1rem}}
+
+.sgaControlFingerprint{overflow-wrap:anywhere;word-break:break-word;font-family:monospace;font-size:.8rem;}
+
+.sgaControlDetail{gap:.45rem;}
+.sgaControlDetail .sgaControlFingerprint{font-family:monospace;font-size:.8rem;overflow-wrap:anywhere;word-break:break-word;}

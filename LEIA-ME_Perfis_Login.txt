@@ -1,0 +1,17 @@
+SGA — Gestão dos perfis de login
+
+Extraia na raiz C:\projetos\SGA_Corporativo e substitua os quatro arquivos completos. Este pacote pressupõe a etapa Ciclo de Senhas já aplicada e migrada. Pare a API; na pasta backend execute dotnet build SGA.slnx. Se compilar, execute dotnet run --project src/SGA.Api --urls "http://localhost:5080". Atualize o navegador com Ctrl+F5. Não precisa de nova migração.
+
+Como administrador, abra Usuários > Ana Liz > Detalhes. O painel Perfis de login no SGA permite selecionar Usuário, Gestor de Acessos e Auditor, combinando-os. Informe uma justificativa e salve. É exigido pelo menos um desses perfis. A conta deve existir e o cadastro deve estar Ativo.
+
+As opções administram papéis internos do SGA, não permissões dos perfis cadastrados para GLPI/Microsoft 365 ou outros sistemas. SGA.User: acesso básico e revisão das campanhas atribuídas. SGA.AccessManager: criação de campanhas, aprovações/rejeições, provisionamento e execução de revogações. Só pode decidir uma campanha se for o responsável, conforme o fluxo já implementado. SGA.Auditor: consulta de todas as campanhas, exportação de evidências e trilha de auditoria; não concede execução de revogações.
+
+Atribuição de SGA.Admin não faz parte desta ação. Contas que já possuam SGA.Admin ficam fora da edição de perfis por este painel. Papéis existentes fora das três opções (por exemplo SGA.Manager) são preservados. Não há migração de roles nesta etapa: as opções usam os papéis já configurados pelo projeto.
+
+Rota POST /api/v1/users/{id}/login-roles exige SgaAdmin. Valida perfil permitido, conta ativa, justificativa e revisão do cadastro de login. Atualiza roles, security stamp, revoga refresh tokens e registra UPDATE_LOGIN_ROLES com antes/depois e justificativa na mesma transação. Uma alteração efetiva invalida a sessão anterior da conta; o usuário precisa entrar novamente. Salvar exatamente os mesmos perfis não invalida sessões e não gera alteração de auditoria.
+
+Teste: mantenha Usuário e acrescente Auditor à Ana Liz; informe justificativa de teste e salve. Entre novamente como Ana Liz e confirme o menu Auditoria e Conformidade, consulta da trilha e de todas as campanhas. Ela não deve poder executar revogação com os papéis Usuário+Auditor. Remova Auditor mantendo Usuário, justifique, salve e faça novo login: o menu deve desaparecer e a lista de campanhas deve retornar às atribuídas. Confira UPDATE_LOGIN_ROLES na trilha como administrador.
+
+Validação realizada: sintaxe JavaScript, parsing XML e testes simulados do payload, justificativa, revisão do cadastro, validação de seleção e visibilidade administrativa. Compilação .NET e testes reais de atribuição, remoção e invalidação de sessão precisam ser realizados no ambiente do projeto.
+
+A senha e os acessos aos sistemas não são alterados por esta ação. Nenhuma operação Git foi executada.

@@ -77,6 +77,12 @@ public sealed class UserAccount : AuditableEntity
     // INATIVAR
     // ======================================================
 
+    public void Suspend(string actor)
+    {
+        if (Status != UserStatus.Active) throw new InvalidOperationException("Somente colaborador ativo pode ser suspenso.");
+        Status = UserStatus.Suspended; Touch(actor);
+    }
+
     public void Deactivate(string actor)
     {
         Status = UserStatus.Inactive;

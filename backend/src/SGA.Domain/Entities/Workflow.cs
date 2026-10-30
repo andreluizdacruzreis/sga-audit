@@ -5,7 +5,7 @@ namespace SGA.Domain.Entities;
 
 
 // ======================================================
-// SOLICITAÇÃO DE ACESSO
+// SOLICITAÃ‡ÃƒO DE ACESSO
 // ======================================================
 
 public sealed class AccessRequest : AuditableEntity
@@ -29,49 +29,49 @@ public sealed class AccessRequest : AuditableEntity
         if (requesterUserId == Guid.Empty)
         {
             throw new ArgumentException(
-                "Solicitante é obrigatório."
+                "Solicitante Ã© obrigatÃ³rio."
             );
         }
 
         if (targetUserId == Guid.Empty)
         {
             throw new ArgumentException(
-                "Usuário alvo é obrigatório."
+                "UsuÃ¡rio alvo Ã© obrigatÃ³rio."
             );
         }
 
         if (assetId == Guid.Empty)
         {
             throw new ArgumentException(
-                "Sistema ou recurso é obrigatório."
+                "Sistema ou recurso Ã© obrigatÃ³rio."
             );
         }
 
         if (profileId == Guid.Empty)
         {
             throw new ArgumentException(
-                "Perfil de acesso é obrigatório."
+                "Perfil de acesso Ã© obrigatÃ³rio."
             );
         }
 
         if (string.IsNullOrWhiteSpace(scope))
         {
             throw new ArgumentException(
-                "Escopo é obrigatório."
+                "Escopo Ã© obrigatÃ³rio."
             );
         }
 
         if (string.IsNullOrWhiteSpace(environment))
         {
             throw new ArgumentException(
-                "Ambiente é obrigatório."
+                "Ambiente Ã© obrigatÃ³rio."
             );
         }
 
         if (string.IsNullOrWhiteSpace(justification))
         {
             throw new ArgumentException(
-                "Justificativa obrigatória."
+                "Justificativa obrigatÃ³ria."
             );
         }
 
@@ -81,7 +81,7 @@ public sealed class AccessRequest : AuditableEntity
         )
         {
             throw new ArgumentException(
-                "A data de término não pode ser anterior à data de início."
+                "A data de tÃ©rmino nÃ£o pode ser anterior Ã  data de inÃ­cio."
             );
         }
 
@@ -118,6 +118,24 @@ public sealed class AccessRequest : AuditableEntity
             AccessRequestStatus.PendingApproval;
     }
 
+    public Guid? RenewalOfUserAccessId { get; private set; }
+    public DateOnly? RenewalPreviousEndDate { get; private set; }
+    public void LinkRenewal(UserAccess source)
+    {
+        if (Status != AccessRequestStatus.PendingApproval || source.EndDate == null || !source.IsActive)
+            throw new InvalidOperationException("O vínculo não permite renovação.");
+        RenewalOfUserAccessId = source.Id;
+        RenewalPreviousEndDate = source.EndDate;
+    }
+
+    public void CancelForOffboarding(string actor)
+    {
+        if (Status != AccessRequestStatus.Draft && Status != AccessRequestStatus.PendingApproval && Status != AccessRequestStatus.Approved)
+            throw new InvalidOperationException("Esta solicitação não pode ser cancelada no desligamento.");
+        Status = AccessRequestStatus.Cancelled;
+        Touch(actor);
+    }
+
     public Guid RequesterUserId { get; private set; }
 
     public Guid TargetUserId { get; private set; }
@@ -143,7 +161,7 @@ public sealed class AccessRequest : AuditableEntity
 
 
     // ======================================================
-    // APROVAR SOLICITAÇÃO
+    // APROVAR SOLICITAÃ‡ÃƒO
     // ======================================================
 
     public void MarkApproved(
@@ -160,7 +178,7 @@ public sealed class AccessRequest : AuditableEntity
 
 
     // ======================================================
-    // REJEITAR SOLICITAÇÃO
+    // REJEITAR SOLICITAÃ‡ÃƒO
     // ======================================================
 
     public void MarkRejected(
@@ -194,7 +212,7 @@ public sealed class AccessRequest : AuditableEntity
 
 
     // ======================================================
-    // VALIDAR PENDÊNCIA DE APROVAÇÃO
+    // VALIDAR PENDÃŠNCIA DE APROVAÃ‡ÃƒO
     // ======================================================
 
     private void EnsurePendingApproval()
@@ -205,14 +223,14 @@ public sealed class AccessRequest : AuditableEntity
         )
         {
             throw new InvalidOperationException(
-                "Somente solicitações pendentes podem ser aprovadas ou rejeitadas."
+                "Somente solicitaÃ§Ãµes pendentes podem ser aprovadas ou rejeitadas."
             );
         }
     }
 
 
     // ======================================================
-    // VALIDAR SOLICITAÇÃO APROVADA
+    // VALIDAR SOLICITAÃ‡ÃƒO APROVADA
     // ======================================================
 
     private void EnsureApproved()
@@ -223,7 +241,7 @@ public sealed class AccessRequest : AuditableEntity
         )
         {
             throw new InvalidOperationException(
-                "Somente solicitações aprovadas podem ser provisionadas."
+                "Somente solicitaÃ§Ãµes aprovadas podem ser provisionadas."
             );
         }
     }
@@ -231,7 +249,7 @@ public sealed class AccessRequest : AuditableEntity
 
 
 // ======================================================
-// APROVAÇÃO DE ACESSO
+// APROVAÃ‡ÃƒO DE ACESSO
 // ======================================================
 
 public sealed class AccessApproval : AuditableEntity
@@ -249,21 +267,21 @@ public sealed class AccessApproval : AuditableEntity
         if (accessRequestId == Guid.Empty)
         {
             throw new ArgumentException(
-                "Solicitação de acesso é obrigatória."
+                "SolicitaÃ§Ã£o de acesso Ã© obrigatÃ³ria."
             );
         }
 
         if (approverUserId == Guid.Empty)
         {
             throw new ArgumentException(
-                "Aprovador é obrigatório."
+                "Aprovador Ã© obrigatÃ³rio."
             );
         }
 
         if (string.IsNullOrWhiteSpace(stage))
         {
             throw new ArgumentException(
-                "Etapa da aprovação é obrigatória."
+                "Etapa da aprovaÃ§Ã£o Ã© obrigatÃ³ria."
             );
         }
 
@@ -330,7 +348,7 @@ public sealed class AccessApproval : AuditableEntity
         if (string.IsNullOrWhiteSpace(comment))
         {
             throw new ArgumentException(
-                "O motivo da rejeição é obrigatório."
+                "O motivo da rejeiÃ§Ã£o Ã© obrigatÃ³rio."
             );
         }
 
@@ -345,7 +363,7 @@ public sealed class AccessApproval : AuditableEntity
 
 
     // ======================================================
-    // VALIDAÇÃO
+    // VALIDAÃ‡ÃƒO
     // ======================================================
 
     private void EnsurePending()
@@ -356,14 +374,14 @@ public sealed class AccessApproval : AuditableEntity
         )
         {
             throw new InvalidOperationException(
-                "Esta aprovação já foi decidida."
+                "Esta aprovaÃ§Ã£o jÃ¡ foi decidida."
             );
         }
     }
 
 
     // ======================================================
-    // COMENTÁRIO
+    // COMENTÃRIO
     // ======================================================
 
     private static string? NormalizeComment(
@@ -379,34 +397,56 @@ public sealed class AccessApproval : AuditableEntity
 
 
 // ======================================================
-// REVISÃO DE ACESSO
+// REVISÃƒO DE ACESSO
 // ======================================================
 
 public sealed class AccessReview : AuditableEntity
 {
-    private AccessReview()
+    private AccessReview() { }
+    public AccessReview(Guid userAccessId, DateOnly dueDate)
+    { UserAccessId = userAccessId; DueDate = dueDate; }
+    public AccessReview(Guid campaignId, UserAccess access, string userName, string assetName,
+        string profileName, DateOnly dueDate, string actor) : this(access.Id, dueDate)
     {
+        CampaignId = campaignId; UserName = userName; AssetName = assetName;
+        ProfileName = profileName; Scope = access.Scope; Environment = access.Environment;
+        CreatedBy = actor;
     }
-
-    public AccessReview(
-        Guid userAccessId,
-        DateOnly dueDate
-    )
-    {
-        UserAccessId =
-            userAccessId;
-
-        DueDate =
-            dueDate;
-    }
-
     public Guid UserAccessId { get; private set; }
-
+    public Guid? CampaignId { get; private set; }
     public DateOnly DueDate { get; private set; }
-
     public DateOnly? CompletedAt { get; private set; }
-
     public string? Decision { get; private set; }
+    public string? Justification { get; private set; }
+    public string? DecidedBy { get; private set; }
+    public DateTimeOffset? DecidedAt { get; private set; }
+    public DateTimeOffset? RevocationExecutedAt { get; private set; }
+    public string? RevocationExecutedBy { get; private set; }
+    public string UserName { get; private set; } = string.Empty;
+    public string AssetName { get; private set; } = string.Empty;
+    public string ProfileName { get; private set; } = string.Empty;
+    public string Scope { get; private set; } = string.Empty;
+    public string Environment { get; private set; } = string.Empty;
+    public Guid Revision { get; private set; } = Guid.NewGuid();
+    public void Decide(string decision, string justification, string actor)
+    {
+        if (CompletedAt != null) throw new InvalidOperationException("Revisão já decidida.");
+        if (decision != "Keep" && decision != "RevokeRequested")
+            throw new ArgumentException("Decisão inválida.");
+        if (string.IsNullOrWhiteSpace(justification) || justification.Trim().Length > 1000)
+            throw new ArgumentException("Informe uma justificativa de até 1000 caracteres.");
+        Decision = decision; Justification = justification.Trim(); DecidedBy = actor;
+        DecidedAt = DateTimeOffset.UtcNow;
+        CompletedAt = DateOnly.FromDateTime(DecidedAt.Value.UtcDateTime);
+        Revision = Guid.NewGuid(); Touch(actor);
+    }
+    public void MarkRevocationExecuted(string actor)
+    {
+        if (Decision != "RevokeRequested" || RevocationExecutedAt != null)
+            throw new InvalidOperationException("Não há revogação pendente neste item.");
+        RevocationExecutedAt = DateTimeOffset.UtcNow; RevocationExecutedBy = actor;
+        Revision = Guid.NewGuid(); Touch(actor);
+    }
 }
 
 
@@ -426,26 +466,67 @@ public sealed class AuditEvent : AuditableEntity
         string entityType,
         string entityId,
         string? beforeJson,
-        string? afterJson
+        string? afterJson,
+        string result = "SUCCESS",
+        string? description = null,
+        string? ipAddress = null,
+        string? userAgent = null,
+        string? correlationId = null
     )
     {
-        Actor =
-            actor;
+        if (string.IsNullOrWhiteSpace(actor))
+        {
+            throw new ArgumentException(
+                "Ator da auditoria é obrigatório.",
+                nameof(actor)
+            );
+        }
 
-        Action =
-            action;
+        if (string.IsNullOrWhiteSpace(action))
+        {
+            throw new ArgumentException(
+                "Ação da auditoria é obrigatória.",
+                nameof(action)
+            );
+        }
 
-        EntityType =
-            entityType;
+        if (string.IsNullOrWhiteSpace(entityType))
+        {
+            throw new ArgumentException(
+                "Tipo da entidade é obrigatório.",
+                nameof(entityType)
+            );
+        }
 
-        EntityId =
-            entityId;
+        if (string.IsNullOrWhiteSpace(entityId))
+        {
+            throw new ArgumentException(
+                "Identificador da entidade é obrigatório.",
+                nameof(entityId)
+            );
+        }
 
-        BeforeJson =
-            beforeJson;
+        if (string.IsNullOrWhiteSpace(result))
+        {
+            throw new ArgumentException(
+                "Resultado da auditoria é obrigatório.",
+                nameof(result)
+            );
+        }
 
-        AfterJson =
-            afterJson;
+        Actor = actor.Trim();
+        Action = action.Trim().ToUpperInvariant();
+        EntityType = entityType.Trim();
+        EntityId = entityId.Trim();
+        BeforeJson = NormalizeOptional(beforeJson);
+        AfterJson = NormalizeOptional(afterJson);
+        Result = result.Trim().ToUpperInvariant();
+        Description = NormalizeOptional(description);
+        IpAddress = NormalizeOptional(ipAddress);
+        UserAgent = NormalizeOptional(userAgent);
+        CorrelationId = NormalizeOptional(correlationId);
+
+        CreatedBy = Actor;
     }
 
     public string Actor { get; private set; } =
@@ -463,4 +544,24 @@ public sealed class AuditEvent : AuditableEntity
     public string? BeforeJson { get; private set; }
 
     public string? AfterJson { get; private set; }
+
+    public string Result { get; private set; } =
+        "SUCCESS";
+
+    public string? Description { get; private set; }
+
+    public string? IpAddress { get; private set; }
+
+    public string? UserAgent { get; private set; }
+
+    public string? CorrelationId { get; private set; }
+
+    private static string? NormalizeOptional(
+        string? value
+    )
+    {
+        return string.IsNullOrWhiteSpace(value)
+            ? null
+            : value.Trim();
+    }
 }

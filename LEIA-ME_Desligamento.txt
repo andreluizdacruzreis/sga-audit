@@ -1,0 +1,30 @@
+SGA — Desligamento de usuário
+
+Extraia na raiz C:\projetos\SGA_Corporativo e substitua os sete arquivos completos. Inclui novos arquivos backend/src/SGA.Api/OffboardingEndpoints.cs e frontend/webapp/controller/UserOffboarding.js. Requer as etapas anteriores de perfis de login e interface por perfil já aplicadas. Não precisa de migração.
+
+Pare a API e compile, na pasta backend:
+dotnet build SGA.slnx
+
+Inicie no ambiente Development:
+$env:ASPNETCORE_ENVIRONMENT = "Development"
+dotnet run --project src/SGA.Api --urls "http://localhost:5080"
+
+Mantenha o frontend em execução e atualize com Ctrl+F5. Se necessário, execute npm start na pasta frontend.
+
+Como administrador, abra Usuários > usuário de teste > Detalhes > Desligar usuário. A prévia mostra nome/e-mail, vínculos ativos, solicitações em aberto e existência de login. Informe motivo e digite o e-mail para confirmar. Não é permitido desligar a própria conta nem contas administradoras por esta ação.
+
+Efeitos em uma transação: cadastro Inactive; todos os vínculos com IsActive=true revogados (inclusive futuros ou vencidos ainda marcados ativos); solicitações do usuário alvo em Draft, PendingApproval ou Approved canceladas; security stamp renovado e refresh tokens revogados se houver login; eventos de auditoria gravados. O login é bloqueado pelo status do cadastro e tokens anteriores são invalidados pelo controle de sessão já existente.
+
+Eventos: OFFBOARD_USER (resumo, motivo, status anterior/novo, IDs de vínculos e solicitações afetados), OFFBOARD_REVOKE_ACCESS (por vínculo) e OFFBOARD_CANCEL_REQUEST (por solicitação). Os históricos anteriores não são apagados. Solicitações provisionadas/rejeitadas/canceladas e acessos já revogados são preservados. Uma segunda execução em cadastro já inativo, sem acessos ou solicitações em aberto, retorna aviso sem registrar um novo desligamento.
+
+Os dados da prévia são revalidados antes da execução; se mudarem, é necessário fechar e abrir novamente a ação. O fluxo de criação/aprovação/rejeição/provisionamento das solicitações foi coordenado com o desligamento pelo bloqueio transacional do cadastro alvo. Criar solicitação e provisionar agora exigem alvo ativo. Operações de aprovação/provisionamento recarregam a solicitação após obter o bloqueio para não desfazer um cancelamento simultâneo.
+
+A ação registra o desligamento e a revogação NO SGA. Não remove automaticamente contas/permissões em Microsoft 365, Azure, GLPI ou outros sistemas externos. A remoção nesses ambientes precisa ser executada também neles. Não há agendamento futuro de desligamento nesta etapa.
+
+Os papéis da conta e sua senha são preservados, mas a conta não pode acessar enquanto o cadastro estiver inativo. Reativar o cadastro é uma ação administrativa distinta: não recupera os acessos revogados nem as solicitações canceladas, mas pode permitir novo login com os papéis preservados. Campanhas já existentes mantêm as evidências; a decisão de revogação em uma campanha pode ser encerrada pelo fluxo já existente mesmo quando o vínculo foi revogado pelo desligamento. Campanhas atribuídas ao usuário desligado continuam disponíveis ao administrador para tratamento.
+
+Não substitui o botão Inativar existente: Inativar altera somente o status do cadastro; Desligar executa o conjunto de ações acima.
+
+Teste com um cadastro dedicado de desenvolvimento, com login e um acesso ativo. Deixe também uma solicitação pendente ou aprovada. Execute a prévia, cancele uma vez e confirme que nada mudou. Abra novamente, confirme com motivo/e-mail e execute. Verifique cadastro inativo, vínculo inativo, solicitação cancelada, sessão anterior rejeitada, novo login bloqueado e eventos na trilha. Usuário/Gestor de Acessos/Auditor não devem ver o botão. Com administrador, tente abrir a ação para a própria conta: deve ser impedido.
+
+Validação realizada: sintaxe de todos os arquivos JavaScript, parsing XML e testes simulados de permissão, prévia, motivo/e-mail de confirmação e envio da execução. O SDK .NET não está disponível no ambiente de preparação: compile e valide a execução/transações no ambiente do projeto. Nenhuma operação Git foi executada.

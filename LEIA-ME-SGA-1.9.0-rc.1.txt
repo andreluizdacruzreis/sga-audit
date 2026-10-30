@@ -1,0 +1,23 @@
+SGA — Sistema de Gestão e Auditoria | 1.9.0-rc.1
+
+Pacote incremental sobre 1.8.0-rc.2. Arquivos completos alterados.
+Extraia na raiz C:\projetos\SGA_Corporativo com API e frontend parados.
+
+No PowerShell:
+cd C:\projetos\SGA_Corporativo\backend
+dotnet build
+dotnet ef database update --project src/SGA.Infrastructure --startup-project src/SGA.Api
+
+A migration AddCompanyApplications JÁ está incluída. Não crie novamente.
+Use primeiro o banco LOCAL configurado no seu terminal.
+
+Reinicie API e frontend como no ambiente já validado e use Ctrl+F5.
+Abra Central de Aplicações e cadastre seus links reais como administrador.
+A consulta está disponível para os funcionários autenticados.
+A prévia visual de Deploys está em Administração e não publica arquivos.
+
+Leia docs/SGA-1.9.0-rc.1-Apresentacao.md para testes e publicação Azure.
+O SQL idempotente completo também está em docs.
+
+Backups PostgreSQL sob demanda permanecem em validação;
+para a apresentação mantenha DatabaseBackups__Enabled=false na Azure.

@@ -1,20 +1,33 @@
 name: frontend-ci
+
 on:
   push:
-    paths: ["frontend/**"]
   pull_request:
-    paths: ["frontend/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
-  build:
+  ui5-build:
+    name: Frontend SAP UI5
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Instalar Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: 'npm'
           cache-dependency-path: frontend/package-lock.json
-      - working-directory: frontend
-        run: npm install
-      - working-directory: frontend
+
+      - name: Instalar dependencias
+        working-directory: frontend
+        run: npm ci
+
+      - name: Compilar SAP UI5
+        working-directory: frontend
         run: npm run build

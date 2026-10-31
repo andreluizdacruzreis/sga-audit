@@ -1,0 +1,108 @@
+name: SGA - Deploy Homolog
+
+# Fase inicial: execucao manual. Apos validar OIDC e o primeiro deploy,
+# adicionar o gatilho push para feature/auth-local.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sga-homolog
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Compilar, testar e empacotar SGA
+    if: github.ref == 'refs/heads/feature/auth-local'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obter codigo
+        uses: actions/checkout@v4
+
+      - name: Preparar .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Preparar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Testes de regras LGPD, quando presentes
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -f tests/RopaChecks/RopaChecks.csproj ]]; then
+            dotnet run --project tests/RopaChecks/RopaChecks.csproj -c Release
+          else
+            echo 'Testes ROPA ainda nao estao nesta branch.'
+          fi
+
+      - name: Testes estaticos do frontend LGPD, quando presentes
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -f tests/RopaChecks/frontend.cjs ]]; then
+            node tests/RopaChecks/frontend.cjs
+          else
+            echo 'Testes frontend ROPA ainda nao estao nesta branch.'
+          fi
+
+      - name: Montar pacote completo da aplicacao
+        shell: pwsh
+        run: ./scripts/Publish-Azure.ps1 -AppName sga-audit -ResourceGroup sga -Slot homolog
+
+      - name: Selecionar ZIP gerado
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          packages=(backend/artifacts/SGA-*.zip)
+          if [[ ${#packages[@]} -ne 1 ]]; then
+            echo "Esperado exatamente um ZIP SGA, encontrados: ${#packages[@]}"
+            exit 1
+          fi
+          mkdir -p deploy-package
+          cp "${packages[0]}" deploy-package/sga-homolog.zip
+
+      - name: Guardar artefato de implantacao
+        uses: actions/upload-artifact@v4
+        with:
+          name: sga-homolog-package
+          path: deploy-package/sga-homolog.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    name: Implantar apenas no slot homolog
+    if: github.ref == 'refs/heads/feature/auth-local'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: Recuperar pacote aprovado
+        uses: actions/download-artifact@v4
+        with:
+          name: sga-homolog-package
+          path: deploy-package
+
+      - name: Autenticar na Azure via OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Publicar no slot homolog
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: sga-audit
+          slot-name: homolog
+          package: deploy-package/sga-homolog.zip

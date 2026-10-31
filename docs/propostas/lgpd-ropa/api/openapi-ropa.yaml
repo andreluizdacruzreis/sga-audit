@@ -1,0 +1,274 @@
+openapi: 3.0.3
+info:
+  title: SGA — LGPD/ROPA (contrato proposto, não implementado)
+  version: 1.38.0-rc.1
+  description: >-
+    Especificação inicial a adaptar ao roteamento, identidade, escopo e serialização
+    já existentes na API do SGA. Nenhum endpoint é criado ao incluir este arquivo.
+servers:
+  - url: /api
+security:
+  - bearerAuth: []
+tags:
+  - name: ROPA
+    description: Operações de tratamento de dados pessoais
+paths:
+  /privacy/ropa:
+    get:
+      tags: [ROPA]
+      summary: Listar operações conforme escopo e permissão
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [DRAFT, IN_REVIEW, APPROVED, RETIRED]
+        - in: query
+          name: departmentRef
+          schema:
+            type: string
+        - in: query
+          name: q
+          schema:
+            type: string
+            maxLength: 120
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - in: query
+          name: pageSize
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: Lista paginada autorizada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total: {type: integer}
+                  items:
+                    type: array
+                    items: {$ref: '#/components/schemas/RopaActivitySummary'}
+        '401': {description: Não autenticado}
+        '403': {description: Sem permissão ou escopo}
+    post:
+      tags: [ROPA]
+      summary: Criar atividade em rascunho
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RopaDraftInput'}
+      responses:
+        '201':
+          description: Criado
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RopaActivitySummary'}
+        '400': {description: Payload inválido}
+        '403': {description: Sem permissão}
+  /privacy/ropa/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [ROPA]
+      summary: Consultar detalhes de atividade autorizada
+      responses:
+        '200':
+          description: Dados da operação
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RopaActivity'}
+        '403': {description: Sem permissão}
+        '404': {description: Não encontrado}
+    put:
+      tags: [ROPA]
+      summary: Alterar rascunho com controle de concorrência
+      parameters:
+        - in: header
+          name: If-Match
+          required: true
+          schema: {type: string}
+          description: ETag/versão retornada pela API
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RopaDraftInput'}
+      responses:
+        '200':
+          description: Atualizado
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RopaActivity'}
+        '403': {description: Sem permissão}
+        '409': {description: Versão obsoleta ou status não editável}
+        '428': {description: If-Match ausente}
+  /privacy/ropa/{id}/submit:
+    post:
+      tags: [ROPA]
+      summary: Submeter registro à revisão
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200': {description: Em revisão}
+        '422': {description: Campos obrigatórios incompletos}
+        '403': {description: Sem permissão}
+        '409': {description: Estado inválido}
+  /privacy/ropa/{id}/review:
+    post:
+      tags: [ROPA]
+      summary: Aprovar ou devolver registro sob política de segregação
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision, rationale]
+              properties:
+                decision: {type: string, enum: [APPROVED, RETURNED]}
+                rationale: {type: string, minLength: 3, maxLength: 3000}
+      responses:
+        '200': {description: Decisão registrada e auditada}
+        '403': {description: Sem permissão}
+        '409': {description: Estado inválido, duplicidade ou conflito}
+        '422': {description: Regras jurídicas ou documentais pendentes}
+  /privacy/ropa/{id}/history:
+    get:
+      tags: [ROPA]
+      summary: Consultar versões históricas e eventos autorizados
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200': {description: Histórico filtrado por permissão}
+        '403': {description: Sem permissão}
+  /privacy/ropa/{id}/retire:
+    post:
+      tags: [ROPA]
+      summary: Desativar atividade mantendo histórico
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: {type: string, minLength: 5}
+      responses:
+        '200': {description: Desativado}
+        '403': {description: Sem permissão}
+        '409': {description: Estado incompatível}
+  /privacy/ropa/export:
+    post:
+      tags: [ROPA]
+      summary: Gerar exportação temporária de registros permitidos
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [format]
+              properties:
+                format: {type: string, enum: [CSV, PDF]}
+                status: {type: string, enum: [DRAFT, IN_REVIEW, APPROVED, RETIRED]}
+                departmentRef: {type: string}
+      responses:
+        '200':
+          description: Download transitório, sem persistir arquivo
+          content:
+            application/pdf:
+              schema: {type: string, format: binary}
+            text/csv:
+              schema: {type: string, format: binary}
+        '403': {description: Sem permissão de exportação}
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    Id:
+      in: path
+      name: id
+      required: true
+      schema: {type: string, format: uuid}
+  schemas:
+    RopaActivitySummary:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        code: {type: string, example: ROP-000001}
+        name: {type: string}
+        departmentRef: {type: string, nullable: true}
+        agentRole: {type: string, enum: [CONTROLLER, PROCESSOR, JOINT_CONTROLLER]}
+        status: {type: string, enum: [DRAFT, IN_REVIEW, APPROVED, RETIRED]}
+        currentVersion: {type: integer}
+        nextReviewDueAt: {type: string, format: date-time, nullable: true}
+    RopaDraftInput:
+      type: object
+      required: [name, businessProcess, purpose, agentRole]
+      properties:
+        name: {type: string, maxLength: 240}
+        businessProcess: {type: string, maxLength: 240}
+        purpose: {type: string}
+        agentRole: {type: string, enum: [CONTROLLER, PROCESSOR, JOINT_CONTROLLER]}
+        departmentRef: {type: string, nullable: true}
+        ownerUserRef: {type: string, nullable: true}
+        controllerName: {type: string, nullable: true}
+        necessityJustification: {type: string, nullable: true}
+        retentionRule: {type: string, nullable: true}
+        disposalMethod: {type: string, nullable: true}
+        dataCategories:
+          type: array
+          items:
+            type: object
+            required: [categoryName, isSensitive]
+            properties:
+              categoryName: {type: string}
+              isSensitive: {type: boolean}
+              legalBasisCode: {type: string, nullable: true}
+              legalBasisJustification: {type: string, nullable: true}
+        subjectCategories:
+          type: array
+          items:
+            type: object
+            properties:
+              categoryName: {type: string}
+              includesChildren: {type: boolean}
+              includesAdolescents: {type: boolean}
+        systems:
+          type: array
+          items:
+            type: object
+            properties:
+              applicationRef: {type: string, nullable: true}
+              systemName: {type: string}
+        sharing:
+          type: array
+          items:
+            type: object
+            properties:
+              recipientName: {type: string}
+              sharingPurpose: {type: string}
+              crossBorder: {type: boolean}
+              receivingCountry: {type: string, nullable: true}
+    RopaActivity:
+      allOf:
+        - $ref: '#/components/schemas/RopaActivitySummary'
+        - $ref: '#/components/schemas/RopaDraftInput'

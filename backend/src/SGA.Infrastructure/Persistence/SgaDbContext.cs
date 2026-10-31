@@ -99,6 +99,8 @@ public sealed class SgaDbContext(
     public DbSet<GovernanceDocumentFile> GovernanceDocumentFiles => Set<GovernanceDocumentFile>();
     public DbSet<BackupEvidence> BackupEvidence => Set<BackupEvidence>();
     public DbSet<CompanyApplication> CompanyApplications => Set<CompanyApplication>();
+    public DbSet<RopaActivity> RopaActivities => Set<RopaActivity>();
+    public DbSet<RopaHistory> RopaHistories => Set<RopaHistory>();
 
     public DbSet<DatabaseBackupSource> DatabaseBackupSources => Set<DatabaseBackupSource>();
     public DbSet<DatabaseBackupGrant> DatabaseBackupGrants => Set<DatabaseBackupGrant>();

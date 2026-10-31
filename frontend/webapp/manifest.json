@@ -6,7 +6,7 @@
     "title": "SGA — Sistema de Gestão e Auditoria",
     "description": "Sistema de Gestão e Auditoria",
     "applicationVersion": {
-      "version": "1.31.0"
+      "version": "1.38.0"
     }
   },
   "sap.ui": {
@@ -263,6 +263,11 @@
           "pattern": "control-matrix:?query:",
           "name": "controlMatrix",
           "target": "controlMatrix"
+        },
+        {
+          "pattern": "privacy/ropa",
+          "name": "ropa",
+          "target": "ropa"
         }
       ],
       "targets": {
@@ -373,6 +378,9 @@
         },
         "controlMatrix": {
           "viewName": "ControlMatrix"
+        },
+        "ropa": {
+          "viewName": "Ropa"
         }
       }
     }

@@ -120,6 +120,7 @@ builder.Services.AddScoped<AuditService>();
 
 builder.Services.AddAuthorization(options =>
 {
+    options.AddPolicy("PrivacyModule", p => p.RequireAssertion(c => c.User.IsInRole("SGA.Admin") || c.User.HasClaim("sga_module", "Privacy")));
     options.AddPolicy("ProblemModule", p => p.RequireAssertion(c => c.User.IsInRole("SGA.Admin") || c.User.HasClaim("sga_module", "Problems")));
     options.AddPolicy("ChangeModule", p => p.RequireAssertion(c => c.User.IsInRole("SGA.Admin") || c.User.HasClaim("sga_module", "Changes")));
     options.AddPolicy("AccessModule", p => p.RequireAssertion(c => c.User.IsInRole("SGA.Admin") || c.User.HasClaim("sga_module", "Access")));
@@ -224,6 +225,7 @@ app.MapCompanyApplications();
 app.MapIncidents();
 app.MapIncidentEvidence();
 app.MapModuleAccess();
+app.MapRopa();
 
 //
 // ======================================================

@@ -27,3 +27,6 @@ jobs:
 
       - name: Compilar em Release
         run: dotnet build backend/SGA.slnx --no-restore --configuration Release
+
+      - name: Testar regras LGPD ROPA
+        run: dotnet run --project tests/RopaChecks/RopaChecks.csproj --configuration Release

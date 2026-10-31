@@ -12,6 +12,7 @@ public sealed class LoginModuleAccess
     public bool Documents { get; set; }
     public bool Backups { get; set; }
     public bool Audit { get; set; }
+    public bool Privacy { get; set; }
     public Guid Revision { get; set; } = Guid.NewGuid();
     public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
     public string UpdatedBy { get; set; } = "system";

@@ -31,3 +31,6 @@ jobs:
       - name: Compilar SAP UI5
         working-directory: frontend
         run: npm run build
+
+      - name: Testar regras da interface ROPA
+        run: node tests/RopaChecks/frontend.cjs

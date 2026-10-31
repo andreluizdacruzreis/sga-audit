@@ -1,16 +1,29 @@
 name: backend-ci
+
 on:
   push:
-    paths: ["backend/**"]
   pull_request:
-    paths: ["backend/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
-  build:
+  dotnet-build:
+    name: Backend .NET 10
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Instalar .NET 10
+        uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
-      - run: dotnet restore backend/SGA.slnx
-      - run: dotnet build backend/SGA.slnx --no-restore --configuration Release
+
+      - name: Restaurar dependencias
+        run: dotnet restore backend/SGA.slnx
+
+      - name: Compilar em Release
+        run: dotnet build backend/SGA.slnx --no-restore --configuration Release

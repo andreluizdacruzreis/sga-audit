@@ -1,4 +1,4 @@
-﻿# ==========================================
+# ==========================================
 # SGA - Sistema de Gestao e Auditoria
 # ==========================================
 
@@ -70,3 +70,9 @@ erro-*.txt
 
 # Arquivos locais de acompanhamento
 INSTRUCOES.txt
+
+# Configuracoes por ambiente: manter somente exemplos sem segredos no Git
+**/appsettings.Production.json
+**/appsettings.Homolog.json
+**/appsettings.Staging.json
+**/Properties/PublishProfiles/

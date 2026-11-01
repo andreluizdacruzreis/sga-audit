@@ -41,6 +41,7 @@ public static class RopaEndpoints
         g.AddEndpointFilter(async (c, next) => { c.HttpContext.Response.Headers.CacheControl = "no-store"; return await next(c); });
         g.MapGet("", List);
         g.MapGet("/lookups", Lookups);
+        g.MapGet("/dashboard", RopaDashboardEndpoints.Get);
         g.MapGet("/{id:guid}", Get);
         g.MapGet("/{id:guid}/history", History);
         g.MapGet("/{id:guid}/history/{historyId:guid}", HistoryDetail);

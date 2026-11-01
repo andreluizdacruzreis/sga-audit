@@ -6,7 +6,7 @@
     "title": "SGA — Sistema de Gestão e Auditoria",
     "description": "Sistema de Gestão e Auditoria",
     "applicationVersion": {
-      "version": "1.38.0"
+      "version": "1.40.0"
     }
   },
   "sap.ui": {
@@ -51,6 +51,12 @@
       "css": [
         {
           "uri": "css/style.css"
+        },
+        {
+          "uri": "css/ropa.css"
+        },
+        {
+          "uri": "css/ropa-dashboard.css"
         }
       ]
     },
@@ -265,9 +271,24 @@
           "target": "controlMatrix"
         },
         {
-          "pattern": "privacy/ropa",
+          "pattern": "privacy/dashboard",
+          "name": "ropaDashboard",
+          "target": "ropaDashboard"
+        },
+        {
+          "pattern": "privacy/actions:?query:",
+          "name": "lgpdActions",
+          "target": "lgpdActions"
+        },
+        {
+          "pattern": "privacy/ropa:?query:",
           "name": "ropa",
           "target": "ropa"
+        },
+        {
+          "pattern": "privacy/risks:?query:",
+          "name": "privacyRisks",
+          "target": "privacyRisks"
         }
       ],
       "targets": {
@@ -381,6 +402,15 @@
         },
         "ropa": {
           "viewName": "Ropa"
+        },
+        "ropaDashboard": {
+          "viewName": "RopaDashboard"
+        },
+        "lgpdActions": {
+          "viewName": "LgpdActions"
+        },
+        "privacyRisks": {
+          "viewName": "PrivacyRisks"
         }
       }
     }

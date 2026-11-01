@@ -226,6 +226,8 @@ app.MapIncidents();
 app.MapIncidentEvidence();
 app.MapModuleAccess();
 app.MapRopa();
+app.MapLgpdActions();
+app.MapPrivacyRisks();
 
 //
 // ======================================================

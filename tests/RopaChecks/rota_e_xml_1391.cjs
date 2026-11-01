@@ -1,0 +1,23 @@
+const fs = require("node:fs");
+const path = require("node:path");
+const assert = require("node:assert/strict");
+const root = path.resolve(__dirname, "../..");
+const read = p => fs.readFileSync(path.join(root, p), "utf8");
+const xml = read("frontend/webapp/view/Ropa.view.xml");
+const dashboard = read("frontend/webapp/view/RopaDashboard.view.xml");
+const ctl = read("frontend/webapp/controller/Ropa.controller.js");
+const dashCtl = read("frontend/webapp/controller/RopaDashboard.controller.js");
+const manifest = JSON.parse(read("frontend/webapp/manifest.json"));
+// Em XMLView, a tag de agregação usa o namespace do controle pai.
+assert.equal((xml.match(/<grid:Grid\b[^>]*><grid:content>/g) || []).length, 4);
+assert.equal((xml.match(/<\/grid:content><\/grid:Grid>/g) || []).length, 4);
+assert.doesNotMatch(xml, /<grid:Grid\b[^>]*><content>/);
+assert.match(dashboard, /Cadastrar primeiro tratamento/);
+assert.match(dashboard, /press="\.onNewTreatment"/);
+assert.match(dashCtl, /onNewTreatment: function/);
+assert.match(ctl, /query\.action === "new"/);
+assert.match(ctl, /if \(createNew\) this\.onNew\(\);/);
+const routes=manifest["sap.ui5"].routing.routes;
+assert(routes.some(r=>r.name==="ropa" && r.pattern==="privacy/ropa:?query:"));
+assert(routes.some(r=>r.name==="ropaDashboard" && r.pattern==="privacy/dashboard"));
+console.log("OK: Grid XML, CTA, rota inventário e ação de cadastro conferidos.");

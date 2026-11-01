@@ -36,8 +36,16 @@ sap.ui.define([
       if (!response.ok) throw new Error([data.message || "Falha na operação.",(data.issues || []).join("; ")].filter(Boolean).join(" "));
       return data;
     },
-    _matched: async function () {
-      const m=this._model();m.setProperty("/busy",true);m.setProperty("/error","");
+    _matched: async function (e) {
+      const m=this._model();
+      const args = e && e.getParameter("arguments");
+      const query = args && args["?query"];
+      const code = query && typeof query.q === "string" ? query.q.slice(0, 120) : "";
+      const createNew = !!(query && query.action === "new");
+      m.setProperty("/search",code);
+      m.setProperty("/page",1);
+      m.setProperty("/editing",false);
+      m.setProperty("/busy",true);m.setProperty("/error","");
       try {
         const l=await this._request("/lookups");
         m.setProperty("/isAdmin",l.isAdmin);m.setProperty("/currentUserId",l.currentUserId);
@@ -45,6 +53,7 @@ sap.ui.define([
         m.setProperty("/departments",[{id:"",name:"Selecione"}].concat(l.departments||[]));
         m.setProperty("/applications",[{id:"",name:"Nenhuma / não digital"}].concat(l.applications||[]));
         await this._reload();
+        if (createNew) this.onNew();
       } catch(e) {m.setProperty("/error",e.message);} finally {m.setProperty("/busy",false);}
     },
     _reload: async function () {

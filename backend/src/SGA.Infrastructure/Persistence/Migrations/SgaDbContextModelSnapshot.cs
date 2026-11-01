@@ -6501,6 +6501,211 @@ namespace SGA.Infrastructure.Persistence.Migrations
                     b.ToTable("user_permission_exceptions", "sga");
                 });
 
+            modelBuilder.Entity("SGA.Domain.Entities.LgpdActionPlan", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("RopaActivityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(240)
+                        .HasColumnType("character varying(240)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(3000)
+                        .HasColumnType("character varying(3000)");
+
+                    b.Property<string>("Priority")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("character varying(12)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("character varying(24)");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ResponsibleUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ValidatorUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("DueAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Resolution")
+                        .IsRequired()
+                        .HasMaxLength(3000)
+                        .HasColumnType("character varying(3000)");
+
+                    b.Property<DateTimeOffset>("SubmittedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("ClosedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ClosedBy")
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)");
+
+                    b.Property<Guid>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Status", "DueAt");
+                    b.HasIndex("RopaActivityId");
+                    b.HasIndex("ResponsibleUserId");
+                    b.HasIndex("CreatedByUserId");
+                    b.HasIndex("ValidatorUserId");
+                    b.ToTable("lgpd_action_plans", "sga");
+                });
+
+            modelBuilder.Entity("SGA.Domain.Entities.LgpdActionEvidence", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("PlanId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(240)
+                        .HasColumnType("character varying(240)");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<string>("AddedBy")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlanId", "CreatedAt");
+                    b.ToTable("lgpd_action_evidence", "sga");
+                });
+
+            modelBuilder.Entity("SGA.Domain.Entities.LgpdActionEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("PlanId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<string>("Actor")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)");
+
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("StateSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlanId", "CreatedAt");
+                    b.ToTable("lgpd_action_events", "sga");
+                });
+
+            modelBuilder.Entity("SGA.Domain.Entities.PrivacyRisk", b =>
+                {
+                    b.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("uuid");
+                    b.Property<Guid>("RopaActivityId").HasColumnType("uuid");
+                    b.Property<Guid>("CreatedByUserId").HasColumnType("uuid");
+                    b.Property<Guid?>("ReviewerUserId").HasColumnType("uuid");
+                    b.Property<Guid?>("ActionPlanId").HasColumnType("uuid");
+                    b.Property<string>("Title").IsRequired().HasMaxLength(240).HasColumnType("character varying(240)");
+                    b.Property<string>("Threat").IsRequired().HasMaxLength(2000).HasColumnType("character varying(2000)");
+                    b.Property<string>("PotentialHarm").IsRequired().HasMaxLength(2000).HasColumnType("character varying(2000)");
+                    b.Property<string>("ExistingControls").IsRequired().HasMaxLength(2000).HasColumnType("character varying(2000)");
+                    b.Property<string>("Mitigation").IsRequired().HasMaxLength(2000).HasColumnType("character varying(2000)");
+                    b.Property<int>("Likelihood").HasColumnType("integer");
+                    b.Property<int>("Impact").HasColumnType("integer");
+                    b.Property<int>("ResidualLikelihood").HasColumnType("integer");
+                    b.Property<int>("ResidualImpact").HasColumnType("integer");
+                    b.Property<string>("Status").IsRequired().HasMaxLength(24).HasColumnType("character varying(24)");
+                    b.Property<bool>("RipdEvaluationRequired").HasColumnType("boolean");
+                    b.Property<string>("RipdJustification").IsRequired().HasMaxLength(1000).HasColumnType("character varying(1000)");
+                    b.Property<string>("ReviewNote").IsRequired().HasMaxLength(1000).HasColumnType("character varying(1000)");
+                    b.Property<DateTimeOffset?>("ReviewedAt").HasColumnType("timestamp with time zone");
+                    b.Property<string>("ReviewedBy").HasMaxLength(254).HasColumnType("character varying(254)");
+                    b.Property<Guid>("Revision").IsConcurrencyToken().HasColumnType("uuid");
+                    b.Property<DateTimeOffset>("CreatedAt").HasColumnType("timestamp with time zone");
+                    b.Property<string>("CreatedBy").IsRequired().HasMaxLength(254).HasColumnType("character varying(254)");
+                    b.Property<DateTimeOffset?>("UpdatedAt").HasColumnType("timestamp with time zone");
+                    b.Property<string>("UpdatedBy").HasMaxLength(254).HasColumnType("character varying(254)");
+                    b.HasKey("Id");
+                    b.HasIndex("RopaActivityId", "Status");
+                    b.HasIndex("ActionPlanId");
+                    b.HasIndex("CreatedByUserId");
+                    b.HasIndex("ReviewerUserId");
+                    b.ToTable("privacy_risks", "sga");
+                });
+
+            modelBuilder.Entity("SGA.Domain.Entities.PrivacyRiskEvent", b =>
+                {
+                    b.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("uuid");
+                    b.Property<Guid>("RiskId").HasColumnType("uuid");
+                    b.Property<string>("Action").IsRequired().HasMaxLength(40).HasColumnType("character varying(40)");
+                    b.Property<string>("Actor").IsRequired().HasMaxLength(254).HasColumnType("character varying(254)");
+                    b.Property<string>("Note").IsRequired().HasMaxLength(1000).HasColumnType("character varying(1000)");
+                    b.Property<string>("StateSha256").IsRequired().HasMaxLength(64).HasColumnType("character varying(64)");
+                    b.Property<DateTimeOffset>("CreatedAt").HasColumnType("timestamp with time zone");
+                    b.HasKey("Id");
+                    b.HasIndex("RiskId", "CreatedAt");
+                    b.ToTable("privacy_risk_events", "sga");
+                });
+
             modelBuilder.Entity("SGA.Domain.Entities.RopaActivity", b =>
                 {
                     b.Property<Guid>("Id")
@@ -8050,6 +8255,37 @@ namespace SGA.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("DepartmentId")
                         .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("SGA.Domain.Entities.LgpdActionPlan", b =>
+                {
+                    b.HasOne("SGA.Domain.Entities.RopaActivity", null).WithMany().HasForeignKey("RopaActivityId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                    b.HasOne("SGA.Domain.Entities.UserAccount", null).WithMany().HasForeignKey("CreatedByUserId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                    b.HasOne("SGA.Domain.Entities.UserAccount", null).WithMany().HasForeignKey("ResponsibleUserId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                    b.HasOne("SGA.Domain.Entities.UserAccount", null).WithMany().HasForeignKey("ValidatorUserId").OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("SGA.Domain.Entities.LgpdActionEvidence", b =>
+                {
+                    b.HasOne("SGA.Domain.Entities.LgpdActionPlan", null).WithMany().HasForeignKey("PlanId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                });
+
+            modelBuilder.Entity("SGA.Domain.Entities.LgpdActionEvent", b =>
+                {
+                    b.HasOne("SGA.Domain.Entities.LgpdActionPlan", null).WithMany().HasForeignKey("PlanId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                });
+
+            modelBuilder.Entity("SGA.Domain.Entities.PrivacyRisk", b =>
+                {
+                    b.HasOne("SGA.Domain.Entities.RopaActivity", null).WithMany().HasForeignKey("RopaActivityId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                    b.HasOne("SGA.Domain.Entities.UserAccount", null).WithMany().HasForeignKey("CreatedByUserId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                    b.HasOne("SGA.Domain.Entities.UserAccount", null).WithMany().HasForeignKey("ReviewerUserId").OnDelete(DeleteBehavior.Restrict);
+                    b.HasOne("SGA.Domain.Entities.LgpdActionPlan", null).WithMany().HasForeignKey("ActionPlanId").OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("SGA.Domain.Entities.PrivacyRiskEvent", b =>
+                {
+                    b.HasOne("SGA.Domain.Entities.PrivacyRisk", null).WithMany().HasForeignKey("RiskId").OnDelete(DeleteBehavior.Restrict).IsRequired();
                 });
 
             modelBuilder.Entity("SGA.Domain.Entities.RopaActivity", b =>

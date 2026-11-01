@@ -1,0 +1,11 @@
+SGA 1.41.0-rc.1 — Riscos de Privacidade e minuta RIPD
+PACOTE INCREMENTAL — BASE EXIGIDA: SGA 1.40.1-rc.1
+
+1. Guarde um backup recuperável da pasta SGA_LGPD e confira release.json.
+2. Extraia este ZIP na pasta C:\projetos\SGA_LGPD, sem remover outros arquivos.
+3. Execute dotnet build, node tests/PrivacyRiskChecks/frontend.cjs, dotnet run --project tests/PrivacyRiskChecks/PrivacyRiskChecks.csproj -c Release e npm run build.
+4. Confirme PostgreSQL isolado de homolog e backup. Aplique a migration AddPrivacyRiskAssessments com SQL gerado e revisado (veja docs/implementacao/SGA-1.41.0-rc.1-RISCOS-RIPD.md).
+5. Somente depois publique manualmente no slot homolog. Produção não deve ser modificada.
+6. Não envie ao GitHub antes do encerramento do dia, conforme a rotina acordada.
+
+LIMITAÇÕES: PDF é MINUTA RIPD; não há declaração automática de conformidade, assinatura ou aprovação legal. Não salvar dados de titulares em campos de avaliação. SDK .NET e PostgreSQL não foram executados neste ambiente: validar localmente.

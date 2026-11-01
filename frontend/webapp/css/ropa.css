@@ -1,0 +1,19 @@
+/* ROPA 1.38.1: edição responsiva, com campos legíveis e agrupamento sem alterar o fluxo funcional. */
+.sgaRopaWorkspace { max-width: 1480px; }
+.sgaRopaPanel { background: var(--sga-surface); border: 1px solid var(--sga-border); border-radius: var(--sga-radius-lg); overflow: hidden; }
+.sgaRopaPanel .sapMPanelHdr { color: var(--sga-text); font-size: 1rem; font-weight: 700; background: var(--sga-surface); }
+.sgaRopaPanel .sapMPanelContent { padding: 1.25rem 1.35rem; box-sizing: border-box; }
+.sgaRopaField { min-width: 0; width: 100%; padding: .1rem .25rem; box-sizing: border-box; }
+.sgaRopaField .sapMLabel { color: var(--sga-text-secondary); font-weight: 600; margin-bottom: .3rem; white-space: normal; }
+.sgaRopaField .sapMInputBase, .sgaRopaField .sapMTextArea, .sgaRopaField .sapMSlt { width: 100% !important; max-width: 100%; }
+.sgaRopaField .sapMInputBaseContentWrapper, .sgaRopaField .sapMSlt { border-radius: var(--sga-radius-sm); }
+.sgaRopaField .sapMTextAreaInner { min-height: 5.5rem; }
+.sgaRopaHelp { color: var(--sga-text-secondary); font-size: .75rem; line-height: 1.4; margin-top: .25rem; }
+.sgaRopaEditorHeader { background: transparent; margin-bottom: .65rem; }
+.sgaRopaActions { background: var(--sga-surface); border: 1px solid var(--sga-border); border-radius: .65rem; padding: .65rem; }
+.sgaRopaFilters .sapMSF { max-width: 100%; }
+@media (max-width: 600px) {
+  .sgaRopaPanel .sapMPanelContent { padding: .8rem .55rem; }
+  .sgaRopaEditorHeader .sapMTitle { font-size: 1rem; }
+  .sgaRopaField { padding: .15rem 0; }
+}

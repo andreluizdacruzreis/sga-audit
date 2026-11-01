@@ -101,6 +101,11 @@ public sealed class SgaDbContext(
     public DbSet<CompanyApplication> CompanyApplications => Set<CompanyApplication>();
     public DbSet<RopaActivity> RopaActivities => Set<RopaActivity>();
     public DbSet<RopaHistory> RopaHistories => Set<RopaHistory>();
+    public DbSet<LgpdActionPlan> LgpdActionPlans => Set<LgpdActionPlan>();
+    public DbSet<PrivacyRisk> PrivacyRisks => Set<PrivacyRisk>();
+    public DbSet<PrivacyRiskEvent> PrivacyRiskEvents => Set<PrivacyRiskEvent>();
+    public DbSet<LgpdActionEvidence> LgpdActionEvidence => Set<LgpdActionEvidence>();
+    public DbSet<LgpdActionEvent> LgpdActionEvents => Set<LgpdActionEvent>();
 
     public DbSet<DatabaseBackupSource> DatabaseBackupSources => Set<DatabaseBackupSource>();
     public DbSet<DatabaseBackupGrant> DatabaseBackupGrants => Set<DatabaseBackupGrant>();

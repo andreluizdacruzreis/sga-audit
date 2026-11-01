@@ -1,104 +1,87 @@
-<mvc:View controllerName="brgaap.sga.controller.Ropa" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
-  <Page title="Privacidade e LGPD — Inventário ROPA" busy="{ropa>/busy}">
-    <content>
-      <VBox class="sapUiMediumMargin">
-        <MessageStrip text="Registre somente categorias genéricas de dados. Não inclua CPF, nome de paciente, prontuário, senha ou informações de titulares individuais. A aprovação é uma decisão de governança; não representa validação jurídica automática." type="Information" showIcon="true" class="sapUiSmallMarginBottom"/>
-        <MessageStrip text="{ropa>/error}" type="Error" visible="{= !!${ropa>/error} }" showIcon="true" class="sapUiSmallMarginBottom"/>
-        <Toolbar>
-          <SearchField width="18rem" placeholder="Pesquisar por nome ou código" value="{ropa>/search}" search=".onSearch"/>
-          <Select selectedKey="{ropa>/statusFilter}" change=".onRefresh">
-            <core:Item key="" text="Todos os status"/><core:Item key="DRAFT" text="Rascunho"/>
-            <core:Item key="IN_REVIEW" text="Em revisão"/><core:Item key="APPROVED" text="Aprovado"/><core:Item key="RETIRED" text="Desativado"/>
-          </Select>
-          <ToolbarSpacer/>
-          <Button icon="sap-icon://add" text="Novo tratamento" type="Emphasized" press=".onNew"/>
-          <Button icon="sap-icon://download" text="Exportar aprovados" visible="{ropa>/isAdmin}" press=".onExport"/>
-          <Button icon="sap-icon://refresh" tooltip="Atualizar" press=".onRefresh"/>
-        </Toolbar>
-        <Table items="{ropa>/items}" noDataText="Nenhuma operação no seu escopo" growing="true" growingScrollToLoad="false">
-          <columns>
-            <Column width="9rem"><Text text="Código"/></Column>
-            <Column><Text text="Operação"/></Column>
-            <Column width="12rem"><Text text="Papel"/></Column>
-            <Column width="9rem"><Text text="Status"/></Column>
-            <Column width="6rem"><Text text="Versão"/></Column>
-          </columns>
-          <items><ColumnListItem type="Active" press=".onOpen">
-            <cells>
-              <ObjectIdentifier title="{ropa>code}"/>
-              <VBox><Text text="{ropa>name}"/><Text text="{ropa>businessProcess}"/></VBox>
-              <Text text="{ropa>agentRole}"/>
-              <ObjectStatus text="{ropa>status}"/>
-              <Text text="{ropa>approvedVersion}"/>
-            </cells>
-          </ColumnListItem></items>
-        </Table>
-        <Toolbar><Text text="{= ${ropa>/total} + ' operações disponíveis (50 por página)' }"/><ToolbarSpacer/>
-          <Button icon="sap-icon://navigation-left-arrow" enabled="{= ${ropa>/page} > 1 }" press=".onPrevious"/>
-          <Text text="{= 'Página ' + ${ropa>/page} }"/>
-          <Button icon="sap-icon://navigation-right-arrow" enabled="{= ${ropa>/page} * 50 &lt; ${ropa>/total} }" press=".onNext"/>
-        </Toolbar>
-        <VBox visible="{ropa>/editing}" class="sapUiMediumMarginTop">
-          <Toolbar><Title text="Operação de tratamento" level="H3"/><ToolbarSpacer/>
-            <ObjectStatus text="{ropa>/detail/status}"/>
-            <Button text="Histórico" enabled="{= !!${ropa>/detail/id} }" press=".onHistory"/>
-            <Button text="Fechar" icon="sap-icon://decline" press=".onClose"/>
-          </Toolbar>
-          <Label text="Nome da operação" required="true"/><Input value="{ropa>/draft/name}" maxLength="240"/>
-          <Label text="Processo de negócio"/><Input value="{ropa>/draft/businessProcess}" maxLength="240"/>
-          <Label text="Finalidade específica"/><TextArea value="{ropa>/draft/purpose}" maxLength="3000" rows="2"/>
-          <Label text="Papel da organização"/>
-          <Select selectedKey="{ropa>/draft/agentRole}">
-            <core:Item key="CONTROLLER" text="Controlador"/><core:Item key="PROCESSOR" text="Operador"/><core:Item key="JOINT_CONTROLLER" text="Controlador conjunto"/>
-          </Select>
-          <Label text="Departamento"/>
-          <Select selectedKey="{ropa>/draft/departmentId}" items="{ropa>/departments}" enabled="{ropa>/isAdmin}">
-            <core:Item key="{ropa>id}" text="{ropa>name}"/>
-          </Select>
-          <Label text="Aplicação vinculada"/>
-          <Select selectedKey="{ropa>/draft/companyApplicationId}" items="{ropa>/applications}">
-            <core:Item key="{ropa>id}" text="{ropa>name}"/>
-          </Select>
-          <Label text="Tratamento não digital (justificativa, se não houver aplicação)"/>
-          <Input value="{ropa>/draft/nonDigitalJustification}" maxLength="1000"/>
-          <Label text="Controlador responsável (quando aplicável)"/><Input value="{ropa>/draft/controllerName}" maxLength="240"/>
-          <Label text="Justificativa de necessidade"/><TextArea value="{ropa>/draft/necessityJustification}" rows="2" maxLength="3000"/>
-          <Label text="Categorias de titulares (separe por ponto e vírgula)"/><Input value="{ropa>/subjectCategoriesText}" placeholder="colaboradores; candidatos"/>
-          <Label text="Categorias de dados (separe com ; e prefixe S: quando for sensível)"/>
-          <Input value="{ropa>/dataCategoriesText}" placeholder="identificação; contato; S: saúde"/>
-          <Label text="Base legal"/>
-          <Select selectedKey="{ropa>/draft/legalBasis}">
-            <core:Item key="" text="Definir com DPO / Jurídico"/>
-            <core:Item key="ART7_I" text="Art. 7º, I"/><core:Item key="ART7_II" text="Art. 7º, II"/>
-            <core:Item key="ART7_III" text="Art. 7º, III"/><core:Item key="ART7_IV" text="Art. 7º, IV"/>
-            <core:Item key="ART7_V" text="Art. 7º, V"/><core:Item key="ART7_VI" text="Art. 7º, VI"/>
-            <core:Item key="ART7_VII" text="Art. 7º, VII"/><core:Item key="ART7_VIII" text="Art. 7º, VIII"/>
-            <core:Item key="ART7_IX" text="Art. 7º, IX"/><core:Item key="ART7_X" text="Art. 7º, X"/>
-            <core:Item key="ART11_I" text="Art. 11, I"/>
-            <core:Item key="ART11_II_A" text="Art. 11, II, a"/><core:Item key="ART11_II_B" text="Art. 11, II, b"/>
-            <core:Item key="ART11_II_C" text="Art. 11, II, c"/><core:Item key="ART11_II_D" text="Art. 11, II, d"/>
-            <core:Item key="ART11_II_E" text="Art. 11, II, e"/><core:Item key="ART11_II_F" text="Art. 11, II, f"/>
-            <core:Item key="ART11_II_G" text="Art. 11, II, g"/>
-          </Select>
-          <Label text="Fundamentação para a base legal"/><TextArea value="{ropa>/draft/legalBasisJustification}" rows="2" maxLength="3000"/>
-          <Label text="Medidas de segurança (separe por ponto e vírgula)"/><Input value="{ropa>/securityMeasuresText}" placeholder="controle de acesso; criptografia"/>
-          <Label text="Compartilhamento (ou declare a inexistência)"/><TextArea value="{ropa>/draft/sharingDescription}" rows="2" maxLength="2000"/>
-          <CheckBox text="Transferência internacional" selected="{ropa>/draft/internationalTransfer}"/>
-          <Label text="País de destino"/><Input value="{ropa>/draft/transferCountry}" maxLength="120"/>
-          <Label text="Mecanismo jurídico da transferência"/><Input value="{ropa>/draft/transferMechanism}" maxLength="1000"/>
-          <CheckBox text="Envolve crianças ou adolescentes" selected="{ropa>/draft/includesMinors}"/>
-          <Label text="Melhor interesse e salvaguardas para menores"/><TextArea value="{ropa>/draft/minorsSafeguards}" maxLength="2000" rows="2"/>
-          <Label text="Prazo ou critério de retenção"/><Input value="{ropa>/draft/retentionRule}" maxLength="1000"/>
-          <Label text="Método de descarte"/><Input value="{ropa>/draft/disposalMethod}" maxLength="1000"/>
-          <Toolbar class="sapUiMediumMarginTop">
-            <Button text="Salvar rascunho" type="Emphasized" visible="{= ${ropa>/canEdit} &amp;&amp; ${ropa>/detail/status} !== 'IN_REVIEW' &amp;&amp; ${ropa>/detail/status} !== 'RETIRED' }" press=".onSave"/>
-            <Button text="Enviar à revisão" visible="{= ${ropa>/canEdit} &amp;&amp; ${ropa>/detail/status} === 'DRAFT' }" press=".onSubmit"/>
-            <Button text="Aprovar" visible="{= ${ropa>/isAdmin} &amp;&amp; ${ropa>/detail/status} === 'IN_REVIEW' }" press=".onApprove"/>
-            <Button text="Devolver" visible="{= ${ropa>/isAdmin} &amp;&amp; ${ropa>/detail/status} === 'IN_REVIEW' }" press=".onReturn"/>
-            <Button text="Desativar" visible="{= ${ropa>/isAdmin} &amp;&amp; !!${ropa>/detail/id} &amp;&amp; ${ropa>/detail/status} !== 'RETIRED' }" press=".onRetire"/>
-          </Toolbar>
-        </VBox>
+<mvc:View controllerName="brgaap.sga.controller.Ropa" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:grid="sap.ui.layout">
+  <Page title="Privacidade e LGPD — Inventário ROPA" class="sgaPage" busy="{ropa>/busy}">
+    <content><VBox width="100%" class="sgaWorkspace sgaRopaWorkspace">
+      <VBox width="100%" class="sgaHero">
+        <ObjectStatus text="PRIVACIDADE E GOVERNANÇA" state="Information"/>
+        <Title text="Inventário de operações de tratamento" level="H2" wrapping="true"/>
+        <Text text="Registre finalidades, bases legais, categorias de dados, controles e decisões com rastreabilidade." wrapping="true"/>
       </VBox>
-    </content>
+      <MessageStrip class="sapUiSmallMarginBottom" text="Registre somente categorias genéricas. Não inclua CPF, nomes de pacientes, prontuários, senhas ou dados individuais de titulares. A aprovação é uma decisão de governança, não uma validação jurídica automática." type="Information" showIcon="true"/>
+      <MessageStrip class="sapUiSmallMarginBottom" text="{ropa>/error}" type="Error" visible="{= !!${ropa>/error} }" showIcon="true"/>
+      <Panel headerText="Operações registradas" width="100%" class="sgaRopaPanel sapUiSmallMarginBottom">
+        <content>
+          <OverflowToolbar class="sgaRopaFilters sapUiSmallMarginBottom">
+            <SearchField width="19rem" placeholder="Pesquisar por nome ou código" value="{ropa>/search}" search=".onSearch"/>
+            <Select width="11rem" selectedKey="{ropa>/statusFilter}" change=".onSearch">
+              <core:Item key="" text="Todos os status"/>
+              <core:Item key="DRAFT" text="Rascunho"/>
+              <core:Item key="IN_REVIEW" text="Em revisão"/>
+              <core:Item key="APPROVED" text="Aprovado"/>
+              <core:Item key="RETIRED" text="Desativado"/>
+            </Select>
+            <ToolbarSpacer/>
+            <Button text="Novo tratamento" icon="sap-icon://add" type="Emphasized" press=".onNew"/>
+            <Button text="Exportar aprovados" icon="sap-icon://download" visible="{ropa>/isAdmin}" press=".onExport"/>
+            <Button icon="sap-icon://refresh" tooltip="Atualizar listagem" press=".onRefresh"/>
+          </OverflowToolbar>
+          <Table width="100%" items="{ropa>/items}" noDataText="Nenhuma operação disponível no seu escopo" growing="true" growingScrollToLoad="false" class="sgaTable" autoPopinMode="true">
+            <columns>
+              <Column width="9rem"><Text text="Código"/></Column>
+              <Column><Text text="Operação"/></Column>
+              <Column width="11rem" minScreenWidth="Tablet" demandPopin="true"><Text text="Papel"/></Column>
+              <Column width="9rem" minScreenWidth="Tablet" demandPopin="true"><Text text="Status"/></Column>
+              <Column width="6rem" minScreenWidth="Desktop" demandPopin="true"><Text text="Versão"/></Column>
+            </columns>
+            <items><ColumnListItem type="Active" press=".onOpen">
+              <cells><ObjectIdentifier title="{ropa>code}"/>
+                <VBox><Text text="{ropa>name}" wrapping="true"/><Text text="{ropa>businessProcess}" wrapping="true" class="sgaMutedText"/></VBox>
+                <Text text="{ropa>agentRole}"/><ObjectStatus text="{ropa>status}"/><Text text="{ropa>approvedVersion}"/>
+              </cells>
+            </ColumnListItem></items>
+          </Table>
+          <Toolbar><Text text="{= ${ropa>/total} + ' operações disponíveis (50 por página)' }"/><ToolbarSpacer/>
+            <Button icon="sap-icon://navigation-left-arrow" tooltip="Página anterior" enabled="{= ${ropa>/page} > 1 }" press=".onPrevious"/>
+            <Text text="{= 'Página ' + ${ropa>/page} }"/>
+            <Button icon="sap-icon://navigation-right-arrow" tooltip="Próxima página" enabled="{= ${ropa>/page} * 50 &lt; ${ropa>/total} }" press=".onNext"/>
+          </Toolbar>
+        </content>
+      </Panel>
+      <VBox visible="{ropa>/editing}" width="100%" class="sgaRopaEditor">
+        <OverflowToolbar class="sgaRopaEditorHeader">
+          <Title text="Cadastro da operação de tratamento" level="H3"/>
+          <ToolbarSpacer/>
+          <ObjectStatus text="{ropa>/detail/status}"/>
+          <Button text="Histórico" icon="sap-icon://history" enabled="{= !!${ropa>/detail/id} }" press=".onHistory"/>
+          <Button text="Fechar" icon="sap-icon://decline" press=".onClose"/>
+        </OverflowToolbar>
+        <MessageStrip text="Para salvar um rascunho, o nome da operação é obrigatório. Para envio à revisão, complete as informações exigidas pelo processo de governança." type="Information" showIcon="true" class="sapUiSmallMarginBottom"/>
+<Panel headerText="1. Identificação e finalidade" expandable="false" width="100%" class="sgaRopaPanel sapUiSmallMarginBottom"><content><grid:Grid width="100%" defaultSpan="XL6 L6 M12 S12" hSpacing="1" vSpacing="1"><grid:content><VBox width="100%" class="sgaRopaField"><Label text="Nome da operação" required="true"/><Input width="100%" value="{ropa>/draft/name}" maxLength="240" placeholder="Ex.: Gestão de acesso de colaboradores"/></VBox>
+<VBox width="100%" class="sgaRopaField"><Label text="Processo de negócio"/><Input width="100%" value="{ropa>/draft/businessProcess}" maxLength="240" placeholder="Ex.: Administração de acessos"/></VBox>
+<VBox width="100%" class="sgaRopaField"><Label text="Finalidade específica"/><TextArea width="100%" value="{ropa>/draft/purpose}" maxLength="3000" rows="3" growing="true" growingMaxLines="7"/><layoutData><grid:GridData span="XL12 L12 M12 S12"/></layoutData></VBox>
+<VBox width="100%" class="sgaRopaField"><Label text="Papel da organização"/><Select width="100%" selectedKey="{ropa>/draft/agentRole}"><core:Item key="CONTROLLER" text="Controlador"/><core:Item key="PROCESSOR" text="Operador"/><core:Item key="JOINT_CONTROLLER" text="Controlador conjunto"/></Select></VBox>
+<VBox width="100%" class="sgaRopaField"><Label text="Departamento"/><Select width="100%" selectedKey="{ropa>/draft/departmentId}" items="{ropa>/departments}" enabled="{ropa>/isAdmin}"><core:Item key="{ropa>id}" text="{ropa>name}"/></Select></VBox>
+<VBox width="100%" class="sgaRopaField"><Label text="Aplicação vinculada"/><Select width="100%" selectedKey="{ropa>/draft/companyApplicationId}" items="{ropa>/applications}"><core:Item key="{ropa>id}" text="{ropa>name}"/></Select></VBox>
+<VBox width="100%" class="sgaRopaField"><Label text="Controlador responsável (se a organização for operadora)"/><Input width="100%" value="{ropa>/draft/controllerName}" maxLength="240"/></VBox>
+<VBox width="100%" class="sgaRopaField"><Label text="Justificativa para tratamento não digital"/><Input width="100%" value="{ropa>/draft/nonDigitalJustification}" maxLength="1000"/><Text class="sgaRopaHelp" text="Preencha quando não houver aplicação vinculada." wrapping="true"/><layoutData><grid:GridData span="XL12 L12 M12 S12"/></layoutData></VBox></grid:content></grid:Grid></content></Panel><Panel headerText="2. Titulares, dados e fundamento legal" expandable="false" width="100%" class="sgaRopaPanel sapUiSmallMarginBottom"><content><grid:Grid width="100%" defaultSpan="XL6 L6 M12 S12" hSpacing="1" vSpacing="1"><grid:content><VBox width="100%" class="sgaRopaField"><Label text="Categorias de titulares"/><Input width="100%" value="{ropa>/subjectCategoriesText}" placeholder="colaboradores; candidatos"/><Text class="sgaRopaHelp" text="Use categorias genéricas separadas por ponto e vírgula (;)." wrapping="true"/><layoutData><grid:GridData span="XL12 L12 M12 S12"/></layoutData></VBox>
+<VBox width="100%" class="sgaRopaField"><Label text="Categorias de dados"/><Input width="100%" value="{ropa>/dataCategoriesText}" placeholder="identificação; contato; S: saúde"/><Text class="sgaRopaHelp" text="Separe por (;). Para indicar dados sensíveis, use o prefixo S:." wrapping="true"/><layoutData><grid:GridData span="XL12 L12 M12 S12"/></layoutData></VBox>
+<VBox width="100%" class="sgaRopaField"><Label text="Base legal"/><Select width="100%" selectedKey="{ropa>/draft/legalBasis}"><core:Item key="" text="Definir com DPO / Jurídico"/><core:Item key="ART7_I" text="Art. 7º, I"/><core:Item key="ART7_II" text="Art. 7º, II"/><core:Item key="ART7_III" text="Art. 7º, III"/><core:Item key="ART7_IV" text="Art. 7º, IV"/><core:Item key="ART7_V" text="Art. 7º, V"/><core:Item key="ART7_VI" text="Art. 7º, VI"/><core:Item key="ART7_VII" text="Art. 7º, VII"/><core:Item key="ART7_VIII" text="Art. 7º, VIII"/><core:Item key="ART7_IX" text="Art. 7º, IX"/><core:Item key="ART7_X" text="Art. 7º, X"/><core:Item key="ART11_I" text="Art. 11, I"/><core:Item key="ART11_II_A" text="Art. 11, II, a"/><core:Item key="ART11_II_B" text="Art. 11, II, b"/><core:Item key="ART11_II_C" text="Art. 11, II, c"/><core:Item key="ART11_II_D" text="Art. 11, II, d"/><core:Item key="ART11_II_E" text="Art. 11, II, e"/><core:Item key="ART11_II_F" text="Art. 11, II, f"/><core:Item key="ART11_II_G" text="Art. 11, II, g"/></Select></VBox>
+<VBox width="100%" class="sgaRopaField"><Label text="Justificativa de necessidade"/><TextArea width="100%" value="{ropa>/draft/necessityJustification}" maxLength="3000" rows="3" growing="true" growingMaxLines="7"/><layoutData><grid:GridData span="XL12 L12 M12 S12"/></layoutData></VBox>
+<VBox width="100%" class="sgaRopaField"><Label text="Fundamentação para a base legal"/><TextArea width="100%" value="{ropa>/draft/legalBasisJustification}" maxLength="3000" rows="3" growing="true" growingMaxLines="7"/><layoutData><grid:GridData span="XL12 L12 M12 S12"/></layoutData></VBox></grid:content></grid:Grid></content></Panel><Panel headerText="3. Segurança, compartilhamento e retenção" expandable="false" width="100%" class="sgaRopaPanel sapUiSmallMarginBottom"><content><grid:Grid width="100%" defaultSpan="XL6 L6 M12 S12" hSpacing="1" vSpacing="1"><grid:content><VBox width="100%" class="sgaRopaField"><Label text="Medidas de segurança"/><Input width="100%" value="{ropa>/securityMeasuresText}" placeholder="controle de acesso; criptografia; logs"/><Text class="sgaRopaHelp" text="Liste as medidas separadas por ponto e vírgula (;)." wrapping="true"/><layoutData><grid:GridData span="XL12 L12 M12 S12"/></layoutData></VBox>
+<VBox width="100%" class="sgaRopaField"><Label text="Compartilhamento"/><TextArea width="100%" value="{ropa>/draft/sharingDescription}" maxLength="2000" rows="3" growing="true" growingMaxLines="7"/><Text class="sgaRopaHelp" text="Informe terceiros envolvidos ou declare expressamente que não há compartilhamento." wrapping="true"/><layoutData><grid:GridData span="XL12 L12 M12 S12"/></layoutData></VBox>
+<VBox width="100%" class="sgaRopaField"><Label text="Prazo ou critério de retenção"/><Input width="100%" value="{ropa>/draft/retentionRule}" maxLength="1000"/></VBox>
+<VBox width="100%" class="sgaRopaField"><Label text="Método de descarte"/><Input width="100%" value="{ropa>/draft/disposalMethod}" maxLength="1000"/></VBox></grid:content></grid:Grid></content></Panel><Panel headerText="4. Transferência internacional e menores" expandable="false" width="100%" class="sgaRopaPanel sapUiSmallMarginBottom"><content><grid:Grid width="100%" defaultSpan="XL6 L6 M12 S12" hSpacing="1" vSpacing="1"><grid:content><VBox width="100%" class="sgaRopaField"><Label text="Transferência internacional"/><CheckBox selected="{ropa>/draft/internationalTransfer}" text="Sim, ocorre transferência internacional"/><layoutData><grid:GridData span="XL12 L12 M12 S12"/></layoutData></VBox>
+<VBox width="100%" class="sgaRopaField"><Label text="País de destino"/><Input width="100%" value="{ropa>/draft/transferCountry}" maxLength="120"/></VBox>
+<VBox width="100%" class="sgaRopaField"><Label text="Mecanismo jurídico da transferência"/><Input width="100%" value="{ropa>/draft/transferMechanism}" maxLength="1000"/></VBox>
+<VBox width="100%" class="sgaRopaField"><Label text="Crianças ou adolescentes"/><CheckBox selected="{ropa>/draft/includesMinors}" text="Sim, envolve menores de idade"/><layoutData><grid:GridData span="XL12 L12 M12 S12"/></layoutData></VBox>
+<VBox width="100%" class="sgaRopaField"><Label text="Salvaguardas e melhor interesse dos menores"/><TextArea width="100%" value="{ropa>/draft/minorsSafeguards}" maxLength="2000" rows="3" growing="true" growingMaxLines="7"/><layoutData><grid:GridData span="XL12 L12 M12 S12"/></layoutData></VBox></grid:content></grid:Grid></content></Panel>        <OverflowToolbar class="sgaRopaActions sapUiMediumMarginBottom">
+          <Button text="Salvar rascunho" icon="sap-icon://save" type="Emphasized" visible="{= ${ropa>/canEdit} &amp;&amp; ${ropa>/detail/status} !== 'IN_REVIEW' &amp;&amp; ${ropa>/detail/status} !== 'RETIRED' }" press=".onSave"/>
+          <Button text="Enviar à revisão" icon="sap-icon://forward" visible="{= ${ropa>/canEdit} &amp;&amp; ${ropa>/detail/status} === 'DRAFT' }" press=".onSubmit"/>
+          <Button text="Aprovar" icon="sap-icon://accept" type="Accept" visible="{= ${ropa>/isAdmin} &amp;&amp; ${ropa>/detail/status} === 'IN_REVIEW' }" press=".onApprove"/>
+          <Button text="Devolver" icon="sap-icon://undo" visible="{= ${ropa>/isAdmin} &amp;&amp; ${ropa>/detail/status} === 'IN_REVIEW' }" press=".onReturn"/>
+          <Button text="Desativar" icon="sap-icon://decline" type="Reject" visible="{= ${ropa>/isAdmin} &amp;&amp; !!${ropa>/detail/id} &amp;&amp; ${ropa>/detail/status} !== 'RETIRED' }" press=".onRetire"/>
+          <ToolbarSpacer/><Button text="Fechar edição" press=".onClose"/>
+        </OverflowToolbar>
+      </VBox>
+    </VBox></content>
   </Page>
 </mvc:View>

@@ -1,0 +1,123 @@
+<mvc:View controllerName="brgaap.sga.controller.RopaDashboard"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:grid="sap.ui.layout">
+  <Page title="Privacidade e LGPD — Painel de conformidade" class="sgaPage" busy="{privacyDash>/busy}">
+    <headerContent>
+      <Button text="Cadastrar tratamento" type="Emphasized" icon="sap-icon://add" press=".onNewTreatment"/>
+      <Button text="Inventário ROPA" icon="sap-icon://list" press=".onInventory"/>
+      <Button text="Planos de ação" icon="sap-icon://task" press=".onActions"/>
+      <Button text="Riscos e RIPD" icon="sap-icon://shield" press=".onRisks"/>
+      <Button icon="sap-icon://refresh" tooltip="Atualizar indicadores" press=".onRefresh"/>
+    </headerContent>
+    <content>
+      <VBox width="100%" class="sgaWorkspace sgaPrivacyDashboard">
+        <VBox width="100%" class="sgaHero sapUiSmallMarginBottom">
+          <ObjectStatus text="GOVERNANÇA DE DADOS PESSOAIS" state="Information"/>
+          <Title text="Painel de conformidade LGPD" level="H2" wrapping="true"/>
+          <Text text="Acompanhe a evolução do inventário, pendências de revisão e documentação de retenção." wrapping="true"/>
+        </VBox>
+        <MessageStrip type="Information" showIcon="true" class="sapUiSmallMarginBottom"
+          text="Indicadores do inventário ROPA, não uma certificação de conformidade legal. Prazo de retenção é textual; este painel aponta documentação ausente, e não datas de eliminação vencidas."/>
+        <MessageStrip type="Error" showIcon="true" class="sapUiSmallMarginBottom"
+          text="{privacyDash>/error}" visible="{= !!${privacyDash>/error} }"/>
+        <Panel headerText="Comece por aqui" class="sgaRopaPanel sapUiSmallMarginBottom" visible="{= ${privacyDash>/loaded} &amp;&amp; ${privacyDash>/active} === 0 }">
+          <content>
+            <VBox class="sapUiSmallMargin" width="100%">
+              <Title text="Nenhum tratamento cadastrado no seu escopo" level="H4"/>
+              <Text text="O painel mostra indicadores de registros existentes. Cadastre a primeira operação de tratamento para iniciar o inventário LGPD." wrapping="true" class="sapUiSmallMarginBottom"/>
+              <HBox wrap="Wrap">
+                <Button text="Cadastrar primeiro tratamento" type="Emphasized" icon="sap-icon://add" press=".onNewTreatment" class="sapUiTinyMarginEnd"/>
+                <Button text="Abrir inventário ROPA" icon="sap-icon://list" press=".onInventory"/>
+              </HBox>
+            </VBox>
+          </content>
+        </Panel>
+        <VBox visible="{privacyDash>/loaded}" width="100%">
+          <OverflowToolbar class="sapUiSmallMarginBottom">
+            <HBox alignItems="Center"><Text text="Escopo de acesso:" class="sapUiTinyMarginEnd"/><ObjectStatus text="{privacyDash>/scope}" state="Information"/></HBox>
+            <ToolbarSpacer/>
+            <Text text="{= 'Atualizado: ' + ${privacyDash>/generatedText} }"/>
+          </OverflowToolbar>
+          <grid:Grid width="100%" defaultSpan="XL3 L4 M6 S12" hSpacing="1" vSpacing="1" class="sgaPrivacyGrid">
+            <grid:content>
+              <VBox class="sgaPrivacyMetric"><Label text="Operações ativas"/><ObjectNumber number="{privacyDash>/active}"/><Text text="Exclui registros desativados"/></VBox>
+              <VBox class="sgaPrivacyMetric"><Label text="Aprovadas"/><ObjectNumber number="{privacyDash>/approved}" state="Success"/><Text text="Decisões registradas"/></VBox>
+              <VBox class="sgaPrivacyMetric"><Label text="Aguardando revisão"/><ObjectNumber number="{privacyDash>/inReview}" state="Warning"/><Text text="Aguardam decisão"/></VBox>
+              <VBox class="sgaPrivacyMetric"><Label text="Rascunhos"/><ObjectNumber number="{privacyDash>/draft}"/><Text text="Ainda não enviados"/></VBox>
+              <VBox class="sgaPrivacyMetric"><Label text="Com dados sensíveis"/><ObjectNumber number="{privacyDash>/sensitive}" state="Warning"/><Text text="Categorias genéricas declaradas"/></VBox>
+              <VBox class="sgaPrivacyMetric"><Label text="Revisões vencidas"/><ObjectNumber number="{privacyDash>/reviewOverdue}" state="Error"/><Text text="Entre operações aprovadas"/></VBox>
+              <VBox class="sgaPrivacyMetric"><Label text="Revisões até 30 dias"/><ObjectNumber number="{privacyDash>/reviewDueSoon}" state="Warning"/><Text text="Entre operações aprovadas"/></VBox>
+              <VBox class="sgaPrivacyMetric"><Label text="Retenção sem documentação"/><ObjectNumber number="{privacyDash>/retentionMissing}" state="Warning"/><Text text="Prazo ou descarte ausente"/></VBox>
+            </grid:content>
+          </grid:Grid>
+          <Panel headerText="Situação do inventário" class="sgaRopaPanel sapUiSmallMarginTop sapUiSmallMarginBottom">
+            <content>
+              <VBox class="sapUiSmallMargin">
+                <Title text="{= ${privacyDash>/approvalPercent} + '% de registros ativos aprovados' }" level="H4"/>
+                <ProgressIndicator percentValue="{privacyDash>/approvalPercent}" displayValue="{privacyDash>/approvalLabel}" state="Success" class="sapUiTinyMarginTop"/>
+                <Text text="Essa proporção mede aprovações no ROPA, não conformidade jurídica." wrapping="true" class="sgaRopaHelp sapUiTinyMarginTop"/>
+                <FlexBox wrap="Wrap" class="sapUiSmallMarginTop sgaPrivacyFacts">
+                  <ObjectStatus title="Total registrado" text="{privacyDash>/totalRegistered}"/>
+                  <ObjectStatus title="Desativadas" text="{privacyDash>/retired}"/>
+                  <ObjectStatus title="Base legal não informada" text="{privacyDash>/legalBasisMissing}" state="Warning"/>
+                  <ObjectStatus title="Revisão sem data" text="{privacyDash>/reviewUnscheduled}" state="Warning"/>
+                  <ObjectStatus title="Transferência internacional" text="{privacyDash>/internationalTransfers}"/>
+                  <ObjectStatus title="Envolvem menores" text="{privacyDash>/includesMinors}"/>
+                </FlexBox>
+              </VBox>
+            </content>
+          </Panel>
+          <Panel headerText="Pendências prioritárias (até 15 operações)" class="sgaRopaPanel sapUiSmallMarginBottom">
+            <content>
+              <Table width="100%" items="{privacyDash>/priorities}" noDataText="Nenhuma pendência identificada no seu escopo" autoPopinMode="true">
+                <columns>
+                  <Column width="9rem"><Text text="Código"/></Column>
+                  <Column><Text text="Operação"/></Column>
+                  <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Ponto de atenção"/></Column>
+                  <Column width="8rem" minScreenWidth="Desktop" demandPopin="true"><Text text="Próxima revisão"/></Column>
+                  <Column width="7rem"><Text text="Ação"/></Column>
+                </columns>
+                <items>
+                  <ColumnListItem>
+                    <cells>
+                      <Text text="{privacyDash>code}"/>
+                      <Text text="{privacyDash>name}" wrapping="true"/>
+                      <ObjectStatus text="{privacyDash>reason}" state="{privacyDash>severity}"/>
+                      <Text text="{privacyDash>dueText}"/>
+                      <HBox wrap="Wrap" alignItems="Center">
+                        <Button text="Abrir" type="Transparent" icon="sap-icon://inspect" press=".onOpenItem"/>
+                        <Button text="Criar plano" type="Transparent" icon="sap-icon://task" press=".onCreateAction"/>
+                      </HBox>
+                    </cells>
+                  </ColumnListItem>
+                </items>
+              </Table>
+            </content>
+          </Panel>
+          <Panel headerText="Operações com dados sensíveis (amostra de até 10)" class="sgaRopaPanel sapUiSmallMarginBottom">
+            <content>
+              <Table width="100%" items="{privacyDash>/sensitiveItems}" noDataText="Nenhuma operação com categoria sensível declarada" autoPopinMode="true">
+                <columns>
+                  <Column width="9rem"><Text text="Código"/></Column>
+                  <Column><Text text="Operação"/></Column>
+                  <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Status"/></Column>
+                  <Column width="7rem"><Text text="Ação"/></Column>
+                </columns>
+                <items>
+                  <ColumnListItem>
+                    <cells>
+                      <Text text="{privacyDash>code}"/>
+                      <Text text="{privacyDash>name}" wrapping="true"/>
+                      <ObjectStatus text="{privacyDash>status}" state="Warning"/>
+                      <Button text="Abrir" type="Transparent" icon="sap-icon://inspect" press=".onOpenItem"/>
+                    </cells>
+                  </ColumnListItem>
+                </items>
+              </Table>
+              <Text text="A contagem inclui todas as operações ativas do escopo; a tabela mostra apenas as dez primeiras por código." class="sgaRopaHelp sapUiSmallMargin" wrapping="true"/>
+            </content>
+          </Panel>
+        </VBox>
+      </VBox>
+    </content>
+  </Page>
+</mvc:View>

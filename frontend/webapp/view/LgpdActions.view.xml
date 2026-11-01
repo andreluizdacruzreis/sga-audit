@@ -1,0 +1,171 @@
+<mvc:View controllerName="brgaap.sga.controller.LgpdActions"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:grid="sap.ui.layout">
+  <Page title="LGPD — Planos de ação" busy="{lgpdActions>/busy}" class="sgaPage">
+    <headerContent>
+      <Button text="Painel LGPD" icon="sap-icon://business-objects-experience" press=".onDashboard"/>
+      <Button text="Inventário ROPA" icon="sap-icon://list" press=".onInventory"/>
+      <Button text="Novo plano" type="Emphasized" icon="sap-icon://add" press=".onNew"/>
+      <Button icon="sap-icon://refresh" press=".onRefresh" tooltip="Atualizar"/>
+    </headerContent>
+    <content>
+      <VBox width="100%" class="sgaWorkspace sapUiSmallMargin">
+        <MessageStrip type="Information" showIcon="true" class="sapUiSmallMarginBottom"
+          text="Ações corretivas com responsável, prazo e validação independente. Evidências nesta fase são links HTTPS, sem upload de arquivos."/>
+        <MessageStrip type="Error" showIcon="true" text="{lgpdActions>/error}"
+          visible="{= !!${lgpdActions>/error} }" class="sapUiSmallMarginBottom"/>
+        <grid:Grid defaultSpan="XL4 L4 M6 S12" width="100%" class="sapUiSmallMarginBottom">
+          <grid:content>
+            <VBox class="sgaPrivacyMetric"><Label text="Em aberto"/><ObjectNumber number="{lgpdActions>/summary/open}"/></VBox>
+            <VBox class="sgaPrivacyMetric"><Label text="Em execução"/><ObjectNumber number="{lgpdActions>/summary/inProgress}" state="Warning"/></VBox>
+            <VBox class="sgaPrivacyMetric"><Label text="Aguardando validação"/><ObjectNumber number="{lgpdActions>/summary/pendingValidation}" state="Warning"/></VBox>
+            <VBox class="sgaPrivacyMetric"><Label text="Vencidas"/><ObjectNumber number="{lgpdActions>/summary/overdue}" state="Error"/></VBox>
+            <VBox class="sgaPrivacyMetric"><Label text="Vencem em 7 dias"/><ObjectNumber number="{lgpdActions>/summary/dueSoon7}" state="Warning"/></VBox>
+            <VBox class="sgaPrivacyMetric"><Label text="Vencem em 30 dias"/><ObjectNumber number="{lgpdActions>/summary/dueSoon30}" state="Information"/></VBox>
+            <VBox class="sgaPrivacyMetric"><Label text="Concluídas"/><ObjectNumber number="{lgpdActions>/summary/completed}" state="Success"/></VBox>
+            <VBox class="sgaPrivacyMetric"><Label text="Críticas em aberto"/><ObjectNumber number="{lgpdActions>/summary/critical}" state="Error"/></VBox>
+          </grid:content>
+        </grid:Grid>
+        <Panel headerText="Planos de ação no seu escopo" class="sgaRopaPanel sapUiSmallMarginBottom">
+          <content>
+            <VBox class="sapUiSmallMargin">
+              <OverflowToolbar>
+                <SearchField width="18rem" placeholder="Título do plano" value="{lgpdActions>/search}" search=".onSearch"/>
+                <Select selectedKey="{lgpdActions>/statusFilter}" change=".onSearch" width="12rem">
+                  <core:Item key="" text="Todos os estados"/>
+                  <core:Item key="OPEN" text="Aberto"/>
+                  <core:Item key="IN_PROGRESS" text="Em execução"/>
+                  <core:Item key="PENDING_VALIDATION" text="Em validação"/>
+                  <core:Item key="COMPLETED" text="Concluído"/>
+                </Select>
+                <Select selectedKey="{lgpdActions>/priorityFilter}" change=".onSearch" width="10rem">
+                  <core:Item key="" text="Todas prioridades"/>
+                  <core:Item key="LOW" text="Baixa"/>
+                  <core:Item key="MEDIUM" text="Média"/>
+                  <core:Item key="HIGH" text="Alta"/>
+                  <core:Item key="CRITICAL" text="Crítica"/>
+                </Select>
+                <Select selectedKey="{lgpdActions>/dueFilter}" change=".onSearch" width="13rem">
+                  <core:Item key="" text="Todos os prazos"/>
+                  <core:Item key="OVERDUE" text="Vencidos"/>
+                  <core:Item key="NEXT_7" text="Vencem em 7 dias"/>
+                  <core:Item key="NEXT_30" text="Vencem em 30 dias"/>
+                </Select>
+                <ToolbarSpacer/>
+                <Button text="Limpar filtros" icon="sap-icon://clear-filter" press=".onClearFilters" type="Transparent"/>
+                <Text text="{= 'Total: ' + ${lgpdActions>/total} }"/>
+              </OverflowToolbar>
+              <OverflowToolbar>
+                <Button text="Ver vencidos" icon="sap-icon://alert" type="Transparent" press=".onQuickOverdue"/>
+                <Button text="Próximos 7 dias" icon="sap-icon://calendar" type="Transparent" press=".onQuick7Days"/>
+                <ToolbarSpacer/>
+                <Text text="Ordenação: prazo mais próximo primeiro"/>
+              </OverflowToolbar>
+              <Table items="{lgpdActions>/items}" autoPopinMode="true" noDataText="Nenhum plano encontrado para os filtros selecionados">
+                <columns>
+                  <Column><Text text="Título"/></Column>
+                  <Column width="8rem" minScreenWidth="Tablet" demandPopin="true"><Text text="Prioridade"/></Column>
+                  <Column width="11rem"><Text text="Status"/></Column>
+                  <Column width="12rem" minScreenWidth="Desktop" demandPopin="true"><Text text="Prazo / Alerta"/></Column>
+                  <Column width="7rem"><Text text="Ação"/></Column>
+                </columns>
+                <items>
+                  <ColumnListItem>
+                    <cells>
+                      <Text text="{lgpdActions>title}" wrapping="true"/>
+                      <ObjectStatus text="{lgpdActions>priorityLabel}" state="{lgpdActions>priorityValueState}"/>
+                      <ObjectStatus text="{lgpdActions>statusLabel}" state="{lgpdActions>statusValueState}"/>
+                      <VBox><Text text="{lgpdActions>dueText}"/><ObjectStatus text="{lgpdActions>dueLabel}" state="{lgpdActions>dueValueState}"/></VBox>
+                      <Button text="Abrir" icon="sap-icon://inspect" type="Transparent" press=".onOpen"/>
+                    </cells>
+                  </ColumnListItem>
+                </items>
+              </Table>
+              <OverflowToolbar>
+                <Button text="Anterior" press=".onPrevious" enabled="{= ${lgpdActions>/page} &gt; 1 }"/>
+                <Text text="{= 'Página ' + ${lgpdActions>/page} }"/>
+                <Button text="Próxima" press=".onNext" enabled="{= ${lgpdActions>/page} * 50 &lt; ${lgpdActions>/total} }"/>
+              </OverflowToolbar>
+            </VBox>
+          </content>
+        </Panel>
+        <VBox visible="{lgpdActions>/editing}" width="100%">
+          <Panel headerText="Detalhes e execução do plano" class="sgaRopaPanel">
+            <headerToolbar>
+              <OverflowToolbar><Title text="Plano de ação" level="H4"/>
+                <ToolbarSpacer/><Button text="Fechar" press=".onClose" icon="sap-icon://decline"/></OverflowToolbar>
+            </headerToolbar>
+            <content>
+              <VBox class="sapUiSmallMargin">
+                <ObjectStatus title="Situação" text="{lgpdActions>/detail/status}" state="Information"/>
+                <grid:Grid defaultSpan="XL6 L6 M12 S12" width="100%">
+                  <grid:content>
+                    <VBox><Label text="Operação ROPA" required="true"/>
+                      <Select width="100%" selectedKey="{lgpdActions>/form/ropaActivityId}"
+                        enabled="{= !${lgpdActions>/detail/id} }" items="{lgpdActions>/ropa}">
+                        <core:Item key="{lgpdActions>id}" text="{lgpdActions>display}"/>
+                      </Select></VBox>
+                    <VBox><Label text="Título" required="true"/><Input value="{lgpdActions>/form/title}" maxLength="240" width="100%"/></VBox>
+                    <VBox><Label text="Prioridade"/><Select width="100%" selectedKey="{lgpdActions>/form/priority}">
+                        <core:Item key="LOW" text="Baixa"/><core:Item key="MEDIUM" text="Média"/>
+                        <core:Item key="HIGH" text="Alta"/><core:Item key="CRITICAL" text="Crítica"/>
+                      </Select></VBox>
+                    <VBox><Label text="Prazo" required="true"/><DatePicker width="100%" value="{lgpdActions>/form/dueDate}"
+                        valueFormat="yyyy-MM-dd" displayFormat="dd/MM/yyyy"/></VBox>
+                    <VBox><Label text="Responsável executor" required="true"/>
+                      <Select width="100%" selectedKey="{lgpdActions>/form/responsibleUserId}" items="{lgpdActions>/users}">
+                        <core:Item key="{lgpdActions>id}" text="{lgpdActions>fullName}"/>
+                      </Select></VBox>
+                    <VBox><Label text="Validador independente"/>
+                      <Select width="100%" selectedKey="{lgpdActions>/form/validatorUserId}" items="{lgpdActions>/users}">
+                        <core:Item key="{lgpdActions>id}" text="{lgpdActions>fullName}"/>
+                      </Select></VBox>
+                  </grid:content>
+                </grid:Grid>
+                <Label text="Descrição e medidas previstas" required="true"/>
+                <TextArea value="{lgpdActions>/form/description}" width="100%" rows="4" maxLength="3000"/>
+                <OverflowToolbar>
+                  <Button text="Salvar plano" type="Emphasized" icon="sap-icon://save" press=".onSave"
+                    visible="{= !${lgpdActions>/detail/id} || (${lgpdActions>/detail/status} !== 'COMPLETED' &amp;&amp; ${lgpdActions>/detail/status} !== 'PENDING_VALIDATION' &amp;&amp; (${lgpdActions>/isAdmin} || ${lgpdActions>/detail/createdByUserId} === ${lgpdActions>/currentUserId})) }"/>
+                  <Button text="Iniciar execução" type="Accept" press=".onStart"
+                    visible="{= ${lgpdActions>/detail/status} === 'OPEN' &amp;&amp; ${lgpdActions>/detail/responsibleUserId} === ${lgpdActions>/currentUserId} }"/>
+                  <Button text="Histórico" icon="sap-icon://history" press=".onHistory" visible="{= !!${lgpdActions>/detail/id} }"/>
+                </OverflowToolbar>
+              </VBox>
+            </content>
+          </Panel>
+          <Panel headerText="Evidências (referências HTTPS)" class="sgaRopaPanel sapUiSmallMarginTop">
+            <content>
+              <VBox class="sapUiSmallMargin">
+                <Text text="Utilize links internos protegidos; não inclua tokens, senhas ou informações pessoais no endereço." wrapping="true"/>
+                <Input value="{lgpdActions>/evidenceLabel}" placeholder="Descrição da evidência" width="100%"/>
+                <Input value="{lgpdActions>/evidenceUrl}" placeholder="https://... (sem parâmetros)" width="100%"/>
+                <Button text="Vincular evidência" icon="sap-icon://attachment" press=".onAddEvidence" enabled="{= !!${lgpdActions>/detail/id} }"
+                  visible="{= ${lgpdActions>/detail/status} === 'OPEN' || ${lgpdActions>/detail/status} === 'IN_PROGRESS' }"/>
+                <List items="{lgpdActions>/detail/evidence}" noDataText="Nenhuma evidência registrada">
+                  <items><StandardListItem title="{lgpdActions>label}" description="{lgpdActions>addedBy}"
+                    type="Navigation" info="Ver link" press=".onOpenEvidence"/></items>
+                </List>
+              </VBox>
+            </content>
+          </Panel>
+          <Panel headerText="Conclusão e avaliação" class="sgaRopaPanel sapUiSmallMarginTop">
+            <content>
+              <VBox class="sapUiSmallMargin">
+                <TextArea value="{lgpdActions>/resolution}" rows="3" width="100%" maxLength="3000"
+                  placeholder="Descreva a execução e o resultado obtido antes de solicitar validação"/>
+                <OverflowToolbar>
+                  <Button text="Enviar para validação" type="Emphasized" press=".onSubmit"
+                    visible="{= ${lgpdActions>/detail/status} === 'IN_PROGRESS' &amp;&amp; ${lgpdActions>/detail/responsibleUserId} === ${lgpdActions>/currentUserId} }"/>
+                  <Button text="Aprovar e encerrar" type="Accept" press=".onApprove"
+                    visible="{= ${lgpdActions>/detail/status} === 'PENDING_VALIDATION' &amp;&amp; (${lgpdActions>/isAdmin} || ${lgpdActions>/detail/validatorUserId} === ${lgpdActions>/currentUserId}) &amp;&amp; ${lgpdActions>/detail/responsibleUserId} !== ${lgpdActions>/currentUserId} &amp;&amp; ${lgpdActions>/detail/createdByUserId} !== ${lgpdActions>/currentUserId} }"/>
+                  <Button text="Devolver para correção" press=".onReturn"
+                    visible="{= ${lgpdActions>/detail/status} === 'PENDING_VALIDATION' &amp;&amp; (${lgpdActions>/isAdmin} || ${lgpdActions>/detail/validatorUserId} === ${lgpdActions>/currentUserId}) &amp;&amp; ${lgpdActions>/detail/responsibleUserId} !== ${lgpdActions>/currentUserId} &amp;&amp; ${lgpdActions>/detail/createdByUserId} !== ${lgpdActions>/currentUserId} }"/>
+                </OverflowToolbar>
+              </VBox>
+            </content>
+          </Panel>
+        </VBox>
+      </VBox>
+    </content>
+  </Page>
+</mvc:View>

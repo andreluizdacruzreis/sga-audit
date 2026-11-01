@@ -1,0 +1,150 @@
+<mvc:View controllerName="brgaap.sga.controller.PrivacyRisks"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:grid="sap.ui.layout">
+  <Page title="LGPD — Gestão de riscos de privacidade" busy="{privacyRisks>/busy}" class="sgaPage">
+    <headerContent>
+      <Button text="Painel LGPD" press=".onDashboard" icon="sap-icon://business-objects-experience"/>
+      <Button text="Inventário ROPA" press=".onInventory" icon="sap-icon://list"/>
+      <Button text="Planos de ação" press=".onActions" icon="sap-icon://task"/>
+      <Button text="Nova avaliação" press=".onNew" type="Emphasized" icon="sap-icon://add"/>
+      <Button icon="sap-icon://refresh" press=".onRefresh" tooltip="Atualizar"/>
+    </headerContent>
+    <content>
+      <VBox width="100%" class="sgaWorkspace sapUiSmallMargin">
+        <MessageStrip type="Information" showIcon="true" class="sapUiSmallMarginBottom"
+          text="A matriz 5×5 é uma classificação proposta. A análise de necessidade do RIPD exige justificativa e decisão humana. Não cadastre dados pessoais dos titulares."/>
+        <MessageStrip type="Error" showIcon="true" text="{privacyRisks>/error}"
+          visible="{= !!${privacyRisks>/error} }" class="sapUiSmallMarginBottom"/>
+        <grid:Grid defaultSpan="XL4 L4 M6 S12" width="100%" class="sapUiSmallMarginBottom">
+          <grid:content>
+            <VBox class="sgaPrivacyMetric"><Label text="Riscos registrados"/><ObjectNumber number="{privacyRisks>/summary/total}"/></VBox>
+            <VBox class="sgaPrivacyMetric"><Label text="Riscos críticos pendentes"/><ObjectNumber number="{privacyRisks>/summary/critical}" state="Error"/></VBox>
+            <VBox class="sgaPrivacyMetric"><Label text="Aguardando revisão"/><ObjectNumber number="{privacyRisks>/summary/inReview}" state="Warning"/></VBox>
+            <VBox class="sgaPrivacyMetric"><Label text="Aprovados"/><ObjectNumber number="{privacyRisks>/summary/approved}" state="Success"/></VBox>
+            <VBox class="sgaPrivacyMetric"><Label text="Rascunhos e devolvidos"/><ObjectNumber number="{privacyRisks>/summary/draft}"/></VBox>
+            <VBox class="sgaPrivacyMetric"><Label text="Revisão RIPD indicada"/><ObjectNumber number="{privacyRisks>/summary/ripdEvaluation}" state="Warning"/></VBox>
+          </grid:content>
+        </grid:Grid>
+        <Panel headerText="Minuta RIPD sob demanda" class="sgaRopaPanel sapUiSmallMarginBottom">
+          <content>
+            <VBox class="sapUiSmallMargin">
+              <Text text="O PDF é gerado a partir dos registros atuais, não é armazenado e não constitui aprovação formal do RIPD." wrapping="true"/>
+              <OverflowToolbar>
+                <Select width="24rem" selectedKey="{privacyRisks>/reportRopaId}" items="{privacyRisks>/ropa}">
+                  <core:Item key="{privacyRisks>id}" text="{privacyRisks>display}"/>
+                </Select>
+                <Button text="Emitir minuta PDF" icon="sap-icon://pdf-attachment" press=".onGenerateRipd" type="Emphasized"/>
+              </OverflowToolbar>
+            </VBox>
+          </content>
+        </Panel>
+        <Panel headerText="Avaliações de riscos no seu escopo" class="sgaRopaPanel sapUiSmallMarginBottom">
+          <content>
+            <VBox class="sapUiSmallMargin">
+              <OverflowToolbar>
+                <Select width="19rem" selectedKey="{privacyRisks>/ropaFilter}" change=".onFilter" items="{privacyRisks>/ropa}">
+                  <core:Item key="{privacyRisks>id}" text="{privacyRisks>display}"/>
+                </Select>
+                <Select width="12rem" selectedKey="{privacyRisks>/statusFilter}" change=".onFilter">
+                  <core:Item key="" text="Todos os estados"/><core:Item key="DRAFT" text="Rascunho"/>
+                  <core:Item key="IN_REVIEW" text="Em revisão"/><core:Item key="RETURNED" text="Devolvido"/>
+                  <core:Item key="APPROVED" text="Aprovado"/>
+                </Select>
+                <ToolbarSpacer/>
+                <Text text="{= 'Total: ' + ${privacyRisks>/total} }"/>
+              </OverflowToolbar>
+              <Table items="{privacyRisks>/items}" noDataText="Nenhuma avaliação registrada. Clique em Nova avaliação." autoPopinMode="true">
+                <columns>
+                  <Column><Text text="Risco"/></Column>
+                  <Column width="10rem"><Text text="Inerente"/></Column>
+                  <Column width="10rem" minScreenWidth="Tablet" demandPopin="true"><Text text="Residual"/></Column>
+                  <Column width="10rem"><Text text="Estado"/></Column>
+                  <Column width="6rem"><Text text="Ação"/></Column>
+                </columns>
+                <items>
+                  <ColumnListItem>
+                    <cells>
+                      <Text text="{privacyRisks>title}" wrapping="true"/>
+                      <ObjectStatus text="{privacyRisks>inherentText}" state="{privacyRisks>inherentState}"/>
+                      <ObjectStatus text="{privacyRisks>residualText}" state="{privacyRisks>residualState}"/>
+                      <ObjectStatus text="{privacyRisks>status}"/>
+                      <Button text="Abrir" icon="sap-icon://inspect" type="Transparent" press=".onOpen"/>
+                    </cells>
+                  </ColumnListItem>
+                </items>
+              </Table>
+              <OverflowToolbar>
+                <Button text="Anterior" press=".onPrevious" enabled="{= ${privacyRisks>/page} &gt; 1 }"/>
+                <Text text="{= 'Página ' + ${privacyRisks>/page} }"/>
+                <Button text="Próxima" press=".onNext" enabled="{= ${privacyRisks>/page} * 50 &lt; ${privacyRisks>/total} }"/>
+              </OverflowToolbar>
+            </VBox>
+          </content>
+        </Panel>
+        <VBox visible="{privacyRisks>/editing}" width="100%">
+          <Panel headerText="Avaliação de risco — matriz 5 × 5" class="sgaRopaPanel">
+            <headerToolbar><OverflowToolbar><Title text="Avaliação de risco" level="H4"/><ToolbarSpacer/>
+              <Button text="Fechar" icon="sap-icon://decline" press=".onClose"/></OverflowToolbar></headerToolbar>
+            <content>
+              <VBox class="sapUiSmallMargin" width="100%">
+                <ObjectStatus title="Situação" text="{privacyRisks>/detail/status}"/>
+                <grid:Grid width="100%" defaultSpan="XL6 L6 M12 S12"><grid:content>
+                  <VBox><Label text="Operação ROPA" required="true"/>
+                    <Select width="100%" selectedKey="{privacyRisks>/form/ropaActivityId}"
+                      enabled="{= !${privacyRisks>/detail/id} }" items="{privacyRisks>/ropa}">
+                      <core:Item key="{privacyRisks>id}" text="{privacyRisks>display}"/></Select></VBox>
+                  <VBox><Label text="Título do risco" required="true"/><Input width="100%" maxLength="240" value="{privacyRisks>/form/title}"/></VBox>
+                  <VBox><Label text="Probabilidade inerente (1–5)"/><Select width="100%" selectedKey="{privacyRisks>/form/likelihood}">
+                    <core:Item key="1" text="1 · Muito baixa"/><core:Item key="2" text="2 · Baixa"/>
+                    <core:Item key="3" text="3 · Média"/><core:Item key="4" text="4 · Alta"/><core:Item key="5" text="5 · Muito alta"/></Select></VBox>
+                  <VBox><Label text="Impacto inerente (1–5)"/><Select width="100%" selectedKey="{privacyRisks>/form/impact}">
+                    <core:Item key="1" text="1 · Muito baixo"/><core:Item key="2" text="2 · Baixo"/>
+                    <core:Item key="3" text="3 · Médio"/><core:Item key="4" text="4 · Alto"/><core:Item key="5" text="5 · Muito alto"/></Select></VBox>
+                  <VBox><Label text="Probabilidade residual (1–5)"/><Select width="100%" selectedKey="{privacyRisks>/form/residualLikelihood}">
+                    <core:Item key="1" text="1"/><core:Item key="2" text="2"/><core:Item key="3" text="3"/><core:Item key="4" text="4"/><core:Item key="5" text="5"/></Select></VBox>
+                  <VBox><Label text="Impacto residual (1–5)"/><Select width="100%" selectedKey="{privacyRisks>/form/residualImpact}">
+                    <core:Item key="1" text="1"/><core:Item key="2" text="2"/><core:Item key="3" text="3"/><core:Item key="4" text="4"/><core:Item key="5" text="5"/></Select></VBox>
+                  <VBox><Label text="Revisor independente"/>
+                    <Select width="100%" selectedKey="{privacyRisks>/form/reviewerUserId}" items="{privacyRisks>/users}">
+                      <core:Item key="{privacyRisks>id}" text="{privacyRisks>fullName}"/></Select></VBox>
+                  <VBox><Label text="Plano de ação relacionado"/>
+                    <Select width="100%" selectedKey="{privacyRisks>/form/actionPlanId}" items="{privacyRisks>/actions}">
+                      <core:Item key="{privacyRisks>id}" text="{privacyRisks>display}"/></Select></VBox>
+                </grid:content></grid:Grid>
+                <Label text="Ameaça e cenário de ocorrência" required="true"/>
+                <TextArea width="100%" value="{privacyRisks>/form/threat}" maxLength="2000" rows="3"/>
+                <Label text="Dano potencial aos titulares" required="true"/>
+                <TextArea width="100%" value="{privacyRisks>/form/potentialHarm}" maxLength="2000" rows="3"/>
+                <Label text="Controles existentes" required="true"/>
+                <TextArea width="100%" value="{privacyRisks>/form/existingControls}" maxLength="2000" rows="3"/>
+                <Label text="Mitigação proposta" required="true"/>
+                <TextArea width="100%" value="{privacyRisks>/form/mitigation}" maxLength="2000" rows="3"/>
+                <CheckBox text="Avaliação humana indica necessidade de elaborar/revisar RIPD"
+                  selected="{privacyRisks>/form/ripdEvaluationRequired}"/>
+                <Label text="Justificativa da análise sobre RIPD" required="true"/>
+                <TextArea width="100%" value="{privacyRisks>/form/ripdJustification}" maxLength="1000" rows="3"
+                  placeholder="Registrar por que foi ou não indicada a avaliação do RIPD."/>
+                <OverflowToolbar>
+                  <Button text="Salvar rascunho" icon="sap-icon://save" type="Emphasized" press=".onSave"
+                    visible="{= !${privacyRisks>/detail/id} || (${privacyRisks>/detail/status} !== 'APPROVED' &amp;&amp; ${privacyRisks>/detail/status} !== 'IN_REVIEW' &amp;&amp; (${privacyRisks>/isAdmin} || ${privacyRisks>/detail/createdByUserId} === ${privacyRisks>/currentUserId})) }"/>
+                  <Button text="Enviar à revisão" press=".onSubmit" type="Accept" visible="{= !!${privacyRisks>/detail/id} &amp;&amp; (${privacyRisks>/detail/status} === 'DRAFT' || ${privacyRisks>/detail/status} === 'RETURNED') &amp;&amp; (${privacyRisks>/isAdmin} || ${privacyRisks>/detail/createdByUserId} === ${privacyRisks>/currentUserId}) }"/>
+                  <Button text="Histórico" press=".onHistory" icon="sap-icon://history" visible="{= !!${privacyRisks>/detail/id} }"/>
+                </OverflowToolbar>
+              </VBox>
+            </content>
+          </Panel>
+          <Panel headerText="Revisão independente" class="sgaRopaPanel sapUiSmallMarginTop">
+            <content>
+              <VBox class="sapUiSmallMargin">
+                <MessageStrip type="Information" showIcon="true" text="A aprovação não é permitida ao criador da avaliação. O revisor deve justificar a decisão."/>
+                <OverflowToolbar>
+                  <Button text="Aprovar avaliação" press=".onApprove" type="Accept" visible="{= ${privacyRisks>/detail/status} === 'IN_REVIEW' &amp;&amp; ${privacyRisks>/detail/createdByUserId} !== ${privacyRisks>/currentUserId} &amp;&amp; (${privacyRisks>/isAdmin} || ${privacyRisks>/detail/reviewerUserId} === ${privacyRisks>/currentUserId}) }"/>
+                  <Button text="Devolver para correção" press=".onReturn" visible="{= ${privacyRisks>/detail/status} === 'IN_REVIEW' &amp;&amp; ${privacyRisks>/detail/createdByUserId} !== ${privacyRisks>/currentUserId} &amp;&amp; (${privacyRisks>/isAdmin} || ${privacyRisks>/detail/reviewerUserId} === ${privacyRisks>/currentUserId}) }"/>
+                </OverflowToolbar>
+              </VBox>
+            </content>
+          </Panel>
+        </VBox>
+      </VBox>
+    </content>
+  </Page>
+</mvc:View>

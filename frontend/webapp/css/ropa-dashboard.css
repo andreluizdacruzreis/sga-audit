@@ -1,0 +1,20 @@
+/* SGA 1.39.0: indicadores e painel ROPA, sem modificar o restante do tema. */
+.sgaPrivacyDashboard { max-width: 1480px; }
+.sgaPrivacyMetric {
+  box-sizing: border-box;
+  background: var(--sga-surface, #fff);
+  border: 1px solid var(--sga-border, #dae2eb);
+  border-radius: var(--sga-radius-lg, .75rem);
+  padding: 1.05rem 1.1rem;
+  min-height: 8.5rem;
+  width: 100%;
+}
+.sgaPrivacyMetric .sapMLabel { font-weight: 650; color: var(--sga-text-secondary, #536275); }
+.sgaPrivacyMetric .sapMObjectNumber { margin: .5rem 0; }
+.sgaPrivacyMetric .sapMObjectNumberText { font-size: 2.1rem; font-weight: 750; }
+.sgaPrivacyMetric .sapMText { color: var(--sga-text-secondary, #536275); font-size: .8rem; }
+.sgaPrivacyFacts { gap: 1.1rem; }
+.sgaPrivacyFacts .sapMObjStatus { margin-right: .5rem; }
+@media (max-width: 600px) {
+  .sgaPrivacyMetric { min-height: 7rem; padding: .85rem; }
+}

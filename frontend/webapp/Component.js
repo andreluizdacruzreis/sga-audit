@@ -487,7 +487,7 @@ sap.ui.define([
       if (name === "myAcknowledgements") return !!p.getProperty("/canAcknowledge");
       if (name === "incidents") return !!p.getProperty("/canIncidents");
       if (name === "scienceDashboard") return !!p.getProperty("/canDocuments");
-      if (name === "ropa") return !!p.getProperty("/canPrivacy");
+      if (name === "ropa" || name === "ropaDashboard" || name === "lgpdActions" || name === "privacyRisks") return !!p.getProperty("/canPrivacy");
       if (name === "controlMatrix") return !!p.getProperty("/canAudit");
       if (name === "documents") return !!p.getProperty("/canDocuments");
       if (name === "backups" || name === "databaseBackups") return !!p.getProperty("/canBackups");

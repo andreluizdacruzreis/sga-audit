@@ -1,0 +1,32 @@
+{
+  "version": "1.41.0-rc.1",
+  "base": "1.40.1-rc.1",
+  "file_count": 25,
+  "files": [
+    "backend/src/SGA.Domain/Entities/PrivacyRisk.cs",
+    "backend/src/SGA.Infrastructure/Persistence/PrivacyRiskConfigurations.cs",
+    "backend/src/SGA.Infrastructure/Persistence/SgaDbContext.cs",
+    "backend/src/SGA.Infrastructure/Persistence/Migrations/20261101153000_AddPrivacyRiskAssessments.cs",
+    "backend/src/SGA.Infrastructure/Persistence/Migrations/SgaDbContextModelSnapshot.cs",
+    "backend/src/SGA.Api/PrivacyRiskRules.cs",
+    "backend/src/SGA.Api/PrivacyRiskEndpoints.cs",
+    "backend/src/SGA.Api/PrivacyRipdPdf.cs",
+    "backend/src/SGA.Api/Program.cs",
+    "backend/src/SGA.Api/SGA.Api.csproj",
+    "frontend/webapp/controller/PrivacyRisks.controller.js",
+    "frontend/webapp/view/PrivacyRisks.view.xml",
+    "frontend/webapp/controller/App.controller.js",
+    "frontend/webapp/controller/RopaDashboard.controller.js",
+    "frontend/webapp/view/App.view.xml",
+    "frontend/webapp/view/RopaDashboard.view.xml",
+    "frontend/webapp/Component.js",
+    "frontend/webapp/manifest.json",
+    "frontend/webapp/release.json",
+    "release.json",
+    "docs/implementacao/SGA-1.41.0-rc.1-RISCOS-RIPD.md",
+    "tests/PrivacyRiskChecks/Program.cs",
+    "tests/PrivacyRiskChecks/PrivacyRiskChecks.csproj",
+    "tests/PrivacyRiskChecks/frontend.cjs",
+    "tests/LgpdActionChecks/regressao_1391_1402.cjs"
+  ]
+}

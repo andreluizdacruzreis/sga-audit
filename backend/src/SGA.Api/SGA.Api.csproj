@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk.Web"><PropertyGroup>  <UserSecretsId>dea4b73f-f1f6-474a-ad0e-5ea12d1e1553</UserSecretsId>
-  <Version>1.38.0-rc.1</Version>
+  <Version>1.41.0-rc.1</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
   <ItemGroup>

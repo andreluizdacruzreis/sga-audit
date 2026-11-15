@@ -21,7 +21,16 @@ public static class DependencyInjection
                 "ConnectionStrings:SgaDb não configurada."
             );
 
-        services.AddDbContext<SgaDbContext>(
+                var financeConnectionString =
+            configuration.GetConnectionString("FinanceDb");
+
+        if (!string.IsNullOrWhiteSpace(financeConnectionString))
+        {
+            services.AddDbContext<FinanceDbContext>(
+                options => options.UseNpgsql(financeConnectionString)
+            );
+        }
+services.AddDbContext<SgaDbContext>(
             options =>
                 options.UseNpgsql(
                     connectionString,

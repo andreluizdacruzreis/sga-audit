@@ -120,6 +120,10 @@ builder.Services.AddScoped<AuditService>();
 
 builder.Services.AddAuthorization(options =>
 {
+    // Financeiro: negar acesso ate implementar concessoes seguras.
+    // SGA.Admin nao possui acesso automatico aos dados financeiros.
+    options.AddPolicy("FinancePersonal", p => p.RequireAuthenticatedUser().RequireAssertion(_ => false));
+    options.AddPolicy("FinanceBusiness", p => p.RequireAuthenticatedUser().RequireAssertion(_ => false));
     options.AddPolicy("PrivacyModule", p => p.RequireAssertion(c => c.User.IsInRole("SGA.Admin") || c.User.HasClaim("sga_module", "Privacy")));
     options.AddPolicy("ProblemModule", p => p.RequireAssertion(c => c.User.IsInRole("SGA.Admin") || c.User.HasClaim("sga_module", "Problems")));
     options.AddPolicy("ChangeModule", p => p.RequireAssertion(c => c.User.IsInRole("SGA.Admin") || c.User.HasClaim("sga_module", "Changes")));
@@ -225,6 +229,7 @@ app.MapCompanyApplications();
 app.MapIncidents();
 app.MapIncidentEvidence();
 app.MapModuleAccess();
+app.MapFinanceAccess();
 app.MapRopa();
 app.MapLgpdActions();
 app.MapPrivacyRisks();

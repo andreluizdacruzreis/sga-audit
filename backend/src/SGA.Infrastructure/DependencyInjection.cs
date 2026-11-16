@@ -65,6 +65,10 @@ services.AddDbContext<SgaDbContext>(
             .AddEntityFrameworkStores<SgaDbContext>()
             .AddDefaultTokenProviders();
 
+        // Serviços financeiros: identidade e autorização.
+        // Não habilitam acesso financeiro automaticamente.
+        services.AddScoped<FinanceIdentityResolver>();
+        services.AddScoped<FinanceAuthorizationService>();
         services.AddScoped<ISgaDbContext>(
             sp =>
                 sp.GetRequiredService<SgaDbContext>()

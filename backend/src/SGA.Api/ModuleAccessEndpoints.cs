@@ -84,6 +84,15 @@ public static class ModuleAccessEndpoints
             if(keys.Contains("Access"))identity.AddClaim(new Claim(identity.RoleClaimType,"SGA.AccessManager"));
             if(keys.Contains("Audit"))identity.AddClaim(new Claim(identity.RoleClaimType,"SGA.Auditor"));
             foreach(var key in keys)identity.AddClaim(new Claim(ModuleClaim,key));
+            // Financeiro possui autorização independente.
+            // Este bypass é apenas do filtro de módulos gerais.
+            // As políticas FinancePersonal e FinanceBusiness
+            // continuam obrigatórias para os endpoints financeiros.
+            if (h.Request.Path.StartsWithSegments("/api/v1/finance"))
+            {
+                await next(h);
+                return;
+            }
             var path=(h.Request.Path.Value??"").TrimEnd('/');
             if(h.Request.Path.StartsWithSegments("/api/v1/auth")){await next(h);return;}
             var module = h.Request.Path.StartsWithSegments("/api/v1/tickets") || h.Request.Path.StartsWithSegments("/api/v1/ticket-sla-alerts") ? "Tickets"

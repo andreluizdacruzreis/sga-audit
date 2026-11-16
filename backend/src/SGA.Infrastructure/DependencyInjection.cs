@@ -26,6 +26,39 @@ public static class DependencyInjection
 
         if (!string.IsNullOrWhiteSpace(financeConnectionString))
         {
+            var financeBuilder =
+                new Npgsql.NpgsqlConnectionStringBuilder(financeConnectionString);
+
+            var sgaBuilder =
+                new Npgsql.NpgsqlConnectionStringBuilder(connectionString);
+
+            if (!string.Equals(
+                    financeBuilder.Username,
+                    "sga_finance_runtime",
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException(
+                    "FinanceDb deve utilizar a role sga_finance_runtime.");
+            }
+
+            if (string.Equals(
+                    financeBuilder.Username,
+                    sgaBuilder.Username,
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException(
+                    "FinanceDb e SgaDb não podem utilizar a mesma identidade PostgreSQL.");
+            }
+
+            if (!string.Equals(
+                    financeBuilder.Database,
+                    "SGA-HOMOLOG",
+                    StringComparison.Ordinal))
+            {
+                throw new InvalidOperationException(
+                    "FinanceDb ainda está restrita ao banco SGA-HOMOLOG.");
+            }
+
             services.AddDbContext<FinanceDbContext>(
                 options => options.UseNpgsql(financeConnectionString)
             );

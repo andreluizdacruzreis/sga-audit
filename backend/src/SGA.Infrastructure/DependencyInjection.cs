@@ -69,6 +69,7 @@ services.AddDbContext<SgaDbContext>(
         // Não habilitam acesso financeiro automaticamente.
         services.AddScoped<FinanceIdentityResolver>();
         services.AddScoped<FinanceAuthorizationService>();
+        services.AddScoped<FinanceAccessEvaluator>();
         services.AddScoped<ISgaDbContext>(
             sp =>
                 sp.GetRequiredService<SgaDbContext>()

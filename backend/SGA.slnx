@@ -2,5 +2,9 @@
   <Project Path="src/SGA.Domain/SGA.Domain.csproj" />
   <Project Path="src/SGA.Application/SGA.Application.csproj" />
   <Project Path="src/SGA.Infrastructure/SGA.Infrastructure.csproj" />
+  <Folder Name="/src/" />
+  <Folder Name="/tests/">
+    <Project Path="tests/SGA.Finance.Tests/SGA.Finance.Tests.csproj" />
+  </Folder>
   <Project Path="src/SGA.Api/SGA.Api.csproj" />
 </Solution>

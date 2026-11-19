@@ -34,11 +34,11 @@ public static class DependencyInjection
 
             if (!string.Equals(
                     financeBuilder.Username,
-                    "sga_finance_runtime",
+                    "sga_finance_connector",
                     StringComparison.OrdinalIgnoreCase))
             {
                 throw new InvalidOperationException(
-                    "FinanceDb deve utilizar a role sga_finance_runtime.");
+                    "FinanceDb deve utilizar a role sga_finance_connector.");
             }
 
             if (string.Equals(

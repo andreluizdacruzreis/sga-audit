@@ -54,4 +54,26 @@ public sealed class FinanceConnectionSecurityTests
                 "sga_finance_runtime",
                 "SGA-HOMOLOG"));
     }
+
+    [Fact]
+    public void FinanceDb_DeveAceitarConectorExclusivoEmHomologacao()
+    {
+        var exception = Record.Exception(() =>
+            ValidateConfiguration(
+                "brgaapsql",
+                "sga_finance_connector",
+                "SGA-HOMOLOG"));
+
+        Assert.Null(exception);
+    }
+
+    [Fact]
+    public void FinanceDb_NaoDeveAceitarRuntimeComoLogin()
+    {
+        Assert.Throws<InvalidOperationException>(() =>
+            ValidateConfiguration(
+                "brgaapsql",
+                "sga_finance_runtime",
+                "SGA-HOMOLOG"));
+    }
 }

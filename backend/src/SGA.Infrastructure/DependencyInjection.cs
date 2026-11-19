@@ -108,6 +108,7 @@ services.AddDbContext<SgaDbContext>(
         if (!string.IsNullOrWhiteSpace(financeConnectionString))
         {
             services.AddScoped<FinanceAccessEvaluator>();
+            services.AddScoped<FinancialAccountService>();
         }
         services.AddScoped<ISgaDbContext>(
             sp =>

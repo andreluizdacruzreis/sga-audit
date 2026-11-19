@@ -230,6 +230,7 @@ app.MapIncidents();
 app.MapIncidentEvidence();
 app.MapModuleAccess();
 app.MapFinanceAccess();
+app.MapFinanceAccounts();
 app.MapRopa();
 app.MapLgpdActions();
 app.MapPrivacyRisks();

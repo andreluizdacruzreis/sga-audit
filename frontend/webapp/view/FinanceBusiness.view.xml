@@ -1,0 +1,15 @@
+<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" controllerName="brgaap.sga.controller.FinancePreview">
+    <Page title="FinanÃ§as Empresariais" showNavButton="true" navButtonPress=".onHome" class="sapUiResponsiveContentPadding">
+        <content>
+            <VBox class="sapUiMediumMargin">
+                <MessageStrip text="Estrutura visual em implantaÃ§Ã£o. Nenhuma empresa, lanÃ§amento ou dado bancÃ¡rio estÃ¡ sendo consultado." type="Information" showIcon="true" class="sapUiMediumMarginBottom"/>
+                <Title text="GestÃ£o Financeira Empresarial" level="H2" class="sapUiSmallMarginBottom"/>
+                <List headerText="Funcionalidades previstas">
+                    <StandardListItem title="SeleÃ§Ã£o de empresa" description="Em desenvolvimento" icon="sap-icon://building"/>
+                    <StandardListItem title="Contas a pagar e receber" description="Em desenvolvimento" icon="sap-icon://money-bills"/>
+                    <StandardListItem title="RelatÃ³rios financeiros" description="Em desenvolvimento" icon="sap-icon://business-objects-experience"/>
+                </List>
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

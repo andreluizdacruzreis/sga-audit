@@ -89,6 +89,12 @@
                             <tnt:NavigationListItem key="controlMatrix" text="Matriz de Controles" icon="sap-icon://checklist" visible="{permissions>/canAudit}"/>
                             <tnt:NavigationListItem key="auditTrail" text="Trilha de Auditoria" icon="sap-icon://activity-items" visible="{permissions>/canAudit}"/>
                         </tnt:NavigationListItem>
+                        <!-- Financeiro: previa restrita a administradores; autorizacao efetiva permanece na API -->
+                        <tnt:NavigationListItem key="group:finance" text="Financeiro (PrÃ©via)" icon="sap-icon://money-bills" expanded="false" visible="{permissions>/canAdmin}">
+                            <tnt:NavigationListItem key="financeDashboard" text="VisÃ£o Financeira" icon="sap-icon://business-objects-experience"/>
+                            <tnt:NavigationListItem key="financePersonal" text="FinanÃ§as Pessoais" icon="sap-icon://wallet"/>
+                            <tnt:NavigationListItem key="financeBusiness" text="FinanÃ§as Empresariais" icon="sap-icon://building"/>
+                        </tnt:NavigationListItem>
                         <tnt:NavigationListItem key="group:administration" text="Administração" icon="sap-icon://action-settings" expanded="false" visible="{permissions>/canAdmin}">
                             <tnt:NavigationListItem key="modulePermissions" text="Módulos por Usuário" icon="sap-icon://shield"/>
                             <tnt:NavigationListItem key="ticketCategories" text="Categorias de Chamados" icon="sap-icon://tag"/>

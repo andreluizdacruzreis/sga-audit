@@ -21,7 +21,7 @@ public static class FinanceAccessEndpoints
             async (
                 Guid ownerUserId,
                 HttpContext http,
-                FinanceAccessEvaluator evaluator,
+                [Microsoft.AspNetCore.Mvc.FromServices] FinanceAccessEvaluator evaluator,
                 CancellationToken ct) =>
             {
                 var allowed = await evaluator.CanAccessPersonalAsync(
@@ -49,7 +49,7 @@ public static class FinanceAccessEndpoints
             async (
                 Guid companyId,
                 HttpContext http,
-                FinanceAccessEvaluator evaluator,
+                [Microsoft.AspNetCore.Mvc.FromServices] FinanceAccessEvaluator evaluator,
                 CancellationToken ct) =>
             {
                 var allowed = await evaluator.CanAccessBusinessAsync(

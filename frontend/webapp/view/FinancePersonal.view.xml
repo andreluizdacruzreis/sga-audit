@@ -1,0 +1,16 @@
+<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" controllerName="brgaap.sga.controller.FinancePreview">
+  <Page title="FinanÃ§as Pessoais" showNavButton="true" navButtonPress=".onHome" class="sapUiResponsiveContentPadding">
+    <content>
+      <VBox class="sapUiMediumMargin">
+        <MessageStrip text="MÃ³dulo em implantaÃ§Ã£o. As contas de teste sÃ£o temporÃ¡rias e nÃ£o sÃ£o gravadas no banco de dados." type="Information" showIcon="true" class="sapUiMediumMarginBottom"/>
+        <Title text="Meu Financeiro" level="H2" class="sapUiSmallMarginBottom"/>
+        <List headerText="Funcionalidades">
+          <StandardListItem title="Contas financeiras" description="Cadastro visual temporÃ¡rio para homologaÃ§Ã£o" icon="sap-icon://wallet" type="Navigation" press=".onAccounts"/>
+          <StandardListItem title="CartÃµes" description="Em desenvolvimento" icon="sap-icon://credit-card"/>
+          <StandardListItem title="Receitas e despesas" description="Em desenvolvimento" icon="sap-icon://money-bills"/>
+          <StandardListItem title="OrÃ§amento e planejamento" description="Em desenvolvimento" icon="sap-icon://calendar"/>
+        </List>
+      </VBox>
+    </content>
+  </Page>
+</mvc:View>

@@ -1,0 +1,57 @@
+<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" controllerName="brgaap.sga.controller.FinanceAccounts">
+  <Page title="Contas financeiras pessoais" showNavButton="true" navButtonPress=".onBack" class="sapUiResponsiveContentPadding">
+    <content>
+      <VBox class="sapUiMediumMargin" width="100%">
+        <MessageStrip type="Warning" showIcon="true" text="PrÃ©via interativa: os registros ficam apenas na memÃ³ria do navegador e desaparecem ao atualizar a pÃ¡gina. NÃ£o cadastre dados sensÃ­veis ou reais." class="sapUiMediumMarginBottom"/>
+        <Panel headerText="Cadastro de conta (temporÃ¡rio)" class="sapUiMediumMarginBottom">
+          <content>
+            <VBox class="sapUiSmallMargin">
+              <Label text="Nome da conta" required="true"/>
+              <Input value="{financeUi>/form/name}" maxLength="100" placeholder="Ex.: Conta principal"/>
+              <Label text="InstituiÃ§Ã£o (opcional)" class="sapUiSmallMarginTop"/>
+              <Input value="{financeUi>/form/institution}" maxLength="120" placeholder="Ex.: Banco"/>
+              <Label text="Tipo" class="sapUiSmallMarginTop"/>
+              <Select selectedKey="{financeUi>/form/type}" width="100%">
+                <core:Item key="checking" text="Conta corrente"/>
+                <core:Item key="savings" text="PoupanÃ§a"/>
+                <core:Item key="cash" text="Dinheiro"/>
+                <core:Item key="investment" text="Investimento"/>
+              </Select>
+              <HBox class="sapUiSmallMarginTop" wrap="Wrap">
+                <Button text="Salvar temporariamente" type="Emphasized" press=".onSave" class="sapUiTinyMarginEnd"/>
+                <Button text="Limpar formulÃ¡rio" press=".onClear"/>
+              </HBox>
+            </VBox>
+          </content>
+        </Panel>
+        <Panel headerText="Contas desta sessÃ£o">
+          <content>
+            <Table items="{financeUi>/accounts}" noDataText="Nenhuma conta temporÃ¡ria cadastrada.">
+              <columns>
+                <Column><Text text="Nome"/></Column>
+                <Column><Text text="InstituiÃ§Ã£o"/></Column>
+                <Column><Text text="Tipo"/></Column>
+                <Column><Text text="SituaÃ§Ã£o"/></Column>
+                <Column hAlign="End"><Text text="AÃ§Ãµes"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <cells>
+                    <Text text="{financeUi>name}"/>
+                    <Text text="{financeUi>institution}"/>
+                    <Text text="{financeUi>type}"/>
+                    <ObjectStatus text="{= ${financeUi>active} ? 'Ativa' : 'Inativa' }" state="{= ${financeUi>active} ? 'Success' : 'None' }"/>
+                    <HBox justifyContent="End" wrap="Wrap">
+                      <Button text="Editar" type="Transparent" press=".onEdit"/>
+                      <Button text="Ativar / Desativar" type="Transparent" press=".onToggle"/>
+                    </HBox>
+                  </cells>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </content>
+        </Panel>
+      </VBox>
+    </content>
+  </Page>
+</mvc:View>

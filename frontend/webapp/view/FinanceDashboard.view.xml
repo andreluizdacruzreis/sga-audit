@@ -1,0 +1,27 @@
+<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" controllerName="brgaap.sga.controller.FinancePreview">
+    <Page title="VisÃ£o Geral Financeira" class="sapUiResponsiveContentPadding">
+        <content>
+            <VBox class="sapUiMediumMargin" width="100%">
+                <MessageStrip text="PrÃ©via do mÃ³dulo Financeiro. Nenhum dado financeiro Ã© carregado nesta etapa." type="Information" showIcon="true" class="sapUiMediumMarginBottom"/>
+                <Title text="SGA Financeiro" level="H2" class="sapUiSmallMarginBottom"/>
+                <Text text="Escolha o ambiente financeiro. InformaÃ§Ãµes pessoais e empresariais serÃ£o isoladas na API e no banco de dados." wrapping="true" class="sapUiMediumMarginBottom"/>
+                <Panel headerText="FinanÃ§as Pessoais" class="sapUiMediumMarginBottom">
+                    <content>
+                        <VBox class="sapUiSmallMargin">
+                            <Text text="Ãrea reservada para contas, receitas, despesas e planejamento pessoal." wrapping="true"/>
+                            <Button text="Abrir FinanÃ§as Pessoais" icon="sap-icon://wallet" press=".onPersonal" class="sapUiSmallMarginTop"/>
+                        </VBox>
+                    </content>
+                </Panel>
+                <Panel headerText="FinanÃ§as Empresariais">
+                    <content>
+                        <VBox class="sapUiSmallMargin">
+                            <Text text="Ãrea reservada para empresas, contas a pagar e receber e relatÃ³rios." wrapping="true"/>
+                            <Button text="Abrir FinanÃ§as Empresariais" icon="sap-icon://building" press=".onBusiness" class="sapUiSmallMarginTop"/>
+                        </VBox>
+                    </content>
+                </Panel>
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

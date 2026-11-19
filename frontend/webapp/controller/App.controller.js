@@ -27,7 +27,7 @@ sap.ui.define([
         if (key.startsWith("group:")) { var open=!item.getExpanded(); this.byId("sideNavigation").getItem().getItems().forEach(function(group){if(group.getKey().startsWith("group:"))group.setExpanded(group===item&&open);}); return; }
         if (window.innerWidth < 1000) this.getView().getModel("shell").setProperty("/expanded", false);
         switch (key) {
-          case "privacyRisks": case "lgpdActions": case "ropaDashboard": case "ropa": case "controlMatrix": case "compliance": case "workCenter": case "knowledge": case "problems": case "changes": case "ticketSlaContacts": case "ticketSlaAlerts": case "ticketCalendars": case "ticketSlas": case "ticketCategories": case "applications": case "deploymentPreview": this.getOwnerComponent().getRouter().navTo(key); break;
+          case "financeDashboard": case "financePersonal": case "financeBusiness": case "privacyRisks": case "lgpdActions": case "ropaDashboard": case "ropa": case "controlMatrix": case "compliance": case "workCenter": case "knowledge": case "problems": case "changes": case "ticketSlaContacts": case "ticketSlaAlerts": case "ticketCalendars": case "ticketSlas": case "ticketCategories": case "applications": case "deploymentPreview": this.getOwnerComponent().getRouter().navTo(key); break;
 
           case "dashboard":
             this

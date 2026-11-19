@@ -70,6 +70,10 @@
         "async": true
       },
       "routes": [
+        { "pattern": "financeiro/pessoal/contas", "name": "financeAccountsPersonal", "target": "financeAccountsPersonal" },
+        { "pattern": "financeiro", "name": "financeDashboard", "target": "financeDashboard" },
+        { "pattern": "financeiro/pessoal", "name": "financePersonal", "target": "financePersonal" },
+        { "pattern": "financeiro/empresarial", "name": "financeBusiness", "target": "financeBusiness" },
         {
           "pattern": "login",
           "name": "login",
@@ -292,6 +296,10 @@
         }
       ],
       "targets": {
+        "financeAccountsPersonal": { "viewName": "FinanceAccounts" },
+        "financeDashboard": { "viewName": "FinanceDashboard" },
+        "financePersonal": { "viewName": "FinancePersonal" },
+        "financeBusiness": { "viewName": "FinanceBusiness" },
         "login": {
           "viewName": "Login"
         },

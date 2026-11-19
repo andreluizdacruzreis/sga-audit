@@ -469,6 +469,11 @@ sap.ui.define([
     },
 
     _isRouteAllowed: function (name) {
+      // Previa financeira: acesso somente para administradores.
+      // Nao concede permissoes na API financeira.
+      if (["financeDashboard", "financePersonal", "financeBusiness", "financeAccountsPersonal"].includes(name)) {
+        return !!this.getModel("permissions").getProperty("/canAdmin");
+      }
       const p = this.getModel("permissions");
       if (name === "workCenter" || name === "compliance") return !!p.getProperty("/canWorkCenter");
       if (["login", "home", "dashboard", "changePassword"].includes(name)) return true;

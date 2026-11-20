@@ -100,10 +100,10 @@ public sealed class FinancialAccountService
         // A configuracao de sessao e verificacao de concessoes ficam
         // na MESMA transacao das consultas/gravacoes. Nunca usar DbContext
         // administrativo ou retirar as politicas do PostgreSQL.
-        await using var transaction = await _db.Database.BeginTransactionAsync(ct);
-        await _db.Database.SqlQuery<string>(
-            $"SELECT set_config('app.finance_login_id', {login.Value.ToString()}, true) AS \"Value\"")
-            .SingleAsync(ct);
+        await using var transaction = await FinanceTransactionContext.BeginAsync(
+            _db,
+            login.Value,
+            ct);
         if (!await _authorization.CanAccessPersonalAsync(owner, login.Value, write, ct))
             throw new UnauthorizedAccessException();
 

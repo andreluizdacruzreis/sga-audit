@@ -1,0 +1,74 @@
+<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" controllerName="brgaap.sga.controller.FinanceTransactions">
+  <VBox>
+    <Title text="Receitas e despesas pessoais" level="H2" class="sapUiSmallMarginTop sapUiSmallMarginBegin"/>
+      <VBox class="sapUiSmallMargin" renderType="Bare">
+        <MessageStrip text="Modo de prévia: os lançamentos são temporários e desaparecem ao recarregar a página. Nenhum dado é enviado à API ou ao PostgreSQL." type="Warning" showIcon="true" class="sapUiSmallMarginBottom"/>
+        <HBox wrap="Wrap" class="sapUiSmallMarginBottom" justifyContent="SpaceBetween">
+          <VBox class="sapUiTinyMarginEnd sapUiSmallMarginBottom"><Label text="Receitas previstas (total)"/><ObjectNumber number="{financeTx>/totalIncome}" emphasized="true" state="Success"/></VBox>
+          <VBox class="sapUiTinyMarginEnd sapUiSmallMarginBottom"><Label text="Despesas previstas (total)"/><ObjectNumber number="{financeTx>/totalExpense}" emphasized="true" state="Error"/></VBox>
+          <VBox class="sapUiSmallMarginBottom"><Label text="Saldo previsto (total)"/><ObjectNumber number="{financeTx>/projectedBalance}" emphasized="true"/></VBox>
+        </HBox>
+        <Toolbar>
+          <Title text="Lançamentos" level="H3"/>
+          <ToolbarSpacer/>
+          <Button text="Novo lançamento" icon="sap-icon://add" type="Emphasized" press=".onNew"/>
+        </Toolbar>
+        <HBox wrap="Wrap" alignItems="Center" class="sapUiSmallMarginTop sapUiSmallMarginBottom">
+          <Select selectedKey="{financeTx>/filterType}" change=".onTypeFilterChange" width="12rem" class="sapUiTinyMarginEnd">
+            <core:Item key="all" text="Todos"/>
+            <core:Item key="income" text="Receitas"/>
+            <core:Item key="expense" text="Despesas"/>
+          </Select>
+          <SearchField width="20rem" placeholder="Buscar descrição ou conta" liveChange=".onSearch"/>
+        </HBox>
+        <Table items="{financeTx>/rows}" noDataText="Nenhum lançamento nesta prévia" growing="true" growingThreshold="15">
+          <columns>
+            <Column width="7rem"><Text text="Data"/></Column>
+            <Column><Text text="Descrição"/></Column>
+            <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Categoria"/></Column>
+            <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Conta (informada)"/></Column>
+            <Column><Text text="Tipo"/></Column>
+            <Column hAlign="End"><Text text="Valor"/></Column>
+            <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Situação"/></Column>
+            <Column width="7rem" hAlign="End"><Text text="Ações"/></Column>
+          </columns>
+          <items>
+            <ColumnListItem>
+              <cells>
+                <Text text="{financeTx>date}"/>
+                <Text text="{financeTx>description}"/>
+                <Text text="{financeTx>categoryLabel}"/>
+                <Text text="{financeTx>account}"/>
+                <ObjectStatus text="{financeTx>typeLabel}" state="{financeTx>typeState}"/>
+                <Text text="{financeTx>amountLabel}" textAlign="End"/>
+                <Text text="{financeTx>statusLabel}"/>
+                <HBox justifyContent="End">
+                  <Button icon="sap-icon://edit" type="Transparent" tooltip="Editar" press=".onEdit"/>
+                  <Button icon="sap-icon://delete" type="Transparent" tooltip="Excluir" press=".onDelete"/>
+                </HBox>
+              </cells>
+            </ColumnListItem>
+          </items>
+        </Table>
+      </VBox>
+    <dependents>
+      <Dialog id="txEditor" title="{financeTx>/dialogTitle}" contentWidth="32rem" stretchOnPhone="true">
+        <content>
+          <VBox class="sapUiSmallMargin">
+            <Label text="Data" required="true"/><DatePicker id="txDate" valueFormat="yyyy-MM-dd" displayFormat="dd/MM/yyyy" width="100%"/>
+            <Label text="Descrição" required="true" class="sapUiSmallMarginTop"/><Input id="txDescription" maxLength="150" placeholder="Ex.: Mercado"/>
+            <Label text="Tipo" class="sapUiSmallMarginTop"/><Select id="txType" width="100%"><core:Item key="expense" text="Despesa"/><core:Item key="income" text="Receita"/></Select>
+            <Label text="Categoria" class="sapUiSmallMarginTop"/><Select id="txCategory" width="100%">
+              <core:Item key="other" text="Outros"/><core:Item key="salary" text="Salário"/><core:Item key="food" text="Alimentação"/><core:Item key="housing" text="Moradia"/><core:Item key="transport" text="Transporte"/><core:Item key="health" text="Saúde"/><core:Item key="leisure" text="Lazer"/>
+            </Select>
+            <Label text="Conta (opcional, texto livre)" class="sapUiSmallMarginTop"/><Input id="txAccount" maxLength="150" placeholder="Ex.: Banco digital"/>
+            <Label text="Valor (R$)" required="true" class="sapUiSmallMarginTop"/><Input id="txAmount" placeholder="0,00"/>
+            <Label text="Situação" class="sapUiSmallMarginTop"/><Select id="txStatus" width="100%"><core:Item key="planned" text="Previsto"/><core:Item key="settled" text="Efetivado"/></Select>
+          </VBox>
+        </content>
+        <beginButton><Button text="Salvar" type="Emphasized" press=".onSave"/></beginButton>
+        <endButton><Button text="Cancelar" press=".onCancel"/></endButton>
+      </Dialog>
+    </dependents>
+  </VBox>
+</mvc:View>

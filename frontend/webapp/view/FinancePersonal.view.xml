@@ -11,6 +11,7 @@
           <StandardListItem title="OrÃ§amento e planejamento" description="Em desenvolvimento" icon="sap-icon://calendar"/>
         </List>
       </VBox>
+          <mvc:XMLView viewName="brgaap.sga.view.FinanceTransactions" />
     </content>
   </Page>
 </mvc:View>

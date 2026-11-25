@@ -9,7 +9,10 @@ sap.ui.define([
 
       onInit: function () { this.getView().setModel(new JSONModel({expanded: window.innerWidth >= 1000}), "shell");
         this.getOwnerComponent().getRouter().attachRouteMatched(this._syncNavigation, this); },
-      _syncNavigation: function(e) { var key=e.getParameter("name"); key=key === "home" ? "dashboard" : key === "userDetail" ? "users" : key === "userModulePermissions" ? "modulePermissions" : key; var nav=this.byId("sideNavigation"); nav.setSelectedKey(key); nav.getItem().getItems().forEach(function(group){if(group.getKey().startsWith("group:"))group.setExpanded(group.getItems().some(function(item){return item.getKey()===key;}));}); },
+      _syncNavigation: function(e) { var key=e.getParameter("name");
+        if (["privacyRisks", "lgpdActions", "ropa"].includes(key)) key = "ropaDashboard";
+        if (key === "scienceDashboard") key = "documents";
+        key=key === "home" ? "dashboard" : key === "userDetail" ? "users" : key === "userModulePermissions" ? "modulePermissions" : key; var nav=this.byId("sideNavigation"); nav.setSelectedKey(key); nav.getItem().getItems().forEach(function(group){if(group.getKey().startsWith("group:"))group.setExpanded(group.getItems().some(function(item){return item.getKey()===key;}));}); },
       onExit: function() { this.getOwnerComponent().getRouter().detachRouteMatched(this._syncNavigation, this); },
       onOpenSlaAlerts:function(){this.getOwnerComponent().getRouter().navTo("ticketSlaAlerts");},
       onToggleSidebar: function () { var m=this.getView().getModel("shell"); m.setProperty("/expanded", !m.getProperty("/expanded")); },

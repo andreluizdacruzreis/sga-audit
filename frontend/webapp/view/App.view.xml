@@ -58,14 +58,10 @@
                             <tnt:NavigationListItem key="myAcknowledgements" text="Minhas Ciências" icon="sap-icon://task" visible="{permissions>/canAcknowledge}"/>
                             <tnt:NavigationListItem key="knowledge" text="Conhecimento e Lições" icon="sap-icon://knowledge-base" visible="{permissions>/canMyTickets}"/>
                         </tnt:NavigationListItem>
-                        <tnt:NavigationListItem key="group:governance" text="Governança e Segurança" icon="sap-icon://shield" expanded="false" visible="{= ${permissions>/canIncidents} || ${permissions>/canDocuments} || ${permissions>/canAudit} || ${permissions>/canPrivacy} }">
+                        <tnt:NavigationListItem key="group:governance" text="Governança" icon="sap-icon://shield" expanded="false" visible="{= ${permissions>/canIncidents} || ${permissions>/canDocuments} || ${permissions>/canAudit} || ${permissions>/canPrivacy} }">
                             <tnt:NavigationListItem key="incidents" text="Gestão de Incidentes" icon="sap-icon://alert" visible="{permissions>/canIncidents}"/>
                             <tnt:NavigationListItem key="documents" text="Políticas e Procedimentos" icon="sap-icon://document-text" visible="{permissions>/canDocuments}"/>
-                            <tnt:NavigationListItem key="scienceDashboard" text="Acompanhamento das Ciências" icon="sap-icon://business-objects-experience" visible="{permissions>/canDocuments}"/>
-                            <tnt:NavigationListItem key="ropaDashboard" text="Painel de Conformidade LGPD" icon="sap-icon://business-objects-experience" visible="{permissions>/canPrivacy}"/>
-                            <tnt:NavigationListItem key="privacyRisks" text="Riscos de Privacidade e RIPD" icon="sap-icon://shield" visible="{permissions>/canPrivacy}"/>
-                            <tnt:NavigationListItem key="lgpdActions" text="Planos de Ação LGPD" icon="sap-icon://task" visible="{permissions>/canPrivacy}"/>
-                            <tnt:NavigationListItem key="ropa" text="Inventário LGPD / ROPA" icon="sap-icon://privacy" visible="{permissions>/canPrivacy}"/>
+                            <tnt:NavigationListItem key="ropaDashboard" text="Privacidade e LGPD" icon="sap-icon://business-objects-experience" visible="{permissions>/canPrivacy}"/>
                             <tnt:NavigationListItem key="controlMatrix" text="Matriz de Controles" icon="sap-icon://checklist" visible="{permissions>/canAudit}"/>
                             <tnt:NavigationListItem key="auditTrail" text="Trilha de Auditoria" icon="sap-icon://activity-items" visible="{permissions>/canAudit}"/>
                         </tnt:NavigationListItem>

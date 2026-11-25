@@ -58,6 +58,17 @@
                             <tnt:NavigationListItem key="myAcknowledgements" text="Minhas Ciências" icon="sap-icon://task" visible="{permissions>/canAcknowledge}"/>
                             <tnt:NavigationListItem key="knowledge" text="Conhecimento e Lições" icon="sap-icon://knowledge-base" visible="{permissions>/canMyTickets}"/>
                         </tnt:NavigationListItem>
+                        <tnt:NavigationListItem key="group:governance" text="Governança e Segurança" icon="sap-icon://shield" expanded="false" visible="{= ${permissions>/canIncidents} || ${permissions>/canDocuments} || ${permissions>/canAudit} || ${permissions>/canPrivacy} }">
+                            <tnt:NavigationListItem key="incidents" text="Gestão de Incidentes" icon="sap-icon://alert" visible="{permissions>/canIncidents}"/>
+                            <tnt:NavigationListItem key="documents" text="Políticas e Procedimentos" icon="sap-icon://document-text" visible="{permissions>/canDocuments}"/>
+                            <tnt:NavigationListItem key="scienceDashboard" text="Acompanhamento das Ciências" icon="sap-icon://business-objects-experience" visible="{permissions>/canDocuments}"/>
+                            <tnt:NavigationListItem key="ropaDashboard" text="Painel de Conformidade LGPD" icon="sap-icon://business-objects-experience" visible="{permissions>/canPrivacy}"/>
+                            <tnt:NavigationListItem key="privacyRisks" text="Riscos de Privacidade e RIPD" icon="sap-icon://shield" visible="{permissions>/canPrivacy}"/>
+                            <tnt:NavigationListItem key="lgpdActions" text="Planos de Ação LGPD" icon="sap-icon://task" visible="{permissions>/canPrivacy}"/>
+                            <tnt:NavigationListItem key="ropa" text="Inventário LGPD / ROPA" icon="sap-icon://privacy" visible="{permissions>/canPrivacy}"/>
+                            <tnt:NavigationListItem key="controlMatrix" text="Matriz de Controles" icon="sap-icon://checklist" visible="{permissions>/canAudit}"/>
+                            <tnt:NavigationListItem key="auditTrail" text="Trilha de Auditoria" icon="sap-icon://activity-items" visible="{permissions>/canAudit}"/>
+                        </tnt:NavigationListItem>
                         <tnt:NavigationListItem key="group:access" text="Controle de Acessos" icon="sap-icon://locked" expanded="false" visible="{permissions>/canAccess}">
                             <tnt:NavigationListItem key="users" text="Usuários" icon="sap-icon://employee"/>
                             <tnt:NavigationListItem key="departments" text="Departamentos e Cargos" icon="sap-icon://org-chart"/>
@@ -77,17 +88,6 @@
                             <tnt:NavigationListItem key="changes" text="Gestão de Mudanças" icon="sap-icon://process" visible="{permissions>/canChanges}"/>
                             <tnt:NavigationListItem key="problems" text="Problemas e Ações Corretivas" icon="sap-icon://cause" visible="{permissions>/canProblems}"/>
                             <tnt:NavigationListItem key="backups" text="Gestão de Backups" icon="sap-icon://database" visible="{permissions>/canBackups}"/>
-                        </tnt:NavigationListItem>
-                        <tnt:NavigationListItem key="group:governance" text="Governança e Segurança" icon="sap-icon://shield" expanded="false" visible="{= ${permissions>/canIncidents} || ${permissions>/canDocuments} || ${permissions>/canAudit} || ${permissions>/canPrivacy} }">
-                            <tnt:NavigationListItem key="incidents" text="Gestão de Incidentes" icon="sap-icon://alert" visible="{permissions>/canIncidents}"/>
-                            <tnt:NavigationListItem key="documents" text="Políticas e Procedimentos" icon="sap-icon://document-text" visible="{permissions>/canDocuments}"/>
-                            <tnt:NavigationListItem key="scienceDashboard" text="Acompanhamento das Ciências" icon="sap-icon://business-objects-experience" visible="{permissions>/canDocuments}"/>
-                            <tnt:NavigationListItem key="ropaDashboard" text="Painel de Conformidade LGPD" icon="sap-icon://business-objects-experience" visible="{permissions>/canPrivacy}"/>
-                            <tnt:NavigationListItem key="privacyRisks" text="Riscos de Privacidade e RIPD" icon="sap-icon://shield" visible="{permissions>/canPrivacy}"/>
-                            <tnt:NavigationListItem key="lgpdActions" text="Planos de Ação LGPD" icon="sap-icon://task" visible="{permissions>/canPrivacy}"/>
-                            <tnt:NavigationListItem key="ropa" text="Inventário LGPD / ROPA" icon="sap-icon://privacy" visible="{permissions>/canPrivacy}"/>
-                            <tnt:NavigationListItem key="controlMatrix" text="Matriz de Controles" icon="sap-icon://checklist" visible="{permissions>/canAudit}"/>
-                            <tnt:NavigationListItem key="auditTrail" text="Trilha de Auditoria" icon="sap-icon://activity-items" visible="{permissions>/canAudit}"/>
                         </tnt:NavigationListItem>
                         <tnt:NavigationListItem key="group:administration" text="Administração" icon="sap-icon://action-settings" expanded="false" visible="{permissions>/canAdmin}">
                             <tnt:NavigationListItem key="modulePermissions" text="Módulos por Usuário" icon="sap-icon://shield"/>
